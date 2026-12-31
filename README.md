@@ -106,6 +106,14 @@ Any repository can automatically package and publish `.rpkg`, `-setup(.exe)`, an
 
 ---
 
+## Credits & Tools
+
+- **Planning, Design, Architecture & Review**: Author (Joshua Varughese)
+- **Coding & Implementation**: Antigravity + Gemini
+- **UI Design**: Google Stitch
+
+---
+
 ## Versioning & License
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`). Tagging `v*.*.*` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build and publish `rpack`, `rinstaller-stub`, and `rinstaller-control` for Windows and Linux.
