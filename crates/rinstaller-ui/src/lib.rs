@@ -1,5 +1,13 @@
 #[cfg(feature = "gui")]
+pub mod components;
+#[cfg(feature = "gui")]
 pub mod gui;
+#[cfg(feature = "gui")]
+pub mod icons;
+#[cfg(feature = "gui")]
+pub mod pages;
+#[cfg(feature = "gui")]
+pub mod theme;
 
 use std::io::{self, Write};
 

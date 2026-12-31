@@ -40,6 +40,8 @@ pub struct AppManifest {
     pub highlights: Vec<HighlightCard>,
     #[serde(default)]
     pub uninstall_feedback: Option<UninstallFeedbackConfig>,
+    #[serde(default)]
+    pub legal: Option<LegalConfig>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -156,6 +158,36 @@ pub struct UninstallFeedbackConfig {
     pub reasons: Vec<String>,
     #[serde(default)]
     pub submit_url: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct LegalSection {
+    pub title: String,
+    pub body: String,
+}
+
+#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+pub struct LegalConfig {
+    #[serde(default)]
+    pub require_acceptance: bool,
+    #[serde(default)]
+    pub terms_file: Option<String>,
+    #[serde(default)]
+    pub terms_effective_date: Option<String>,
+    #[serde(default)]
+    pub terms_sections: Vec<LegalSection>,
+    #[serde(default)]
+    pub terms_sha256: Option<String>,
+    #[serde(default)]
+    pub privacy_file: Option<String>,
+    #[serde(default)]
+    pub privacy_updated_date: Option<String>,
+    #[serde(default)]
+    pub privacy_contact: Option<String>,
+    #[serde(default)]
+    pub privacy_sections: Vec<LegalSection>,
+    #[serde(default)]
+    pub privacy_sha256: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -315,4 +347,41 @@ pub fn parse_changelog_for_version(markdown: &str, version: &Version) -> Vec<Rel
         }
     }
     items
+}
+
+/// Parses a markdown legal document (Terms & Conditions / Privacy Policy) into structured sections
+/// split by `#` / `##` / `###` headings.
+pub fn parse_legal_markdown(markdown: &str) -> Vec<LegalSection> {
+    let mut sections = Vec::new();
+    let mut current_title: Option<String> = None;
+    let mut current_body = Vec::new();
+
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if let Some(heading) = trimmed
+            .strip_prefix("### ")
+            .or_else(|| trimmed.strip_prefix("## "))
+            .or_else(|| trimmed.strip_prefix("# "))
+        {
+            if let Some(title) = current_title.take() {
+                let body = current_body.join("\n").trim().to_string();
+                if !body.is_empty() {
+                    sections.push(LegalSection { title, body });
+                }
+                current_body.clear();
+            }
+            current_title = Some(heading.trim().to_string());
+        } else if current_title.is_some() {
+            current_body.push(line);
+        }
+    }
+
+    if let Some(title) = current_title {
+        let body = current_body.join("\n").trim().to_string();
+        if !body.is_empty() {
+            sections.push(LegalSection { title, body });
+        }
+    }
+
+    sections
 }

@@ -1,0 +1,13 @@
+pub mod about;
+pub mod app_details;
+pub mod current_installation;
+pub mod file_verify;
+pub mod install_progress;
+pub mod install_setup;
+pub mod install_success;
+pub mod integrity;
+pub mod legal;
+pub mod uninstall_progress;
+pub mod update_progress;
+pub mod updates;
+pub mod welcome;

@@ -6,7 +6,7 @@ use rinstaller_core::crypto::{
 };
 use rinstaller_core::diff::UpdatePlan;
 use rinstaller_core::manifest::{
-    AppManifest, FileEntry, FileKind, parse_changelog_for_version,
+    AppManifest, FileEntry, FileKind, parse_changelog_for_version, parse_legal_markdown,
 };
 use rinstaller_core::receipt::InstalledFile;
 use rinstaller_core::rpkg::{
@@ -229,4 +229,20 @@ fn changelog_parser_and_key_fingerprint() {
 
     let fp = key_fingerprint("9f4a11223344556677889900aabbccdd11223344556677889900aabbccddc21e").unwrap();
     assert_eq!(fp, "ed25519:9f4a…c21e");
+}
+
+#[test]
+fn legal_markdown_parsing() {
+    let md = r#"
+## 1. Grant of License
+Example Dev grants you a revocable license.
+
+## 2. Restrictions
+Do not redistribute modified payloads.
+"#;
+    let sections = parse_legal_markdown(md);
+    assert_eq!(sections.len(), 2);
+    assert_eq!(sections[0].title, "1. Grant of License");
+    assert!(sections[0].body.contains("revocable license"));
+    assert_eq!(sections[1].title, "2. Restrictions");
 }

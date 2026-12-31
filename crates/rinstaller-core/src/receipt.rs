@@ -45,6 +45,12 @@ pub struct InstallReceipt {
     pub last_verify_ok: Option<bool>,
     #[serde(default)]
     pub rollback: Option<RollbackSnapshot>,
+    #[serde(default)]
+    pub legal_accepted_at: Option<u64>,
+    #[serde(default)]
+    pub terms_sha256: Option<String>,
+    #[serde(default)]
+    pub privacy_sha256: Option<String>,
     pub files: Vec<InstalledFile>,
     #[serde(default)]
     pub shortcuts: Vec<String>,

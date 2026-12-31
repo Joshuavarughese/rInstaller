@@ -35,6 +35,8 @@ pub fn install_from_sfx(
     sfx_exe: &Path,
     footer: &SfxFooter,
     scope_override: Option<InstallScope>,
+    accept_terms: bool,
+    silent: bool,
     ui: &dyn UiBackend,
 ) -> Result<(), Box<dyn std::error::Error>> {
     ui.on_stage(UiStage::Preflight, "Reading embedded application manifest");
@@ -60,6 +62,31 @@ pub fn install_from_sfx(
 
     let scope = scope_override.unwrap_or(app_manifest.install.default_scope);
     let paths = resolve_paths(&app_manifest.app.id, &app_manifest.app.name, scope)?;
+
+    let (legal_accepted_at, terms_sha256, privacy_sha256) = if let Some(legal) = &app_manifest.legal {
+        if legal.require_acceptance && !accept_terms {
+            if silent {
+                return Err("terms and privacy policy acceptance required (pass --accept-terms)".into());
+            }
+            if !ui.confirm(&format!(
+                "Do you accept the {} Terms & Conditions and Privacy Policy?",
+                app_manifest.app.name
+            )) {
+                return Err("terms and privacy policy declined by user".into());
+            }
+        }
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs();
+        (
+            Some(now),
+            legal.terms_sha256.clone(),
+            legal.privacy_sha256.clone(),
+        )
+    } else {
+        (None, None, None)
+    };
 
     if !ui.confirm(&format!(
         "Install {} v{} to {}?",
@@ -148,6 +175,9 @@ pub fn install_from_sfx(
         last_verified_at: Some(installed_at),
         last_verify_ok: Some(true),
         rollback: None,
+        legal_accepted_at,
+        terms_sha256,
+        privacy_sha256,
         files: installed_files,
         shortcuts: artifacts.shortcuts,
         symlinks: artifacts.symlinks,

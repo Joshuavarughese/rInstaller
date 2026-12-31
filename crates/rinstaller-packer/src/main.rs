@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Parser, Subcommand};
-use rinstaller_core::crypto::{generate_keypair, key_fingerprint, sign_bytes};
+use rinstaller_core::crypto::{generate_keypair, key_fingerprint, sha256_bytes, sign_bytes};
 use rinstaller_core::manifest::{
     AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind, RELEASE_SCHEMA_VERSION, ReleaseManifest,
-    TargetRelease, parse_changelog_for_version,
+    TargetRelease, parse_changelog_for_version, parse_legal_markdown,
 };
 use rinstaller_core::rpkg::{RpkgBuildInput, assemble_sfx, build_rpkg};
 use walkdir::WalkDir;
@@ -143,8 +143,32 @@ fn cmd_build(
     release_notes_path: Option<&Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let manifest_dir = manifest_path.parent().unwrap_or_else(|| Path::new("."));
-    let app_manifest = AppManifest::from_file(manifest_path)?;
+    let mut app_manifest = AppManifest::from_file(manifest_path)?;
     let source_dir = manifest_dir.join(&app_manifest.package.source_dir);
+
+    // Populate parsed legal sections and SHA-256 hashes from referenced files if present.
+    if let Some(legal) = app_manifest.legal.as_mut() {
+        if let Some(terms_rel) = legal.terms_file.as_ref() {
+            let p = manifest_dir.join(terms_rel);
+            if p.is_file() {
+                let raw = fs::read_to_string(&p)?;
+                legal.terms_sha256 = Some(sha256_bytes(raw.as_bytes()));
+                if legal.terms_sections.is_empty() {
+                    legal.terms_sections = parse_legal_markdown(&raw);
+                }
+            }
+        }
+        if let Some(privacy_rel) = legal.privacy_file.as_ref() {
+            let p = manifest_dir.join(privacy_rel);
+            if p.is_file() {
+                let raw = fs::read_to_string(&p)?;
+                legal.privacy_sha256 = Some(sha256_bytes(raw.as_bytes()));
+                if legal.privacy_sections.is_empty() {
+                    legal.privacy_sections = parse_legal_markdown(&raw);
+                }
+            }
+        }
+    }
 
     if !source_dir.is_dir() {
         return Err(format!("source_dir '{}' does not exist", source_dir.display()).into());
