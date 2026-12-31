@@ -143,6 +143,7 @@ pub enum GuiEvent {
         files: Vec<FilePreviewItem>,
     },
     Log(String),
+    InstallDirSelected(Option<String>),
     Complete(String),
     Error(String),
 }
@@ -166,6 +167,13 @@ pub enum GuiAction {
     Uninstall {
         feedback_reason: Option<String>,
         feedback_note: String,
+    },
+    BrowseInstallDir {
+        current_dir: String,
+        scope: InstallScope,
+    },
+    ResolveDefaultDir {
+        scope: InstallScope,
     },
     LaunchApp,
 }
@@ -207,6 +215,7 @@ pub enum Message {
     WindowResized(f32),
     SetScope(InstallScope),
     InstallDirChanged(String),
+    BrowseInstallDir,
     ToggleDesktopShortcut(bool),
     ToggleMenuShortcut(bool),
     ToggleAddToPath(bool),
@@ -276,6 +285,7 @@ pub struct InstallerWizard {
     eta_label: String,
     logs: Vec<String>,
     busy: bool,
+    browsing_dir: bool,
     finished: bool,
     failed: bool,
     last_action: Option<GuiAction>,
@@ -364,6 +374,7 @@ impl InstallerWizard {
                             "[crypto] SHA-256 + Ed25519 verification engine loaded".into(),
                         ],
                         busy: false,
+                        browsing_dir: false,
                         finished: false,
                         failed: false,
                         last_action: None,
@@ -383,6 +394,7 @@ impl InstallerWizard {
     fn subscription(&self) -> Subscription<Message> {
         let resize = window::resize_events().map(|(_, size)| Message::WindowResized(size.width));
         if self.busy
+            || self.browsing_dir
             || matches!(self.modal, Some(ModalKind::LoadingOverlay { .. }))
             || self.refresh_banner.is_some()
             || self.toast.is_some()
@@ -480,6 +492,12 @@ impl InstallerWizard {
                         self.logs.drain(0..excess);
                     }
                 }
+                GuiEvent::InstallDirSelected(maybe_dir) => {
+                    self.browsing_dir = false;
+                    if let Some(dir) = maybe_dir {
+                        self.install_dir = dir;
+                    }
+                }
                 GuiEvent::Complete(msg) => {
                     self.stage_label = "Complete".into();
                     self.detail = msg.clone();
@@ -541,8 +559,23 @@ impl InstallerWizard {
                     self.active_tab = tab;
                 }
             }
-            Message::SetScope(s) => self.scope = s,
+            Message::SetScope(s) => {
+                self.scope = s;
+                (self.on_action)(GuiAction::ResolveDefaultDir { scope: s }, self.tx.clone());
+            }
             Message::InstallDirChanged(d) => self.install_dir = d,
+            Message::BrowseInstallDir => {
+                if !self.browsing_dir {
+                    self.browsing_dir = true;
+                    (self.on_action)(
+                        GuiAction::BrowseInstallDir {
+                            current_dir: self.install_dir.clone(),
+                            scope: self.scope,
+                        },
+                        self.tx.clone(),
+                    );
+                }
+            }
             Message::ToggleDesktopShortcut(v) => self.desktop_shortcut = v,
             Message::ToggleMenuShortcut(v) => self.menu_shortcut = v,
             Message::ToggleAddToPath(v) => self.add_to_path = v,

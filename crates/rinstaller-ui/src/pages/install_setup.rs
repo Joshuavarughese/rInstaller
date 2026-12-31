@@ -290,7 +290,14 @@ pub fn view<'a>(
             .padding([12, 16])
             .style(text_input_style())
             .width(Length::Fill),
-        pill_button(None, "BROWSE", BG_ELEVATED, TEXT_PRIMARY, BG_HOVER, None),
+        pill_button(
+            None,
+            "BROWSE",
+            BG_ELEVATED,
+            TEXT_PRIMARY,
+            BG_HOVER,
+            Some(Message::BrowseInstallDir),
+        ),
     ]
     .spacing(12)
     .align_y(Alignment::Center);

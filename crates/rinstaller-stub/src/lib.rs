@@ -12,7 +12,7 @@ pub mod gui_bridge {
     use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind};
     use rinstaller_core::receipt::InstallReceipt;
     use rinstaller_core::rpkg::{SfxFooter, decompress_and_verify_chunk, read_rpkg_index};
-    use rinstaller_platform::resolve_paths;
+    use rinstaller_platform::{pick_install_directory, resolve_paths};
     use rinstaller_ui::gui::{
         AppMode, FilePreviewItem, GuiAction, GuiAppContext, GuiEvent, InstallerWizard,
     };
@@ -334,17 +334,43 @@ pub mod gui_bridge {
         exe: PathBuf,
         sfx_footer: SfxFooter,
     ) -> Result<(), Box<dyn std::error::Error>> {
+        let app_id = ctx.app_id.clone();
+        let app_name = ctx.app_name.clone();
         let entrypoint = ctx.entrypoint.clone();
         let chosen_dir = Arc::new(Mutex::new(PathBuf::from(&ctx.install_dir)));
 
         InstallerWizard::run(AppMode::Installer, ctx, move |action, tx| {
             let exe = exe.clone();
             let footer = sfx_footer.clone();
+            let app_id = app_id.clone();
+            let app_name = app_name.clone();
             let entrypoint = entrypoint.clone();
             let chosen_dir = Arc::clone(&chosen_dir);
             std::thread::spawn(move || {
                 let backend = GuiUiBackend { tx: tx.clone() };
                 let res: Result<(), Box<dyn std::error::Error>> = match action {
+                    GuiAction::ResolveDefaultDir { scope } => {
+                        if let Ok(paths) = resolve_paths(&app_id, &app_name, scope) {
+                            let _ = tx.send(GuiEvent::InstallDirSelected(Some(
+                                paths.install_dir.to_string_lossy().into_owned(),
+                            )));
+                        }
+                        Ok(())
+                    }
+                    GuiAction::BrowseInstallDir { current_dir, scope } => {
+                        let fallback = resolve_paths(&app_id, &app_name, scope)
+                            .map(|p| p.install_dir)
+                            .unwrap_or_else(|_| PathBuf::from(&current_dir));
+                        let initial = if !current_dir.trim().is_empty() {
+                            PathBuf::from(&current_dir)
+                        } else {
+                            fallback
+                        };
+                        let picked = pick_install_directory(&initial)
+                            .map(|p| p.to_string_lossy().into_owned());
+                        let _ = tx.send(GuiEvent::InstallDirSelected(picked));
+                        Ok(())
+                    }
                     GuiAction::Install {
                         scope,
                         install_dir,
@@ -472,7 +498,9 @@ pub mod gui_bridge {
                         }
                         Ok(())
                     }
-                    GuiAction::Install { .. } => {
+                    GuiAction::Install { .. }
+                    | GuiAction::BrowseInstallDir { .. }
+                    | GuiAction::ResolveDefaultDir { .. } => {
                         Err("install action not supported in control utility mode".into())
                     }
                 })();

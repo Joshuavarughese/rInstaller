@@ -77,6 +77,95 @@ pub fn unregister_app(artifacts: &RegistrationArtifacts, scope: InstallScope) ->
     }
 }
 
+/// Opens the native OS folder picker initialized to `default_dir` (or its nearest existing ancestor).
+pub fn pick_install_directory(default_dir: &Path) -> Option<PathBuf> {
+    let mut start = default_dir;
+    while !start.exists() {
+        start = start.parent()?;
+    }
+    let start_str = start.to_string_lossy();
+
+    #[cfg(target_os = "windows")]
+    {
+        let esc = start_str.replace('\'', "''");
+        let ps = format!(
+            "Add-Type -AssemblyName System.Windows.Forms; \
+             $d = New-Object System.Windows.Forms.FolderBrowserDialog; \
+             $d.Description = 'Select Installation Directory'; \
+             $d.SelectedPath = '{esc}'; \
+             $d.ShowNewFolderButton = $true; \
+             if ($d.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{ $d.SelectedPath }}"
+        );
+        let out = std::process::Command::new("powershell")
+            .args(["-NoProfile", "-STA", "-Command", &ps])
+            .output()
+            .ok()?;
+        if out.status.success() {
+            let p = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !p.is_empty() {
+                return Some(PathBuf::from(p));
+            }
+        }
+        None
+    }
+
+    #[cfg(target_os = "macos")]
+    {
+        let esc = start_str.replace('\\', "\\\\").replace('"', "\\\"");
+        let script = format!(
+            "POSIX path of (choose folder with prompt \"Select Installation Directory\" default location POSIX file \"{esc}\")"
+        );
+        let out = std::process::Command::new("osascript")
+            .args(["-e", &script])
+            .output()
+            .ok()?;
+        if out.status.success() {
+            let p = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !p.is_empty() {
+                return Some(PathBuf::from(p));
+            }
+        }
+        None
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        let with_slash = format!("{}/", start_str.trim_end_matches('/'));
+        if let Ok(out) = std::process::Command::new("zenity")
+            .args([
+                "--file-selection",
+                "--directory",
+                "--title=Select Installation Directory",
+                &format!("--filename={with_slash}"),
+            ])
+            .output()
+            && out.status.success()
+        {
+            let p = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !p.is_empty() {
+                return Some(PathBuf::from(p));
+            }
+        }
+        if let Ok(out) = std::process::Command::new("kdialog")
+            .args(["--getexistingdirectory", &start_str])
+            .output()
+            && out.status.success()
+        {
+            let p = String::from_utf8_lossy(&out.stdout).trim().to_string();
+            if !p.is_empty() {
+                return Some(PathBuf::from(p));
+            }
+        }
+        None
+    }
+
+    #[cfg(not(any(target_os = "windows", target_os = "macos", target_os = "linux")))]
+    {
+        let _ = start_str;
+        None
+    }
+}
+
 /// Replaces a binary file at `target` with `replacement`, handling Windows file locking.
 pub fn replace_binary(target: &Path, replacement: &Path) -> Result<()> {
     if cfg!(target_os = "windows") {
