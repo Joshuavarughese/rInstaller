@@ -195,15 +195,21 @@ After installation, the app root directory contains:
 ├── myapp (or myapp.exe)
 ├── rinstaller-agent (or rinstaller-agent.exe)   # Standalone Control Utility
 └── .rinstaller/
-    └── install-receipt.rdat                     # Encoded, integrity-verified receipt
+    ├── install-receipt.rdat                     # Encoded, integrity-verified receipt
+    └── icon.png                                 # Fallback icon if package.icon is omitted
 ```
 
 - **Windows Settings (Apps & Features)**:
   - **Uninstall** invokes `rinstaller-agent.exe --open-uninstall`.
   - **Modify / Repair** invokes `rinstaller-agent.exe --tab integrity`.
   - **Quiet Uninstall** invokes `rinstaller-agent.exe --silent uninstall`.
+- **Linux Desktop Integration (XDG `.desktop`)**:
+  - Creates `<app_id>.desktop` with `[Desktop Action Repair]` (`rinstaller-agent --tab integrity`) and `[Desktop Action Uninstall]` (`rinstaller-agent --open-uninstall`).
+  - Creates `<app_id>-control.desktop` (`<AppName> Control Utility`) in the application menu (`~/.local/share/applications` or `/usr/share/applications`).
+  - Uses `package.icon` or falls back to `.rinstaller/icon.png` (`assets/rInstaller_Logo.png`) for both `.desktop` entries and the runtime GUI window/taskbar icon.
 - **Headless / Silent CLI**:
   - Installer: `<setup> --silent --accept-terms install [--system]`
+  - Control Utility: `rinstaller-agent [--silent] <verify|repair|check-update|update|rollback|uninstall>`
 ---
 
 ## 8. Automatic Packaging in Other GitHub Repositories

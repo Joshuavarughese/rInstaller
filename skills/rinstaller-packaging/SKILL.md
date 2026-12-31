@@ -112,5 +112,6 @@ Verify that `dist-rinstaller/` contains:
 
 ## 6. Release & End-User Verification
 - **GitHub Releases**: Upload `rinstaller-release.json`, the `.rpkg` bundle, and the `-setup` executable to the GitHub Release tag `v<version>`.
-- **Installed layout**: Installing places the app files, `rinstaller-agent(.exe)` (the Control Utility), and `.rinstaller/install-receipt.rdat` (encoded, integrity-checked receipt) in the chosen install root.
+- **Installed layout**: Installing places the app files, `rinstaller-agent(.exe)` (the Control Utility), `.rinstaller/install-receipt.rdat` (encoded, integrity-checked receipt), and `.rinstaller/icon.png` (fallback icon if `package.icon` is omitted) in the chosen install root.
 - **Windows Settings**: Apps & Features **Uninstall** launches `rinstaller-agent.exe --open-uninstall` and **Modify/Repair** launches `rinstaller-agent.exe --tab integrity`.
+- **Linux Desktop (XDG)**: Creates `<app_id>.desktop` (with `Repair` and `Uninstall` desktop actions) plus `<app_id>-control.desktop` in the applications menu, using `package.icon` or `.rinstaller/icon.png` (and sets the GUI window/taskbar icon at runtime).
