@@ -8,9 +8,10 @@ description = "UI abstraction (CLI/silent + iced GUI) for rInstaller"
 [features]
 default = ["cli"]
 cli = []
-gui = ["dep:iced"]
+gui = ["dep:iced", "dep:png"]
 
 [dependencies]
 iced = { version = "0.13", default-features = false, features = ["tiny-skia", "wgpu", "tokio", "svg"], optional = true }
+png = { version = "0.17", optional = true }
 rinstaller-core.workspace = true
 thiserror.workspace = true

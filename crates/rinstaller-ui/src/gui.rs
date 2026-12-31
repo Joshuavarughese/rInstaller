@@ -300,6 +300,7 @@ impl InstallerWizard {
         ctx: GuiAppContext,
         on_action: impl Fn(GuiAction, Sender<GuiEvent>) + Send + 'static,
     ) -> iced::Result {
+        let win_icon = crate::icons::window_icon(ctx.app_icon_bytes.as_deref());
         iced::application(Self::title, Self::update, Self::view)
             .theme(|_| Theme::Dark)
             .scale_factor(|state| state.ui_scale as f64)
@@ -309,7 +310,11 @@ impl InstallerWizard {
             .font(FONT_INTER_BYTES)
             .font(FONT_JETBRAINS_MONO_BYTES)
             .default_font(FONT_BODY)
-            .window_size((1280.0, 800.0))
+            .window(window::Settings {
+                size: iced::Size::new(1280.0, 800.0),
+                icon: win_icon,
+                ..Default::default()
+            })
             .run_with(move || {
                 let (tx, rx) = mpsc::channel();
                 let install_dir = ctx.install_dir.clone();

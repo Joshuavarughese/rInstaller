@@ -6,7 +6,7 @@ use rinstaller_core::manifest::InstallScope;
 use crate::error::{PlatformError, Result};
 use crate::{AppRegistration, PlatformPaths, RegistrationArtifacts};
 
-/// Generates XDG `.desktop` entry content for a Linux application.
+/// Generates XDG `.desktop` entry content for a Linux application (with Control Utility actions).
 pub fn format_desktop_entry(reg: &AppRegistration) -> String {
     let mut out = String::new();
     out.push_str("[Desktop Entry]\n");
@@ -19,6 +19,34 @@ pub fn format_desktop_entry(reg: &AppRegistration) -> String {
     out.push_str(&format!("Path={}\n", reg.install_dir.display()));
     out.push_str("Terminal=false\n");
     out.push_str("Categories=Utility;\n");
+    out.push_str("Actions=Repair;Uninstall;\n\n");
+    out.push_str("[Desktop Action Repair]\n");
+    out.push_str("Name=Repair / Verify Integrity\n");
+    out.push_str(&format!(
+        "Exec=\"{}\" --tab integrity\n\n",
+        reg.uninstaller_path.display()
+    ));
+    out.push_str("[Desktop Action Uninstall]\n");
+    out.push_str("Name=Uninstall\n");
+    out.push_str(&format!(
+        "Exec=\"{}\" --open-uninstall\n",
+        reg.uninstaller_path.display()
+    ));
+    out
+}
+
+fn format_control_desktop_entry(reg: &AppRegistration) -> String {
+    let mut out = String::new();
+    out.push_str("[Desktop Entry]\n");
+    out.push_str("Type=Application\n");
+    out.push_str(&format!("Name={} Control Utility\n", reg.app_name));
+    out.push_str(&format!("Exec=\"{}\"\n", reg.uninstaller_path.display()));
+    if let Some(icon) = &reg.icon_path {
+        out.push_str(&format!("Icon={}\n", icon.display()));
+    }
+    out.push_str(&format!("Path={}\n", reg.install_dir.display()));
+    out.push_str("Terminal=false\n");
+    out.push_str("Categories=Settings;System;\n");
     out
 }
 
@@ -87,6 +115,10 @@ pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<Regi
         let menu_file = paths.menu_dir.join(&desktop_filename);
         fs::write(&menu_file, &desktop_content)?;
         artifacts.shortcuts.push(menu_file.to_string_lossy().into_owned());
+
+        let control_file = paths.menu_dir.join(format!("{}-control.desktop", reg.app_id));
+        fs::write(&control_file, format_control_desktop_entry(reg))?;
+        artifacts.shortcuts.push(control_file.to_string_lossy().into_owned());
     }
 
     if reg.create_desktop_shortcut && paths.desktop_dir.is_dir() && paths.desktop_dir != paths.menu_dir {

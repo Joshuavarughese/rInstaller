@@ -47,6 +47,26 @@ pub fn rinstaller_logo<'a>(size: f32) -> Svg<'a> {
         .height(Length::Fixed(size))
 }
 
+fn decode_png_rgba(bytes: &[u8]) -> Option<(Vec<u8>, u32, u32)> {
+    let mut decoder = png::Decoder::new(std::io::Cursor::new(bytes));
+    decoder.set_transformations(png::Transformations::EXPAND | png::Transformations::ALPHA);
+    let mut reader = decoder.read_info().ok()?;
+    let mut buf = vec![0; reader.output_buffer_size()];
+    let info = reader.next_frame(&mut buf).ok()?;
+    if info.color_type != png::ColorType::Rgba {
+        return None;
+    }
+    buf.truncate(info.buffer_size());
+    Some((buf, info.width, info.height))
+}
+
+pub fn window_icon(custom_icon_bytes: Option<&[u8]>) -> Option<iced::window::Icon> {
+    let (rgba, w, h) = custom_icon_bytes
+        .and_then(decode_png_rgba)
+        .or_else(|| decode_png_rgba(RINSTALLER_LOGO_PNG))?;
+    iced::window::icon::from_rgba(rgba, w, h).ok()
+}
+
 pub fn app_logo<'a>(custom_icon_bytes: Option<&[u8]>, size: f32) -> Svg<'a> {
     if let Some(bytes) = custom_icon_bytes {
         let trimmed = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);

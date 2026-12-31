@@ -172,12 +172,22 @@ pub fn install_from_sfx_with_options(
 
     ui.on_stage(UiStage::Registering, "Creating shortcuts and OS entries");
     let entrypoint_path = paths.install_dir.join(&app_manifest.package.entrypoint);
-    let icon_path = app_manifest
+    let custom_icon = app_manifest
         .package
         .icon
         .as_ref()
         .map(|i| paths.install_dir.join(i))
         .filter(|p| p.exists());
+    let icon_path = if let Some(p) = custom_icon {
+        Some(p)
+    } else {
+        let fallback = paths.install_dir.join(".rinstaller").join("icon.png");
+        if let Some(parent) = fallback.parent() {
+            let _ = fs::create_dir_all(parent);
+        }
+        let _ = fs::write(&fallback, include_bytes!("../../../assets/rInstaller_Logo.png"));
+        Some(fallback)
+    };
 
     let reg = AppRegistration {
         app_id: app_manifest.app.id.clone(),
