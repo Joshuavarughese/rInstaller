@@ -336,7 +336,7 @@ pub fn view<'a>(
                 .height(1)
                 .style(|_| card_style(Color::from_rgba(0.09, 0.09, 0.09, 0.15), 0.0)),
             row![
-                text("github.com/joshuavarughese/rInstaller")
+                text(&ctx.repo_url)
                     .font(FONT_MONO)
                     .size(SZ_MONO)
                     .color(TEXT_ON_LIGHT),

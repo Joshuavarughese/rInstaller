@@ -4,7 +4,7 @@ use iced::{Alignment, Element, Length};
 use crate::components::cards::{bento_card, page_header, sub_panel};
 use crate::components::controls::pill_badge;
 use crate::gui::{GuiAppContext, Message};
-use crate::icons::Icon;
+use crate::icons::{Icon, app_logo, rinstaller_logo};
 use crate::theme::{
     ACCENT_MINT, ACCENT_PERIWINKLE, ACCENT_TEAL, ACCENT_YELLOW, BG_BASE, BG_SURFACE, FONT_BODY,
     FONT_DISPLAY, FONT_LABEL, FONT_MONO, TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY,
@@ -12,7 +12,7 @@ use crate::theme::{
 
 pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     let header = page_header(
-        "ABOUT RINSTALLER",
+        "ABOUT rInstaller",
         "Cross-platform installation, incremental update, and integrity framework.",
         Some(pill_badge(
             Some((Icon::Info, TEXT_ON_LIGHT)),
@@ -23,13 +23,13 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     );
 
     let framework_card = bento_card(
-        ACCENT_PERIWINKLE,
+        ACCENT_YELLOW,
         24,
         column![
             row![
-                text("RINSTALLER FRAMEWORK").font(FONT_DISPLAY).size(26).color(TEXT_ON_LIGHT),
+                text("rInstaller FRAMEWORK").font(FONT_DISPLAY).size(26).color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
-                Icon::Box.render(22.0, TEXT_ON_LIGHT),
+                rinstaller_logo(44.0),
             ]
             .align_y(Alignment::Center),
             text(format!("v{}", env!("CARGO_PKG_VERSION"))).font(FONT_MONO).size(13).color(TEXT_ON_LIGHT),
@@ -45,11 +45,19 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
         BG_BASE,
         24,
         column![
-            text("USED BY THIS APP").font(FONT_LABEL).size(12).color(TEXT_SECONDARY),
-            text(format!("{} v{}", ctx.app_name, ctx.version))
-                .font(FONT_DISPLAY)
-                .size(26)
-                .color(TEXT_PRIMARY),
+            row![
+                column![
+                    text("USED BY THIS APP").font(FONT_LABEL).size(12).color(TEXT_SECONDARY),
+                    text(format!("{} v{}", ctx.app_name, ctx.version))
+                        .font(FONT_DISPLAY)
+                        .size(26)
+                        .color(TEXT_PRIMARY),
+                ]
+                .spacing(4),
+                Space::with_width(Length::Fill),
+                app_logo(ctx.app_icon_bytes.as_deref(), 40.0),
+            ]
+            .align_y(Alignment::Center),
             text("Uses rInstaller for initial installation, GitHub Releases delta updates, and receipt-backed repair.")
                 .font(FONT_BODY)
                 .size(13)

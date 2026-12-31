@@ -1,14 +1,14 @@
 use std::collections::HashMap;
 use std::fs;
 use std::io::Read;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rinstaller_core::crypto::{sha256_file, verify_signature};
 use rinstaller_core::diff::UpdatePlan;
 use rinstaller_core::manifest::{FileEntry, ReleaseManifest, ReleaseNoteItem, TargetRelease, UpdaterConfig};
-use rinstaller_core::receipt::{InstallReceipt, InstalledFile};
+use rinstaller_core::receipt::{InstallReceipt, InstalledFile, RollbackSnapshot};
 use rinstaller_core::rpkg::decompress_and_verify_chunk;
 use rinstaller_platform::replace_binary;
 use rinstaller_ui::{
@@ -42,11 +42,18 @@ pub fn default_target() -> String {
     format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)
 }
 
-fn manifest_url(cfg: &UpdaterConfig) -> String {
-    format!(
-        "https://github.com/{}/releases/latest/download/rinstaller-release.json",
-        cfg.repo
-    )
+fn manifest_url(cfg: &UpdaterConfig, channel: &str) -> String {
+    if channel.is_empty() || channel == "stable" {
+        format!(
+            "https://github.com/{}/releases/latest/download/rinstaller-release.json",
+            cfg.repo
+        )
+    } else {
+        format!(
+            "https://github.com/{}/releases/download/{}-latest/rinstaller-release.json",
+            cfg.repo, channel
+        )
+    }
 }
 
 fn asset_download_url(cfg: &UpdaterConfig, version: &semver::Version, asset: &str) -> String {
@@ -56,18 +63,71 @@ fn asset_download_url(cfg: &UpdaterConfig, version: &semver::Version, asset: &st
     )
 }
 
+#[derive(serde::Deserialize)]
+struct GitHubReleaseApi {
+    tag_name: String,
+    prerelease: bool,
+    assets: Vec<GitHubAssetApi>,
+}
+
+#[derive(serde::Deserialize)]
+struct GitHubAssetApi {
+    name: String,
+    browser_download_url: String,
+}
+
 pub fn fetch_release_manifest(
     cfg: &UpdaterConfig,
+) -> Result<ReleaseManifest, Box<dyn std::error::Error>> {
+    fetch_release_manifest_for_channel(cfg, "stable")
+}
+
+pub fn fetch_release_manifest_for_channel(
+    cfg: &UpdaterConfig,
+    channel: &str,
 ) -> Result<ReleaseManifest, Box<dyn std::error::Error>> {
     if cfg.provider != "github" {
         return Err(format!("unsupported updater provider '{}'", cfg.provider).into());
     }
 
-    let url = manifest_url(cfg);
-    let resp = ureq::get(&url)
+    let url = manifest_url(cfg, channel);
+    let body = match ureq::get(&url)
         .set("User-Agent", "rInstaller-Updater/0.1")
-        .call()?;
-    let body = resp.into_string()?;
+        .call()
+    {
+        Ok(resp) => resp.into_string()?,
+        Err(_) if !channel.is_empty() && channel != "stable" => {
+            let api_url = format!(
+                "https://api.github.com/repos/{}/releases?per_page=10",
+                cfg.repo
+            );
+            let api_resp = ureq::get(&api_url)
+                .set("User-Agent", "rInstaller-Updater/0.1")
+                .set("Accept", "application/vnd.github+json")
+                .call()?;
+            let releases: Vec<GitHubReleaseApi> = serde_json::from_str(&api_resp.into_string()?)?;
+            let ch_lower = channel.to_lowercase();
+            let asset_url = releases
+                .into_iter()
+                .filter(|r| {
+                    r.tag_name.to_lowercase().contains(&ch_lower)
+                        || (r.prerelease && (ch_lower == "beta" || ch_lower == "nightly"))
+                })
+                .find_map(|r| {
+                    r.assets
+                        .into_iter()
+                        .find(|a| a.name == "rinstaller-release.json")
+                        .map(|a| a.browser_download_url)
+                })
+                .ok_or_else(|| format!("no release manifest found for channel '{channel}'"))?;
+            ureq::get(&asset_url)
+                .set("User-Agent", "rInstaller-Updater/0.1")
+                .call()?
+                .into_string()?
+        }
+        Err(e) => return Err(e.into()),
+    };
+
     let manifest: ReleaseManifest = serde_json::from_str(&body)?;
 
     if let Some(pub_key) = &cfg.public_key {
@@ -92,7 +152,7 @@ pub fn check_update(
         .as_ref()
         .ok_or("no [updater] configuration recorded in install-receipt.json")?;
 
-    let release = fetch_release_manifest(updater)?;
+    let release = fetch_release_manifest_for_channel(updater, &receipt.channel)?;
     let target_key = target_override
         .map(str::to_string)
         .unwrap_or_else(default_target);
@@ -384,13 +444,33 @@ pub fn apply_update(
         return Err(err);
     }
 
-    let mut updated_receipt = check.receipt.clone();
-    updated_receipt.version = check.release.version.clone();
-    updated_receipt.entrypoint = check.target.entrypoint;
-    updated_receipt.installed_at = SystemTime::now()
+    let now_secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_secs();
+
+    let rollback_root = install_dir.join(".rinstaller-rollback");
+    let rollback_dir = rollback_root.join(format!("v{}", check.receipt.version));
+    if rollback_root.exists() {
+        let _ = fs::remove_dir_all(&rollback_root);
+    }
+    fs::create_dir_all(&rollback_dir)?;
+    let _ = check.receipt.save(&rollback_dir.join("install-receipt.json"));
+    let mut rollback_bytes = 0u64;
+    if backup_dir.exists() {
+        rollback_bytes = copy_dir_recursive(&backup_dir, &rollback_dir)?;
+    }
+
+    let mut updated_receipt = check.receipt.clone();
+    updated_receipt.version = check.release.version.clone();
+    updated_receipt.entrypoint = check.target.entrypoint;
+    updated_receipt.installed_at = now_secs;
+    updated_receipt.rollback = Some(RollbackSnapshot {
+        version: check.receipt.version.clone(),
+        created_at: now_secs,
+        size_bytes: rollback_bytes,
+        backup_dir: rollback_dir.to_string_lossy().into_owned(),
+    });
     updated_receipt.files = check
         .target
         .files
@@ -412,6 +492,66 @@ pub fn apply_update(
     ui.on_complete(&format!(
         "Updated {} to v{}",
         updated_receipt.app_name, updated_receipt.version
+    ));
+    Ok(())
+}
+
+fn copy_dir_recursive(src: &Path, dst: &Path) -> std::io::Result<u64> {
+    let mut total = 0u64;
+    fs::create_dir_all(dst)?;
+    for entry in fs::read_dir(src)? {
+        let entry = entry?;
+        let ty = entry.file_type()?;
+        let target = dst.join(entry.file_name());
+        if ty.is_dir() {
+            total += copy_dir_recursive(&entry.path(), &target)?;
+        } else if ty.is_file() {
+            total += fs::copy(entry.path(), target)?;
+        }
+    }
+    Ok(total)
+}
+
+pub fn rollback_installation(
+    install_dir: &Path,
+    ui: &dyn UiBackend,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let r_path = receipt_path(install_dir);
+    let receipt = InstallReceipt::load(&r_path)?;
+    let snapshot = receipt
+        .rollback
+        .as_ref()
+        .ok_or("no rollback snapshot is available for this installation")?;
+    let bak_root = PathBuf::from(&snapshot.backup_dir);
+    if !bak_root.exists() {
+        return Err(format!("rollback snapshot directory missing: {}", bak_root.display()).into());
+    }
+
+    ui.on_stage(
+        UiStage::RollingBack,
+        &format!("Restoring v{} from local snapshot", snapshot.version),
+    );
+    let prev_receipt_path = bak_root.join("install-receipt.json");
+    let prev_receipt = InstallReceipt::load(&prev_receipt_path)?;
+
+    for (idx, file) in prev_receipt.files.iter().enumerate() {
+        ui.on_progress((idx + 1) as u64, prev_receipt.files.len() as u64, &file.path);
+        let bak_file = bak_root.join(&file.path);
+        if bak_file.exists() {
+            let dst = install_dir.join(&file.path);
+            replace_binary(&dst, &bak_file)?;
+        }
+    }
+
+    let mut restored = prev_receipt.clone();
+    restored.rollback = None;
+    restored.save(&r_path)?;
+    let _ = fs::remove_dir_all(&bak_root);
+
+    ui.on_stage(UiStage::Complete, "");
+    ui.on_complete(&format!(
+        "Rolled back {} to v{}",
+        restored.app_name, restored.version
     ));
     Ok(())
 }

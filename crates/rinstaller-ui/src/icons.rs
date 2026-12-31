@@ -3,6 +3,67 @@ use std::sync::OnceLock;
 use iced::widget::svg::{self, Handle, Svg};
 use iced::{Color, Length};
 
+const RINSTALLER_LOGO_PNG: &[u8] = include_bytes!("../../../assets/rInstaller_Logo.png");
+
+fn base64_encode(input: &[u8]) -> String {
+    const TABLE: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(input.len().div_ceil(3) * 4);
+    for chunk in input.chunks(3) {
+        let b0 = chunk[0] as u32;
+        let b1 = chunk.get(1).copied().unwrap_or(0) as u32;
+        let b2 = chunk.get(2).copied().unwrap_or(0) as u32;
+        let triple = (b0 << 16) | (b1 << 8) | b2;
+        out.push(TABLE[((triple >> 18) & 0x3f) as usize] as char);
+        out.push(TABLE[((triple >> 12) & 0x3f) as usize] as char);
+        out.push(if chunk.len() > 1 {
+            TABLE[((triple >> 6) & 0x3f) as usize] as char
+        } else {
+            '='
+        });
+        out.push(if chunk.len() > 2 {
+            TABLE[(triple & 0x3f) as usize] as char
+        } else {
+            '='
+        });
+    }
+    out
+}
+
+fn png_bytes_to_svg_handle(png_bytes: &[u8]) -> Handle {
+    let b64 = base64_encode(png_bytes);
+    let svg_str = format!(
+        r#"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><image href="data:image/png;base64,{b64}" width="100" height="100" preserveAspectRatio="xMidYMid meet"/></svg>"#
+    );
+    Handle::from_memory(svg_str.into_bytes())
+}
+
+pub fn rinstaller_logo<'a>(size: f32) -> Svg<'a> {
+    static LOGO_HANDLE: OnceLock<Handle> = OnceLock::new();
+    let handle = LOGO_HANDLE
+        .get_or_init(|| png_bytes_to_svg_handle(RINSTALLER_LOGO_PNG))
+        .clone();
+    iced::widget::svg(handle)
+        .width(Length::Fixed(size))
+        .height(Length::Fixed(size))
+}
+
+pub fn app_logo<'a>(custom_icon_bytes: Option<&[u8]>, size: f32) -> Svg<'a> {
+    if let Some(bytes) = custom_icon_bytes {
+        let trimmed = bytes.strip_prefix(b"\xEF\xBB\xBF").unwrap_or(bytes);
+        if trimmed.starts_with(b"<svg") || trimmed.starts_with(b"<?xml") {
+            return iced::widget::svg(Handle::from_memory(bytes.to_vec()))
+                .width(Length::Fixed(size))
+                .height(Length::Fixed(size));
+        }
+        if bytes.starts_with(b"\x89PNG\r\n\x1a\n") {
+            return iced::widget::svg(png_bytes_to_svg_handle(bytes))
+                .width(Length::Fixed(size))
+                .height(Length::Fixed(size));
+        }
+    }
+    rinstaller_logo(size)
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Icon {
     Box,

@@ -162,11 +162,21 @@ pub fn install_from_sfx(
         .unwrap_or_default()
         .as_secs();
 
+    let feedback_reasons = app_manifest
+        .uninstall_feedback
+        .as_ref()
+        .map(|f| f.reasons.clone())
+        .unwrap_or_default();
+
     let receipt = InstallReceipt {
         schema_version: RECEIPT_SCHEMA_VERSION,
         app_id: app_manifest.app.id,
         app_name: app_manifest.app.name.clone(),
         version: app_manifest.app.version.clone(),
+        publisher: app_manifest.app.publisher,
+        license: app_manifest.app.license,
+        homepage: app_manifest.app.homepage.or(app_manifest.app.support_url),
+        bundle_size_bytes: Some(footer.payload_len),
         scope,
         install_dir: paths.install_dir.to_string_lossy().into_owned(),
         entrypoint: app_manifest.package.entrypoint,
@@ -184,6 +194,8 @@ pub fn install_from_sfx(
         registry_keys: artifacts.registry_keys,
         path_entries: artifacts.path_entries,
         updater: app_manifest.updater,
+        highlights: app_manifest.highlights,
+        feedback_reasons,
     };
     receipt.save(&receipt_path(&paths.install_dir))?;
 
@@ -271,6 +283,7 @@ pub struct VerifyReport {
     pub ok: usize,
     pub missing: Vec<InstalledFile>,
     pub corrupted: Vec<InstalledFile>,
+    pub corrupted_hashes: Vec<(String, String, String)>,
 }
 
 pub fn verify_installation(
@@ -286,6 +299,7 @@ pub fn verify_installation(
         ok: 0,
         missing: Vec::new(),
         corrupted: Vec::new(),
+        corrupted_hashes: Vec::new(),
     };
 
     let total_bytes: u64 = receipt.files.iter().map(|f| f.size).sum();
@@ -310,6 +324,11 @@ pub fn verify_installation(
                 FileTransferState::Verified
             } else {
                 report.corrupted.push(file.clone());
+                report.corrupted_hashes.push((
+                    file.path.clone(),
+                    file.sha256.clone(),
+                    actual_sha,
+                ));
                 ui.on_log(&UiLogLine {
                     stage: UiStage::Verifying,
                     message: format!("MISMATCH {} (expected {})", file.path, &file.sha256[..8]),

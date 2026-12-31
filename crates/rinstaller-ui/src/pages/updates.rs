@@ -229,7 +229,7 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     // Bottom Row: Release Channel (5) + Version Rollback (7)
     let bot_h = if compact { Length::Shrink } else { Length::Fixed(316.0) };
 
-    let channel_opt = |name: &'static str, sub: String| -> Element<'a, Message> {
+    let channel_opt = |name: &'a str, sub: String| -> Element<'a, Message> {
         let active = ctx.channel.eq_ignore_ascii_case(name);
         let pill = if active {
             pill_badge(None, "ACTIVE", ACCENT_MINT, TEXT_ON_LIGHT)
@@ -273,6 +273,31 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
         .into()
     };
 
+    let channels: Vec<&str> = if ctx.available_channels.is_empty() {
+        vec!["stable"]
+    } else {
+        ctx.available_channels.iter().map(String::as_str).collect()
+    };
+    let mut channel_list = column![].spacing(8);
+    for ch in channels {
+        let (label, desc) = match ch.to_ascii_lowercase().as_str() {
+            "stable" => (
+                "Stable",
+                format!("Verified production releases • v{target_ver}"),
+            ),
+            "beta" => (
+                "Beta",
+                "Release candidates & pre-releases".into(),
+            ),
+            "nightly" => (
+                "Nightly",
+                "Automated development builds".into(),
+            ),
+            _ => (ch, format!("Configured {ch} release channel")),
+        };
+        channel_list = channel_list.push(channel_opt(label, desc));
+    }
+
     let channel_card = container(
         column![
             row![
@@ -281,12 +306,7 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
                 pill_badge(None, ctx.channel.to_uppercase(), ACCENT_MINT, TEXT_ON_LIGHT),
             ]
             .align_y(Alignment::Center),
-            column![
-                channel_opt("Stable", format!("Verified production releases • v{target_ver}")),
-                channel_opt("Beta", "Release candidates • v1.4.0-rc.2".into()),
-                channel_opt("Nightly", "Daily automated builds • v1.4.0-dev.84".into()),
-            ]
-            .spacing(8),
+            channel_list,
             Space::with_height(Length::Fill),
             container(Space::new(Length::Fill, 1))
                 .width(Length::Fill)
@@ -307,7 +327,7 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     .padding(20)
     .style(|_| card_style(BG_BASE, RADIUS_XL));
 
-    let snapshot_row = |ver: &'static str, meta: &'static str| -> Element<'a, Message> {
+    let snapshot_row = |ver: &'a str, meta: &'a str| -> Element<'a, Message> {
         sub_panel(
             BG_SURFACE,
             12,
@@ -354,7 +374,7 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
                             ]
                             .spacing(8)
                             .align_y(Alignment::Center),
-                            text(format!("Installed Dec 31, 2026 • {} • Verified", ctx.bundle_size_label))
+                            text(format!("{} • {} • Verified", ctx.last_verified_label, ctx.bundle_size_label))
                                 .font(FONT_BODY)
                                 .size(SZ_LABEL)
                                 .color(TEXT_SECONDARY),
@@ -365,8 +385,12 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
                     ]
                     .align_y(Alignment::Center),
                 ),
-                snapshot_row("v1.1.4", "Snapshot Dec 04, 2026 • 17.9 MB • Verified"),
-                snapshot_row("v1.1.0", "Snapshot Nov 15, 2026 • 17.2 MB • Verified"),
+                snapshot_row(
+                    ctx.rollback_version.as_deref().unwrap_or("No snapshot"),
+                    ctx.rollback_summary
+                        .as_deref()
+                        .unwrap_or("Captured automatically on first incremental update"),
+                ),
             ]
             .spacing(8),
             Space::with_height(Length::Fill),

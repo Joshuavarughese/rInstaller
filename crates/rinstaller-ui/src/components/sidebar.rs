@@ -3,7 +3,7 @@ use iced::{Alignment, Element, Length};
 
 use crate::components::controls::{icon_pill_button, pill_badge, pill_button};
 use crate::gui::{GuiAppContext, ScreenTab};
-use crate::icons::Icon;
+use crate::icons::{Icon, app_logo};
 use crate::theme::{
     ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, ACCENT_YELLOW, BG_BASE, BG_HOVER, BG_SURFACE,
     FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO, RADIUS_MD, RADIUS_PILL, RADIUS_XL, TEXT_MUTED,
@@ -30,7 +30,7 @@ pub fn view_setup_topbar<'a, M: Clone + 'a>(
     on_close: M,
 ) -> Element<'a, M> {
     let mut left = row![
-        container(Icon::Box.render(16.0, ACCENT_YELLOW))
+        container(app_logo(ctx.app_icon_bytes.as_deref(), 32.0))
             .width(36)
             .height(36)
             .center_x(36)
@@ -97,14 +97,14 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
     on_cycle_scale: M,
 ) -> Element<'a, M> {
     let brand = row![
-        container(Icon::Box.render(20.0, TEXT_PRIMARY))
+        container(app_logo(ctx.app_icon_bytes.as_deref(), 40.0))
             .width(40)
             .height(40)
             .center_x(40)
             .center_y(40)
-            .style(|_| card_style(ACCENT_BLUE, RADIUS_PILL)),
+            .style(|_| card_style(BG_BASE, RADIUS_PILL)),
         column![
-            text("RINSTALLER").font(FONT_DISPLAY).size(22).color(TEXT_PRIMARY),
+            text("rINSTALLER").font(FONT_DISPLAY).size(22).color(TEXT_PRIMARY),
             text("Control Utility").font(FONT_BODY).size(12).color(TEXT_MUTED),
         ]
         .spacing(2),
@@ -182,6 +182,15 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
     .padding(14)
     .style(|_| card_style(BG_SURFACE, RADIUS_MD));
 
+    let channel_btn = button(text(ctx.channel.to_uppercase()).font(FONT_MONO).size(11))
+        .padding([4, 10])
+        .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER));
+    let channel_btn = if ctx.available_channels.len() > 1 {
+        channel_btn.on_press(on_cycle_channel)
+    } else {
+        channel_btn
+    };
+
     let footer = row![
         text(format!("v{}", env!("CARGO_PKG_VERSION")))
             .font(FONT_MONO)
@@ -192,10 +201,7 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
             .padding([4, 8])
             .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER))
             .on_press(on_cycle_scale),
-        button(text(ctx.channel.to_uppercase()).font(FONT_MONO).size(11))
-            .padding([4, 10])
-            .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER))
-            .on_press(on_cycle_channel),
+        channel_btn,
     ]
     .spacing(6)
     .align_y(Alignment::Center);

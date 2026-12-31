@@ -131,12 +131,36 @@ pub struct UpdaterConfig {
     pub repo: String,
     #[serde(default)]
     pub include_prereleases: bool,
+    /// Configured release channels in `rinstaller.toml` (defaults to `["stable"]`).
+    #[serde(default = "default_channels")]
+    pub channels: Vec<String>,
     /// Optional hex-encoded Ed25519 verifying public key.
     #[serde(default)]
     pub public_key: Option<String>,
     /// Optional path to a Keep-a-Changelog markdown file parsed at pack time.
     #[serde(default)]
     pub changelog_file: Option<String>,
+}
+
+fn default_channels() -> Vec<String> {
+    vec!["stable".into()]
+}
+
+impl UpdaterConfig {
+    /// Returns the normalized, non-empty list of configured release channels.
+    pub fn configured_channels(&self) -> Vec<String> {
+        let mut out = Vec::new();
+        for ch in &self.channels {
+            let norm = ch.trim().to_ascii_lowercase();
+            if !norm.is_empty() && !out.contains(&norm) {
+                out.push(norm);
+            }
+        }
+        if out.is_empty() {
+            out.push("stable".into());
+        }
+        out
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

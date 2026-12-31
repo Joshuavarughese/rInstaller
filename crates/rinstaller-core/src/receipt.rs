@@ -4,7 +4,7 @@ use semver::Version;
 use serde::{Deserialize, Serialize};
 
 use crate::error::Result;
-use crate::manifest::{FileKind, InstallScope, UpdaterConfig};
+use crate::manifest::{FileKind, HighlightCard, InstallScope, UpdaterConfig};
 
 pub const RECEIPT_SCHEMA_VERSION: u32 = 1;
 pub const RECEIPT_FILENAME: &str = "install-receipt.json";
@@ -33,6 +33,14 @@ pub struct InstallReceipt {
     pub app_id: String,
     pub app_name: String,
     pub version: Version,
+    #[serde(default)]
+    pub publisher: Option<String>,
+    #[serde(default)]
+    pub license: Option<String>,
+    #[serde(default)]
+    pub homepage: Option<String>,
+    #[serde(default)]
+    pub bundle_size_bytes: Option<u64>,
     pub scope: InstallScope,
     pub install_dir: String,
     pub entrypoint: String,
@@ -62,6 +70,10 @@ pub struct InstallReceipt {
     pub path_entries: Vec<String>,
     #[serde(default)]
     pub updater: Option<UpdaterConfig>,
+    #[serde(default)]
+    pub highlights: Vec<HighlightCard>,
+    #[serde(default)]
+    pub feedback_reasons: Vec<String>,
 }
 
 fn default_channel() -> String {

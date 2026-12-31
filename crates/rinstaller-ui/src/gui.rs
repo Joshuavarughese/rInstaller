@@ -74,13 +74,20 @@ pub struct FilePreviewItem {
 pub struct GuiAppContext {
     pub app_name: String,
     pub app_id: String,
+    pub app_icon_bytes: Option<Vec<u8>>,
     pub version: String,
     pub latest_version: Option<String>,
     pub publisher: String,
     pub license: String,
+    pub repo_url: String,
     pub channel: String,
+    pub available_channels: Vec<String>,
+    pub is_installed: bool,
     pub install_dir: String,
     pub entrypoint: String,
+    pub desktop_shortcut: bool,
+    pub menu_shortcut: bool,
+    pub add_to_path: bool,
     pub bundle_size_label: String,
     pub extract_size_label: String,
     pub delta_size_label: String,
@@ -90,6 +97,9 @@ pub struct GuiAppContext {
     pub queued_count: usize,
     pub key_fingerprint: Option<String>,
     pub last_verified_label: String,
+    pub rollback_version: Option<String>,
+    pub rollback_summary: Option<String>,
+    pub mismatch_info: Option<(String, String, String)>,
     pub terms_effective_date: Option<String>,
     pub terms_sections: Vec<LegalSection>,
     pub privacy_updated_date: Option<String>,
@@ -107,6 +117,23 @@ pub enum GuiEvent {
     Stage(UiStage, String),
     Progress(u64, u64, String),
     ProgressDetail(UiProgressDetail),
+    FileState(String, FileTransferState),
+    Mismatch {
+        path: String,
+        expected: String,
+        actual: String,
+    },
+    UpdateCheckReady {
+        channel: String,
+        latest_version: Option<String>,
+        delta_size_label: String,
+        delta_savings_pct: u8,
+        queued_count: usize,
+        unchanged_count: usize,
+        release_notes: Vec<ReleaseNoteItem>,
+        highlights: Vec<HighlightCard>,
+        files: Vec<FilePreviewItem>,
+    },
     Log(String),
     Complete(String),
     Error(String),
@@ -121,9 +148,13 @@ pub enum GuiAction {
         menu_shortcut: bool,
         add_to_path: bool,
     },
+    CheckUpdates {
+        channel: String,
+    },
     Update,
     Verify,
     Repair,
+    Rollback,
     Uninstall {
         feedback_reason: Option<String>,
         feedback_note: String,
@@ -195,6 +226,7 @@ pub enum Message {
     ToggleFeedbackReason(String),
     FeedbackNoteChanged(String),
     ConfirmUninstall,
+    ConfirmRollback,
     ToggleErrorDetails,
     CopyErrorDetails,
     RetryErrorAction,
@@ -261,17 +293,25 @@ impl InstallerWizard {
                 let install_dir = ctx.install_dir.clone();
                 let terms_accepted = !ctx.require_legal_acceptance;
                 let privacy_accepted = !ctx.require_legal_acceptance;
+                let active_tab = if ctx.is_installed {
+                    ScreenTab::CurrentInstallation
+                } else {
+                    ScreenTab::Welcome
+                };
+                let desktop_shortcut = ctx.desktop_shortcut;
+                let menu_shortcut = ctx.menu_shortcut;
+                let add_to_path = ctx.add_to_path;
                 (
                     Self {
                         ctx,
-                        active_tab: ScreenTab::Welcome,
+                        active_tab,
                         window_width: 1280.0,
                         ui_scale: DEFAULT_UI_SCALE,
                         scope: InstallScope::User,
                         install_dir,
-                        desktop_shortcut: true,
-                        menu_shortcut: true,
-                        add_to_path: true,
+                        desktop_shortcut,
+                        menu_shortcut,
+                        add_to_path,
                         launch_now: true,
                         pin_taskbar: true,
                         open_guide: false,
@@ -334,26 +374,6 @@ impl InstallerWizard {
         {
             self.toast = None;
         }
-        if let Some(ModalKind::LoadingOverlay { .. }) = &self.modal {
-            self.progress = (self.progress + 0.14).min(1.0);
-            if self.progress >= 1.0 {
-                self.modal = None;
-                self.progress = 0.0;
-                self.toast = Some(ToastState {
-                    title: format!("Switched to {} Channel", self.ctx.channel),
-                    subtitle: format!("Fetched signed release manifest from github.com ({})", self.ctx.channel),
-                    is_success: false,
-                    action_label: "DISMISS".into(),
-                    expires_at: Instant::now() + Duration::from_secs(5),
-                });
-            }
-        }
-        if let Some(ref mut rb) = self.refresh_banner {
-            rb.progress = (rb.progress + 0.16).min(1.0);
-            if rb.progress >= 1.0 {
-                self.refresh_banner = None;
-            }
-        }
         while let Ok(ev) = self.rx.try_recv() {
             match ev {
                 GuiEvent::Stage(stage, detail) => {
@@ -380,6 +400,48 @@ impl InstallerWizard {
                         Some(s) if s > 0 => format!("{s}s"),
                         _ => "0s".into(),
                     };
+                }
+                GuiEvent::FileState(path, state) => {
+                    if let Some(f) = self.ctx.files.iter_mut().find(|f| f.path == path) {
+                        f.state = state;
+                    }
+                }
+                GuiEvent::Mismatch { path, expected, actual } => {
+                    self.ctx.mismatch_info = Some((path, expected, actual));
+                }
+                GuiEvent::UpdateCheckReady {
+                    channel,
+                    latest_version,
+                    delta_size_label,
+                    delta_savings_pct,
+                    queued_count,
+                    unchanged_count,
+                    release_notes,
+                    highlights,
+                    files,
+                } => {
+                    self.ctx.channel = channel.clone();
+                    self.ctx.latest_version = latest_version;
+                    self.ctx.delta_size_label = delta_size_label;
+                    self.ctx.delta_savings_pct = delta_savings_pct;
+                    self.ctx.queued_count = queued_count;
+                    self.ctx.unchanged_count = unchanged_count;
+                    self.ctx.release_notes = release_notes;
+                    self.ctx.highlights = highlights;
+                    if !files.is_empty() {
+                        self.ctx.files = files;
+                    }
+                    self.modal = None;
+                    self.refresh_banner = None;
+                    self.busy = false;
+                    self.progress = 0.0;
+                    self.toast = Some(ToastState {
+                        title: format!("Switched to {channel} Channel"),
+                        subtitle: format!("Fetched signed release manifest from {} ({channel})", self.ctx.repo_url),
+                        is_success: false,
+                        action_label: "DISMISS".into(),
+                        expires_at: Instant::now() + Duration::from_secs(5),
+                    });
                 }
                 GuiEvent::Log(line) => {
                     self.logs.push(line);
@@ -453,14 +515,24 @@ impl InstallerWizard {
             Message::TogglePinTaskbar(v) => self.pin_taskbar = v,
             Message::ToggleOpenGuide(v) => self.open_guide = v,
             Message::SetChannel(ch) => {
-                self.ctx.channel = ch.to_ascii_lowercase();
-                self.progress = 0.15;
+                let channel = ch.to_ascii_lowercase();
+                if !self
+                    .ctx
+                    .available_channels
+                    .iter()
+                    .any(|c| c.eq_ignore_ascii_case(&channel))
+                {
+                    return Task::none();
+                }
+                self.ctx.channel = channel.clone();
+                self.progress = 0.25;
                 self.modal = Some(ModalKind::LoadingOverlay {
                     title: "LOADING RELEASE MANIFEST".into(),
-                    subtitle: format!("Fetching signed {} channel index and verifying Ed25519 signature...", self.ctx.channel),
-                    endpoint: format!("Connecting to api.github.com/repos/... ({})", self.ctx.channel),
+                    subtitle: format!("Fetching signed {} channel index and verifying Ed25519 signature...", channel),
+                    endpoint: format!("{} ({})", self.ctx.repo_url, channel),
                 });
-                self.logs.push(format!("[channel] Syncing {} channel manifest from GitHub Releases", self.ctx.channel));
+                self.logs.push(format!("[channel] Syncing {} channel manifest from GitHub Releases", channel));
+                self.dispatch_action(GuiAction::CheckUpdates { channel });
             }
             Message::CycleUiScale => {
                 self.ui_scale = if (self.ui_scale - 0.85).abs() < 0.01 {
@@ -474,17 +546,26 @@ impl InstallerWizard {
                 };
             }
             Message::CycleChannel => {
-                self.ctx.channel = match self.ctx.channel.as_str() {
-                    "stable" => "beta".into(),
-                    "beta" => "nightly".into(),
-                    _ => "stable".into(),
-                };
+                if self.ctx.available_channels.len() <= 1 {
+                    return Task::none();
+                }
+                let idx = self
+                    .ctx
+                    .available_channels
+                    .iter()
+                    .position(|c| c.eq_ignore_ascii_case(&self.ctx.channel))
+                    .unwrap_or(0);
+                let next = self.ctx.available_channels[(idx + 1) % self.ctx.available_channels.len()].clone();
+                self.ctx.channel = next;
                 self.refresh_banner = Some(RefreshBannerState {
                     title: format!("Refreshing {} Channel", self.ctx.channel),
                     subtitle: format!("Syncing release manifest & re-validating {} artifacts", self.ctx.file_count),
-                    progress: 0.15,
+                    progress: 0.25,
                 });
                 self.logs.push(format!("[channel] Switched to {} channel", self.ctx.channel));
+                self.dispatch_action(GuiAction::CheckUpdates {
+                    channel: self.ctx.channel.clone(),
+                });
             }
             Message::NextHighlight => {
                 if !self.ctx.highlights.is_empty() {
@@ -572,6 +653,11 @@ impl InstallerWizard {
                     feedback_reason: self.feedback_reason.clone(),
                     feedback_note: self.feedback_note.clone(),
                 });
+            }
+            Message::ConfirmRollback => {
+                self.modal = None;
+                self.active_tab = ScreenTab::UpdateProgress;
+                self.dispatch_action(GuiAction::Rollback);
             }
             Message::ToggleErrorDetails => {
                 if let Some(ModalKind::ErrorDialog(ref mut data)) = self.modal {
@@ -836,17 +922,25 @@ impl InstallerWizard {
                 ),
                 ModalKind::RollbackConfirm => view_rollback_modal(
                     &self.ctx.version,
-                    "1.1.4",
+                    self.ctx.rollback_version.as_deref().unwrap_or("—"),
                     Message::CloseModal,
-                    Message::CloseModal,
+                    Message::ConfirmRollback,
                 ),
-                ModalKind::MismatchAlert => view_mismatch_modal(
-                    "runtime/core.dll (4.8 MB)",
-                    "sha256:7d12…88af",
-                    "sha256:4a01…19bc",
-                    Message::CloseModal,
-                    Message::StartRepair,
-                ),
+                ModalKind::MismatchAlert => {
+                    let (m_file, m_exp, m_act) = self
+                        .ctx
+                        .mismatch_info
+                        .as_ref()
+                        .map(|(p, e, a)| (p.as_str(), e.as_str(), a.as_str()))
+                        .unwrap_or(("Unknown file", "—", "—"));
+                    view_mismatch_modal(
+                        m_file,
+                        m_exp,
+                        m_act,
+                        Message::CloseModal,
+                        Message::StartRepair,
+                    )
+                }
                 ModalKind::LoadingOverlay {
                     title,
                     subtitle,
@@ -856,7 +950,7 @@ impl InstallerWizard {
                     "SYNCING",
                     subtitle,
                     endpoint,
-                    "~1.2s",
+                    "Fetching...",
                     self.progress,
                     Message::CloseModal,
                 ),
