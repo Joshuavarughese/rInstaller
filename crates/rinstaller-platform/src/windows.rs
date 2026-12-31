@@ -115,6 +115,20 @@ fn reg_add(key: &str, value_name: &str, data: &str) -> Result<()> {
     Ok(())
 }
 
+fn reg_add_dword(key: &str, value_name: &str, data: u32) -> Result<()> {
+    let val = data.to_string();
+    let out = Command::new("reg")
+        .args(["add", key, "/v", value_name, "/t", "REG_DWORD", "/d", &val, "/f"])
+        .output()?;
+    if !out.status.success() {
+        return Err(PlatformError::CommandFailed {
+            command: "reg add".into(),
+            message: String::from_utf8_lossy(&out.stderr).into_owned(),
+        });
+    }
+    Ok(())
+}
+
 pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<RegistrationArtifacts> {
     let mut artifacts = RegistrationArtifacts::default();
 
@@ -145,8 +159,20 @@ pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<Regi
     reg_add(
         &reg_key,
         "UninstallString",
-        &format!("\"{}\" uninstall", reg.uninstaller_path.display()),
+        &format!("\"{}\" --open-uninstall", reg.uninstaller_path.display()),
     )?;
+    reg_add(
+        &reg_key,
+        "QuietUninstallString",
+        &format!("\"{}\" --silent uninstall", reg.uninstaller_path.display()),
+    )?;
+    reg_add(
+        &reg_key,
+        "ModifyPath",
+        &format!("\"{}\" --tab integrity", reg.uninstaller_path.display()),
+    )?;
+    reg_add_dword(&reg_key, "NoModify", 0)?;
+    reg_add_dword(&reg_key, "NoRepair", 0)?;
     if let Some(pub_name) = &reg.publisher {
         reg_add(&reg_key, "Publisher", pub_name)?;
     }

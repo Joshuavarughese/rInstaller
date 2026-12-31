@@ -5,6 +5,7 @@ members = [
     "crates/rinstaller-platform",
     "crates/rinstaller-ui",
     "crates/rinstaller-stub",
+    "crates/rinstaller-control",
     "crates/rinstaller-packer",
 ]
 

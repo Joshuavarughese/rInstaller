@@ -1,0 +1,22 @@
+[package]
+name = "rinstaller-control"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Control Utility (updates, integrity verification, rollback, uninstaller) for installed rInstaller applications"
+
+[[bin]]
+name = "rinstaller-control"
+path = "src/main.rs"
+
+[features]
+default = ["cli"]
+cli = ["rinstaller-stub/cli", "rinstaller-ui/cli"]
+gui = ["rinstaller-stub/gui", "rinstaller-ui/gui"]
+
+[dependencies]
+clap.workspace = true
+rinstaller-core.workspace = true
+rinstaller-stub = { path = "../rinstaller-stub" }
+rinstaller-ui.workspace = true
+serde_json.workspace = true

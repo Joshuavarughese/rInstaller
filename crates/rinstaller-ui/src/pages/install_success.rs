@@ -341,12 +341,7 @@ pub fn view<'a>(
                     .size(SZ_MONO)
                     .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
-                row![
-                    link_btn("ABOUT RINSTALLER", ScreenTab::About),
-                    link_btn("UPDATES", ScreenTab::Updates),
-                    link_btn("REPAIR", ScreenTab::Integrity),
-                ]
-                .spacing(14),
+                link_btn("PACKAGE DETAILS", ScreenTab::AppDetails),
             ]
             .align_y(Alignment::Center),
         ]

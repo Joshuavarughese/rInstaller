@@ -42,6 +42,9 @@ enum Commands {
         /// Optional path to a compiled rinstaller-stub binary for the target to produce an SFX installer.
         #[arg(long)]
         stub: Option<PathBuf>,
+        /// Optional path to a compiled rinstaller-control binary to pack into the app root folder.
+        #[arg(long)]
+        control: Option<PathBuf>,
         /// Optional hex-encoded Ed25519 private key (or set RINSTALLER_SIGNING_KEY env var).
         #[arg(long)]
         signing_key: Option<String>,
@@ -72,6 +75,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             target,
             out_dir,
             stub,
+            control,
             signing_key,
             release_notes,
         } => {
@@ -81,6 +85,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 &target,
                 &out_dir,
                 stub.as_deref(),
+                control.as_deref(),
                 resolved_key.as_deref(),
                 release_notes.as_deref(),
             )?
@@ -134,11 +139,35 @@ fn cmd_keygen() {
     println!("  Private Key (keep secret, pass via --signing-key or RINSTALLER_SIGNING_KEY): {priv_hex}");
 }
 
+fn resolve_control_binary(control_path: Option<&Path>, stub_path: Option<&Path>, target: &str) -> Option<PathBuf> {
+    if let Some(p) = control_path {
+        return Some(p.to_path_buf());
+    }
+    let ext = if target.contains("windows") { ".exe" } else { "" };
+    let bin_name = format!("rinstaller-control{ext}");
+    if let Some(stub_dir) = stub_path.and_then(|s| s.parent()) {
+        let candidate = stub_dir.join(&bin_name);
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    if let Ok(exe) = std::env::current_exe()
+        && let Some(exe_dir) = exe.parent()
+    {
+        let candidate = exe_dir.join(&bin_name);
+        if candidate.is_file() {
+            return Some(candidate);
+        }
+    }
+    None
+}
+
 fn cmd_build(
     manifest_path: &Path,
     target: &str,
     out_dir: &Path,
     stub_path: Option<&Path>,
+    control_path: Option<&Path>,
     signing_key: Option<&str>,
     release_notes_path: Option<&Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -211,6 +240,21 @@ fn cmd_build(
             kind: *kind,
         })
         .collect();
+    let resolved_control = resolve_control_binary(control_path, stub_path, target);
+    let control_agent_name = if target.contains("windows") {
+        "rinstaller-agent.exe"
+    } else {
+        "rinstaller-agent"
+    };
+    if let Some(ref ctrl_path) = resolved_control {
+        build_inputs.push(RpkgBuildInput {
+            relative_path: control_agent_name.to_string(),
+            disk_path: ctrl_path.as_path(),
+            executable: true,
+            kind: FileKind::Binary,
+        });
+    }
+
     build_inputs.push(RpkgBuildInput {
         relative_path: EMBEDDED_MANIFEST_REL_PATH.to_string(),
         disk_path: embedded_manifest_tmp.as_path(),

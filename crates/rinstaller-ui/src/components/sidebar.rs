@@ -5,7 +5,7 @@ use crate::components::controls::{icon_pill_button, pill_badge, pill_button};
 use crate::gui::{GuiAppContext, ScreenTab};
 use crate::icons::{Icon, app_logo};
 use crate::theme::{
-    ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, ACCENT_YELLOW, BG_BASE, BG_HOVER, BG_SURFACE,
+    ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, BG_BASE, BG_HOVER, BG_SURFACE,
     FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO, RADIUS_MD, RADIUS_PILL, RADIUS_XL, TEXT_MUTED,
     TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_style, nav_item_style, pill_button_style,
 };
@@ -25,7 +25,6 @@ pub fn view_setup_topbar<'a, M: Clone + 'a>(
     active_tab: ScreenTab,
     ui_scale: f32,
     on_select: impl Fn(ScreenTab) -> M + 'a,
-    on_switch_control: M,
     on_cycle_scale: M,
     on_close: M,
 ) -> Element<'a, M> {
@@ -63,14 +62,6 @@ pub fn view_setup_topbar<'a, M: Clone + 'a>(
             .padding([6, 12])
             .style(pill_button_style(BG_BASE, TEXT_SECONDARY, BG_HOVER))
             .on_press(on_cycle_scale),
-        pill_button(
-            Some((Icon::Sliders, TEXT_PRIMARY)),
-            "CONTROL UTILITY",
-            BG_BASE,
-            TEXT_PRIMARY,
-            BG_HOVER,
-            Some(on_switch_control),
-        ),
         icon_pill_button(Icon::X, TEXT_SECONDARY, BG_BASE, BG_HOVER, on_close),
     ]
     .spacing(8)
@@ -92,7 +83,6 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
     active_tab: ScreenTab,
     ui_scale: f32,
     on_select: impl Fn(ScreenTab) -> M + 'a,
-    on_switch_setup: M,
     on_cycle_channel: M,
     on_cycle_scale: M,
 ) -> Element<'a, M> {
@@ -146,19 +136,6 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
         nav_col = nav_col.push(btn);
     }
 
-    let setup_switch = button(
-        row![
-            Icon::Download.render(15.0, TEXT_SECONDARY),
-            text("SETUP WIZARD").font(FONT_LABEL).size(11).color(TEXT_SECONDARY),
-        ]
-        .spacing(8)
-        .align_y(Alignment::Center),
-    )
-    .width(Length::Fill)
-    .padding([9, 14])
-    .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER))
-    .on_press(on_switch_setup);
-
     let crypto_badge = container(
         column![
             row![
@@ -209,7 +186,7 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
     let content = column![
         column![brand, nav_col].spacing(24),
         Space::with_height(Length::Fill),
-        column![setup_switch, crypto_badge, footer].spacing(10),
+        column![crypto_badge, footer].spacing(10),
     ]
     .spacing(12)
     .height(Length::Fill);
@@ -224,12 +201,12 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
 
 /// Compact top bar for Control Utility mode when viewport width < 920px.
 pub fn view_compact_topbar<'a, M: Clone + 'a>(
+    ctx: &'a GuiAppContext,
     active_tab: ScreenTab,
     on_select: impl Fn(ScreenTab) -> M + 'a,
-    on_switch_setup: M,
 ) -> Element<'a, M> {
     let mut pills = row![
-        container(Icon::Box.render(16.0, TEXT_PRIMARY))
+        container(app_logo(ctx.app_icon_bytes.as_deref(), 28.0))
             .width(32)
             .height(32)
             .center_x(32)
@@ -253,13 +230,6 @@ pub fn view_compact_topbar<'a, M: Clone + 'a>(
             .on_press(on_select(tab)),
         );
     }
-
-    pills = pills.push(
-        button(text("SETUP").font(FONT_LABEL).size(11))
-            .padding([8, 12])
-            .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER))
-            .on_press(on_switch_setup),
-    );
 
     container(scrollable(pills).direction(scrollable::Direction::Horizontal(
         scrollable::Scrollbar::new().width(0).scroller_width(0),

@@ -31,6 +31,17 @@ pub fn agent_binary_name() -> &'static str {
     }
 }
 
+#[derive(Debug, Clone, Default)]
+pub struct InstallOptions {
+    pub scope_override: Option<InstallScope>,
+    pub install_dir_override: Option<PathBuf>,
+    pub desktop_shortcut: Option<bool>,
+    pub menu_shortcut: Option<bool>,
+    pub add_to_path: Option<bool>,
+    pub accept_terms: bool,
+    pub silent: bool,
+}
+
 pub fn install_from_sfx(
     sfx_exe: &Path,
     footer: &SfxFooter,
@@ -39,6 +50,28 @@ pub fn install_from_sfx(
     silent: bool,
     ui: &dyn UiBackend,
 ) -> Result<(), Box<dyn std::error::Error>> {
+    install_from_sfx_with_options(
+        sfx_exe,
+        footer,
+        InstallOptions {
+            scope_override,
+            accept_terms,
+            silent,
+            ..Default::default()
+        },
+        ui,
+    )
+}
+
+pub fn install_from_sfx_with_options(
+    sfx_exe: &Path,
+    footer: &SfxFooter,
+    opts: InstallOptions,
+    ui: &dyn UiBackend,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let scope_override = opts.scope_override;
+    let accept_terms = opts.accept_terms;
+    let silent = opts.silent;
     ui.on_stage(UiStage::Preflight, "Reading embedded application manifest");
 
     let mut sfx_file = BufReader::new(File::open(sfx_exe)?);
@@ -61,7 +94,10 @@ pub fn install_from_sfx(
     let app_manifest: AppManifest = serde_json::from_str(&manifest_json)?;
 
     let scope = scope_override.unwrap_or(app_manifest.install.default_scope);
-    let paths = resolve_paths(&app_manifest.app.id, &app_manifest.app.name, scope)?;
+    let mut paths = resolve_paths(&app_manifest.app.id, &app_manifest.app.name, scope)?;
+    if let Some(custom_dir) = opts.install_dir_override {
+        paths.install_dir = custom_dir;
+    }
 
     let (legal_accepted_at, terms_sha256, privacy_sha256) = if let Some(legal) = &app_manifest.legal {
         if legal.require_acceptance && !accept_terms {
@@ -128,9 +164,11 @@ pub fn install_from_sfx(
     }
     let _ = fs::remove_dir_all(&staging_dir);
 
-    // Install standalone rinstaller-agent by copying the stub prefix (without SFX payload)
+    // Keep packed Control Utility exe in app root if present; fallback to stub prefix only if missing
     let agent_path = paths.install_dir.join(agent_binary_name());
-    copy_stub_prefix(sfx_exe, footer.payload_offset, &agent_path)?;
+    if !agent_path.exists() {
+        copy_stub_prefix(sfx_exe, footer.payload_offset, &agent_path)?;
+    }
 
     ui.on_stage(UiStage::Registering, "Creating shortcuts and OS entries");
     let entrypoint_path = paths.install_dir.join(&app_manifest.package.entrypoint);
@@ -151,9 +189,13 @@ pub fn install_from_sfx(
         uninstaller_path: agent_path,
         icon_path,
         scope,
-        add_to_path: app_manifest.install.add_to_path,
-        create_desktop_shortcut: app_manifest.install.create_desktop_shortcut,
-        create_menu_shortcut: app_manifest.install.create_menu_shortcut,
+        add_to_path: opts.add_to_path.unwrap_or(app_manifest.install.add_to_path),
+        create_desktop_shortcut: opts
+            .desktop_shortcut
+            .unwrap_or(app_manifest.install.create_desktop_shortcut),
+        create_menu_shortcut: opts
+            .menu_shortcut
+            .unwrap_or(app_manifest.install.create_menu_shortcut),
     };
     let artifacts = register_app(&reg, &paths)?;
 

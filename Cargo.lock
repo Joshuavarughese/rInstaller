@@ -2682,6 +2682,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "rinstaller-control"
+version = "0.1.0"
+dependencies = [
+ "clap",
+ "rinstaller-core",
+ "rinstaller-stub",
+ "rinstaller-ui",
+ "serde_json",
+]
+
+[[package]]
 name = "rinstaller-core"
 version = "0.1.0"
 dependencies = [

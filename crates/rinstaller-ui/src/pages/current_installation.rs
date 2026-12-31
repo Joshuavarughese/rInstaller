@@ -44,7 +44,7 @@ pub fn view<'a>(
                 ACCENT_BLUE,
                 TEXT_PRIMARY,
                 ACCENT_PERIWINKLE,
-                Some(Message::CloseWindow),
+                Some(Message::LaunchApp),
             ),
         ]
         .spacing(12)

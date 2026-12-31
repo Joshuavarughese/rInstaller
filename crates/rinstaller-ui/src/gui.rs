@@ -19,6 +19,12 @@ use crate::theme::{
 use crate::{FileTransferState, UiProgressDetail, UiStage};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum AppMode {
+    Installer,
+    ControlUtility,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScreenTab {
     // Guided Setup Wizard flow
     Welcome,
@@ -110,6 +116,8 @@ pub struct GuiAppContext {
     pub highlights: Vec<HighlightCard>,
     pub files: Vec<FilePreviewItem>,
     pub feedback_reasons: Vec<String>,
+    pub initial_tab: Option<ScreenTab>,
+    pub open_uninstall_on_start: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -159,6 +167,7 @@ pub enum GuiAction {
         feedback_reason: Option<String>,
         feedback_note: String,
     },
+    LaunchApp,
 }
 
 #[derive(Debug, Clone)]
@@ -230,13 +239,15 @@ pub enum Message {
     ToggleErrorDetails,
     CopyErrorDetails,
     RetryErrorAction,
+    LaunchApp,
     CloseModal,
     CloseWindow,
     PollEvents,
 }
 
-/// Bold Modular `iced` responsive desktop shell with Setup Wizard & Control Utility modes.
+/// Bold Modular `iced` responsive desktop shell with separate Installer & Control Utility modes.
 pub struct InstallerWizard {
+    mode: AppMode,
     ctx: GuiAppContext,
     active_tab: ScreenTab,
     window_width: f32,
@@ -275,6 +286,7 @@ pub struct InstallerWizard {
 
 impl InstallerWizard {
     pub fn run(
+        mode: AppMode,
         ctx: GuiAppContext,
         on_action: impl Fn(GuiAction, Sender<GuiEvent>) + Send + 'static,
     ) -> iced::Result {
@@ -293,16 +305,34 @@ impl InstallerWizard {
                 let install_dir = ctx.install_dir.clone();
                 let terms_accepted = !ctx.require_legal_acceptance;
                 let privacy_accepted = !ctx.require_legal_acceptance;
-                let active_tab = if ctx.is_installed {
-                    ScreenTab::CurrentInstallation
+                let active_tab = match mode {
+                    AppMode::Installer => ScreenTab::Welcome,
+                    AppMode::ControlUtility => {
+                        if ctx.open_uninstall_on_start {
+                            ScreenTab::Integrity
+                        } else if let Some(tab) = ctx.initial_tab {
+                            if !tab.is_setup_flow() {
+                                tab
+                            } else {
+                                ScreenTab::CurrentInstallation
+                            }
+                        } else {
+                            ScreenTab::CurrentInstallation
+                        }
+                    }
+                };
+                let initial_modal = if mode == AppMode::ControlUtility && ctx.open_uninstall_on_start
+                {
+                    Some(ModalKind::UninstallConfirm)
                 } else {
-                    ScreenTab::Welcome
+                    None
                 };
                 let desktop_shortcut = ctx.desktop_shortcut;
                 let menu_shortcut = ctx.menu_shortcut;
                 let add_to_path = ctx.add_to_path;
                 (
                     Self {
+                        mode,
                         ctx,
                         active_tab,
                         window_width: 1280.0,
@@ -319,7 +349,7 @@ impl InstallerWizard {
                         privacy_accepted,
                         highlight_idx: 0,
                         verify_filter: VerifyFilter::All,
-                        modal: None,
+                        modal: initial_modal,
                         refresh_banner: None,
                         toast: None,
                         feedback_reason: None,
@@ -497,6 +527,11 @@ impl InstallerWizard {
             Message::PollEvents => self.drain_events(),
             Message::WindowResized(w) => self.window_width = w,
             Message::SelectTab(tab) => {
+                match self.mode {
+                    AppMode::Installer if !tab.is_setup_flow() => return Task::none(),
+                    AppMode::ControlUtility if tab.is_setup_flow() => return Task::none(),
+                    _ => {}
+                }
                 // Guided Setup Wizard routes Welcome -> Terms -> Privacy -> Install when acceptance is required
                 if tab == ScreenTab::Install && !self.terms_accepted {
                     self.active_tab = ScreenTab::Terms;
@@ -676,8 +711,20 @@ impl InstallerWizard {
                     self.dispatch_action(action);
                 }
             }
+            Message::LaunchApp => {
+                (self.on_action)(GuiAction::LaunchApp, self.tx.clone());
+                return iced::exit();
+            }
             Message::CloseModal => self.modal = None,
-            Message::CloseWindow => return iced::exit(),
+            Message::CloseWindow => {
+                if self.mode == AppMode::Installer
+                    && self.active_tab == ScreenTab::InstallSuccess
+                    && self.launch_now
+                {
+                    (self.on_action)(GuiAction::LaunchApp, self.tx.clone());
+                }
+                return iced::exit();
+            }
         }
         Task::none()
     }
@@ -807,14 +854,13 @@ impl InstallerWizard {
                 .width(Length::Fill)
                 .height(Length::Fill)
                 .into()
-        } else if self.active_tab.is_setup_flow() {
+        } else if self.mode == AppMode::Installer {
             column![
                 container(view_setup_topbar(
                     &self.ctx,
                     self.active_tab,
                     self.ui_scale,
                     Message::SelectTab,
-                    Message::SelectTab(ScreenTab::CurrentInstallation),
                     Message::CycleUiScale,
                     Message::CloseWindow,
                 ))
@@ -830,9 +876,9 @@ impl InstallerWizard {
         } else if compact {
             column![
                 view_compact_topbar(
+                    &self.ctx,
                     self.active_tab,
                     Message::SelectTab,
-                    Message::SelectTab(ScreenTab::Welcome),
                 ),
                 main_content,
             ]
@@ -848,7 +894,6 @@ impl InstallerWizard {
                     self.active_tab,
                     self.ui_scale,
                     Message::SelectTab,
-                    Message::SelectTab(ScreenTab::Welcome),
                     Message::CycleChannel,
                     Message::CycleUiScale,
                 ),

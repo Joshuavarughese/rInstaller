@@ -1,0 +1,487 @@
+pub mod installer;
+pub mod updater;
+
+#[cfg(feature = "gui")]
+pub mod gui_bridge {
+    use std::fs::File;
+    use std::io::{BufReader, Read, Seek, SeekFrom};
+    use std::path::{Path, PathBuf};
+    use std::sync::{Arc, Mutex, mpsc::Sender};
+
+    use rinstaller_core::crypto::key_fingerprint;
+    use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind};
+    use rinstaller_core::receipt::InstallReceipt;
+    use rinstaller_core::rpkg::{SfxFooter, decompress_and_verify_chunk, read_rpkg_index};
+    use rinstaller_platform::resolve_paths;
+    use rinstaller_ui::gui::{
+        AppMode, FilePreviewItem, GuiAction, GuiAppContext, GuiEvent, InstallerWizard,
+    };
+    use rinstaller_ui::{FileTransferState, UiBackend, UiLogLine, UiProgressDetail, UiStage};
+
+    use crate::installer::{
+        InstallOptions, install_from_sfx_with_options, receipt_path, uninstall, verify_installation,
+    };
+    use crate::updater::{
+        apply_update, check_update, repair_installation, rollback_installation,
+    };
+
+    pub fn format_bytes_label(bytes: u64) -> String {
+        if bytes >= 1024 * 1024 {
+            format!("{:.1} MB", bytes as f64 / (1024.0 * 1024.0))
+        } else if bytes >= 1024 {
+            format!("{} KB", bytes / 1024)
+        } else {
+            format!("{bytes} B")
+        }
+    }
+
+    pub fn short_sha_label(sha: &str) -> String {
+        if sha.len() >= 12 {
+            format!("sha256:{}…{}", &sha[..4], &sha[sha.len() - 4..])
+        } else {
+            format!("sha256:{sha}")
+        }
+    }
+
+    pub fn file_kind_label(kind: FileKind) -> String {
+        match kind {
+            FileKind::Binary => "BINARY".into(),
+            FileKind::Library => "LIBRARY".into(),
+            FileKind::Resource => "RESOURCE".into(),
+        }
+    }
+
+    pub struct GuiUiBackend {
+        pub tx: Sender<GuiEvent>,
+    }
+
+    impl UiBackend for GuiUiBackend {
+        fn on_stage(&self, stage: UiStage, detail: &str) {
+            let _ = self.tx.send(GuiEvent::Stage(stage, detail.into()));
+        }
+        fn on_progress(&self, current: u64, total: u64, item: &str) {
+            let _ = self
+                .tx
+                .send(GuiEvent::Progress(current, total, item.into()));
+        }
+        fn on_progress_detail(&self, detail: &UiProgressDetail) {
+            let _ = self
+                .tx
+                .send(GuiEvent::ProgressDetail(detail.clone()));
+            for item in &detail.active_items {
+                let _ = self
+                    .tx
+                    .send(GuiEvent::FileState(item.path.clone(), item.state));
+            }
+        }
+        fn on_log(&self, line: &UiLogLine) {
+            let _ = self.tx.send(GuiEvent::Log(format!(
+                "[{}] {}",
+                line.stage.label(),
+                line.message
+            )));
+        }
+        fn confirm(&self, _prompt: &str) -> bool {
+            true
+        }
+        fn on_complete(&self, summary: &str) {
+            let _ = self.tx.send(GuiEvent::Complete(summary.into()));
+        }
+        fn on_error(&self, err: &str) {
+            let _ = self.tx.send(GuiEvent::Error(err.into()));
+        }
+    }
+
+    pub fn build_context_from_sfx(
+        exe: &Path,
+        footer: &SfxFooter,
+    ) -> Result<GuiAppContext, Box<dyn std::error::Error>> {
+        let mut reader = BufReader::new(File::open(exe)?);
+        let (_, entries) = read_rpkg_index(&mut reader, footer.payload_offset)?;
+        let manifest_entry = entries
+            .iter()
+            .find(|e| e.path == EMBEDDED_MANIFEST_REL_PATH)
+            .ok_or("missing embedded app manifest in SFX payload")?
+            .clone();
+        let tmp_manifest = std::env::temp_dir()
+            .join(format!("rinst_gui_manifest_{}.json", std::process::id()));
+        reader.seek(SeekFrom::Start(manifest_entry.offset))?;
+        let mut chunk = vec![0u8; manifest_entry.compressed_size as usize];
+        reader.read_exact(&mut chunk)?;
+        decompress_and_verify_chunk(&chunk, &manifest_entry, &tmp_manifest)?;
+        let manifest_json = std::fs::read_to_string(&tmp_manifest)?;
+        let _ = std::fs::remove_file(&tmp_manifest);
+        let m: AppManifest = serde_json::from_str(&manifest_json)?;
+
+        let paths = resolve_paths(&m.app.id, &m.app.name, m.install.default_scope)?;
+        let extract_bytes: u64 = entries.iter().map(|e| e.size).sum();
+        let files: Vec<FilePreviewItem> = entries
+            .iter()
+            .filter(|e| e.path != EMBEDDED_MANIFEST_REL_PATH)
+            .map(|e| FilePreviewItem {
+                path: e.path.clone(),
+                sha256_short: short_sha_label(&e.sha256),
+                size_label: format_bytes_label(e.size),
+                kind_label: file_kind_label(e.kind),
+                state: FileTransferState::Queued,
+            })
+            .collect();
+
+        let repo_url = m
+            .updater
+            .as_ref()
+            .map(|u| format!("github.com/{}", u.repo))
+            .or_else(|| m.app.homepage.clone())
+            .unwrap_or_else(|| "github.com".into());
+
+        let key_fp = m
+            .updater
+            .as_ref()
+            .and_then(|u| u.public_key.as_deref())
+            .and_then(key_fingerprint);
+
+        let available_channels = m
+            .updater
+            .as_ref()
+            .map(|u| u.configured_channels())
+            .unwrap_or_else(|| vec!["stable".into()]);
+
+        let app_icon_bytes = m.package.icon.as_deref().and_then(|icon_rel| {
+            let norm = icon_rel.replace('\\', "/");
+            let entry = entries.iter().find(|e| e.path == norm)?.clone();
+            let tmp_icon =
+                std::env::temp_dir().join(format!("rinst_gui_icon_{}", std::process::id()));
+            reader.seek(SeekFrom::Start(entry.offset)).ok()?;
+            let mut buf = vec![0u8; entry.compressed_size as usize];
+            reader.read_exact(&mut buf).ok()?;
+            decompress_and_verify_chunk(&buf, &entry, &tmp_icon).ok()?;
+            let bytes = std::fs::read(&tmp_icon).ok();
+            let _ = std::fs::remove_file(&tmp_icon);
+            bytes
+        });
+
+        let legal = m.legal.unwrap_or_default();
+        let feedback_reasons = m
+            .uninstall_feedback
+            .map(|f| f.reasons)
+            .filter(|r| !r.is_empty())
+            .unwrap_or_else(|| {
+                vec![
+                    "Switching to another tool".into(),
+                    "Performance or stability".into(),
+                    "Disk or memory usage".into(),
+                    "Temporary or test install".into(),
+                ]
+            });
+
+        Ok(GuiAppContext {
+            app_name: m.app.name,
+            app_id: m.app.id,
+            app_icon_bytes,
+            version: m.app.version.to_string(),
+            latest_version: None,
+            publisher: m.app.publisher.unwrap_or_else(|| "Unknown Publisher".into()),
+            license: m.app.license.unwrap_or_else(|| "Proprietary".into()),
+            repo_url,
+            channel: m.app.release_channel,
+            available_channels,
+            is_installed: false,
+            install_dir: paths.install_dir.to_string_lossy().into_owned(),
+            entrypoint: m.package.entrypoint,
+            desktop_shortcut: m.install.create_desktop_shortcut,
+            menu_shortcut: m.install.create_menu_shortcut,
+            add_to_path: m.install.add_to_path,
+            bundle_size_label: format_bytes_label(footer.payload_len),
+            extract_size_label: format_bytes_label(extract_bytes),
+            delta_size_label: "—".into(),
+            delta_savings_pct: 0,
+            file_count: files.len(),
+            unchanged_count: 0,
+            queued_count: files.len(),
+            key_fingerprint: key_fp,
+            last_verified_label: "Not yet installed".into(),
+            rollback_version: None,
+            rollback_summary: None,
+            mismatch_info: None,
+            terms_effective_date: legal.terms_effective_date,
+            terms_sections: legal.terms_sections,
+            privacy_updated_date: legal.privacy_updated_date,
+            privacy_contact: legal.privacy_contact,
+            privacy_sections: legal.privacy_sections,
+            require_legal_acceptance: legal.require_acceptance,
+            release_notes: Vec::new(),
+            highlights: m.highlights,
+            files,
+            feedback_reasons,
+            initial_tab: None,
+            open_uninstall_on_start: false,
+        })
+    }
+
+    pub fn build_context_from_receipt(
+        install_dir: &Path,
+    ) -> Result<GuiAppContext, Box<dyn std::error::Error>> {
+        let receipt = InstallReceipt::load(&receipt_path(install_dir))?;
+        let extract_bytes: u64 = receipt.files.iter().map(|f| f.size).sum();
+        let files: Vec<FilePreviewItem> = receipt
+            .files
+            .iter()
+            .map(|f| FilePreviewItem {
+                path: f.path.clone(),
+                sha256_short: short_sha_label(&f.sha256),
+                size_label: format_bytes_label(f.size),
+                kind_label: file_kind_label(f.kind),
+                state: if receipt.last_verify_ok == Some(true) {
+                    FileTransferState::Verified
+                } else {
+                    FileTransferState::Queued
+                },
+            })
+            .collect();
+
+        let repo_url = receipt
+            .updater
+            .as_ref()
+            .map(|u| format!("github.com/{}", u.repo))
+            .or_else(|| receipt.homepage.clone())
+            .unwrap_or_else(|| "github.com".into());
+
+        let key_fp = receipt
+            .updater
+            .as_ref()
+            .and_then(|u| u.public_key.as_deref())
+            .and_then(key_fingerprint);
+
+        let available_channels = receipt
+            .updater
+            .as_ref()
+            .map(|u| u.configured_channels())
+            .unwrap_or_else(|| vec!["stable".into()]);
+
+        let (rollback_version, rollback_summary) = match &receipt.rollback {
+            Some(rb) => (
+                Some(format!("v{}", rb.version)),
+                Some(format!(
+                    "Snapshot • {} • Ready",
+                    format_bytes_label(rb.size_bytes)
+                )),
+            ),
+            None => (None, None),
+        };
+
+        let last_verified_label = match receipt.last_verified_at {
+            Some(ts) => format!("Verified (UNIX {ts})"),
+            None => "Not yet verified".into(),
+        };
+
+        let feedback_reasons = if receipt.feedback_reasons.is_empty() {
+            vec![
+                "Switching to another tool".into(),
+                "Performance or stability".into(),
+                "Disk or memory usage".into(),
+                "Temporary or test install".into(),
+            ]
+        } else {
+            receipt.feedback_reasons.clone()
+        };
+
+        Ok(GuiAppContext {
+            app_name: receipt.app_name,
+            app_id: receipt.app_id,
+            app_icon_bytes: None,
+            version: receipt.version.to_string(),
+            latest_version: None,
+            publisher: receipt.publisher.unwrap_or_else(|| "Unknown Publisher".into()),
+            license: receipt.license.unwrap_or_else(|| "Proprietary".into()),
+            repo_url,
+            channel: receipt.channel,
+            available_channels,
+            is_installed: true,
+            install_dir: receipt.install_dir,
+            entrypoint: receipt.entrypoint,
+            desktop_shortcut: !receipt.shortcuts.is_empty(),
+            menu_shortcut: !receipt.shortcuts.is_empty(),
+            add_to_path: !receipt.path_entries.is_empty(),
+            bundle_size_label: format_bytes_label(receipt.bundle_size_bytes.unwrap_or(extract_bytes)),
+            extract_size_label: format_bytes_label(extract_bytes),
+            delta_size_label: "—".into(),
+            delta_savings_pct: 0,
+            file_count: files.len(),
+            unchanged_count: files.len(),
+            queued_count: 0,
+            key_fingerprint: key_fp,
+            last_verified_label,
+            rollback_version,
+            rollback_summary,
+            mismatch_info: None,
+            terms_effective_date: None,
+            terms_sections: Vec::new(),
+            privacy_updated_date: None,
+            privacy_contact: None,
+            privacy_sections: Vec::new(),
+            require_legal_acceptance: false,
+            release_notes: Vec::new(),
+            highlights: receipt.highlights,
+            files,
+            feedback_reasons,
+            initial_tab: None,
+            open_uninstall_on_start: false,
+        })
+    }
+
+    pub fn launch_installer_gui(
+        ctx: GuiAppContext,
+        exe: PathBuf,
+        sfx_footer: SfxFooter,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let entrypoint = ctx.entrypoint.clone();
+        let chosen_dir = Arc::new(Mutex::new(PathBuf::from(&ctx.install_dir)));
+
+        InstallerWizard::run(AppMode::Installer, ctx, move |action, tx| {
+            let exe = exe.clone();
+            let footer = sfx_footer.clone();
+            let entrypoint = entrypoint.clone();
+            let chosen_dir = Arc::clone(&chosen_dir);
+            std::thread::spawn(move || {
+                let backend = GuiUiBackend { tx: tx.clone() };
+                let res: Result<(), Box<dyn std::error::Error>> = match action {
+                    GuiAction::Install {
+                        scope,
+                        install_dir,
+                        desktop_shortcut,
+                        menu_shortcut,
+                        add_to_path,
+                    } => {
+                        let dir_path = PathBuf::from(&install_dir);
+                        if let Ok(mut guard) = chosen_dir.lock() {
+                            *guard = dir_path.clone();
+                        }
+                        install_from_sfx_with_options(
+                            &exe,
+                            &footer,
+                            InstallOptions {
+                                scope_override: Some(scope),
+                                install_dir_override: Some(dir_path),
+                                desktop_shortcut: Some(desktop_shortcut),
+                                menu_shortcut: Some(menu_shortcut),
+                                add_to_path: Some(add_to_path),
+                                accept_terms: true,
+                                silent: true,
+                            },
+                            &backend,
+                        )
+                    }
+                    GuiAction::LaunchApp => {
+                        if let Ok(guard) = chosen_dir.lock() {
+                            let target = guard.join(&entrypoint);
+                            if target.exists() {
+                                let _ = std::process::Command::new(&target).spawn();
+                            }
+                        }
+                        Ok(())
+                    }
+                    _ => Err("action not supported in installer mode".into()),
+                };
+
+                if let Err(err) = res {
+                    let _ = tx.send(GuiEvent::Error(err.to_string()));
+                }
+            });
+        })?;
+        Ok(())
+    }
+
+    pub fn launch_control_gui(
+        ctx: GuiAppContext,
+        install_dir: PathBuf,
+    ) -> Result<(), Box<dyn std::error::Error>> {
+        let entrypoint = ctx.entrypoint.clone();
+
+        InstallerWizard::run(AppMode::ControlUtility, ctx, move |action, tx| {
+            let install_dir = install_dir.clone();
+            let entrypoint = entrypoint.clone();
+            std::thread::spawn(move || {
+                let backend = GuiUiBackend { tx: tx.clone() };
+                let res: Result<(), Box<dyn std::error::Error>> = (|| match action {
+                    GuiAction::CheckUpdates { channel } => {
+                        let r_path = receipt_path(&install_dir);
+                        let mut receipt = InstallReceipt::load(&r_path)?;
+                        receipt.channel = channel.clone();
+                        let _ = receipt.save(&r_path);
+
+                        let check = check_update(&install_dir, None)?;
+                        let total = check.plan.total_compressed_bytes().max(1);
+                        let delta = check.plan.download_compressed_bytes();
+                        let savings =
+                            (((total.saturating_sub(delta)) * 100) / total).min(100) as u8;
+                        let files: Vec<FilePreviewItem> = check
+                            .plan
+                            .download
+                            .iter()
+                            .map(|f| FilePreviewItem {
+                                path: f.path.clone(),
+                                sha256_short: short_sha_label(&f.sha256),
+                                size_label: format_bytes_label(f.size),
+                                kind_label: file_kind_label(f.kind),
+                                state: FileTransferState::Queued,
+                            })
+                            .collect();
+                        let _ = tx.send(GuiEvent::UpdateCheckReady {
+                            channel,
+                            latest_version: if check.update_available {
+                                Some(check.release.version.to_string())
+                            } else {
+                                None
+                            },
+                            delta_size_label: format_bytes_label(delta),
+                            delta_savings_pct: savings,
+                            queued_count: check.plan.download.len(),
+                            unchanged_count: check.plan.unchanged.len(),
+                            release_notes: check.release.release_notes,
+                            highlights: Vec::new(),
+                            files,
+                        });
+                        Ok(())
+                    }
+                    GuiAction::Update => apply_update(&install_dir, None, &backend),
+                    GuiAction::Verify => {
+                        let report = verify_installation(&install_dir, &backend)?;
+                        if let Some((p, exp, act)) = report.corrupted_hashes.first() {
+                            let _ = tx.send(GuiEvent::Mismatch {
+                                path: p.clone(),
+                                expected: short_sha_label(exp),
+                                actual: short_sha_label(act),
+                            });
+                        }
+                        let _ = tx.send(GuiEvent::Complete(format!(
+                            "Verified {} files: {} OK, {} missing, {} corrupted",
+                            report.total,
+                            report.ok,
+                            report.missing.len(),
+                            report.corrupted.len()
+                        )));
+                        Ok(())
+                    }
+                    GuiAction::Repair => repair_installation(&install_dir, None, &backend),
+                    GuiAction::Rollback => rollback_installation(&install_dir, &backend),
+                    GuiAction::Uninstall { .. } => uninstall(&install_dir, &backend),
+                    GuiAction::LaunchApp => {
+                        let target = install_dir.join(&entrypoint);
+                        if target.exists() {
+                            let _ = std::process::Command::new(&target).spawn();
+                        }
+                        Ok(())
+                    }
+                    GuiAction::Install { .. } => {
+                        Err("install action not supported in control utility mode".into())
+                    }
+                })();
+
+                if let Err(err) = res {
+                    let _ = tx.send(GuiEvent::Error(err.to_string()));
+                }
+            });
+        })?;
+        Ok(())
+    }
+}
