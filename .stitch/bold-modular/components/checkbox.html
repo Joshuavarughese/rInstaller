@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Checkbox — rInstaller Fluent Dark Desktop UI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary p-page-pad max-w-5xl mx-auto font-body">
+
+  <header class="mb-10 border-b border-border-subtle pb-6">
+    <h1 class="font-headline text-headline-lg text-text-primary mb-2">Checkbox</h1>
+    <p class="text-body-md text-text-secondary">
+      Fluent-styled binary option toggles for installation shortcuts and environment PATH registration.
+    </p>
+  </header>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">standard</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Individual checkbox option with clear hit target and keyboard focus ring.
+    </p>
+    <div class="flex flex-wrap items-center gap-6">
+      <!-- COMPONENT: checkbox-standard -->
+      <label data-component-id="checkbox-standard" data-component-type="checkbox" data-component-variant="standard" class="inline-flex items-center gap-3 cursor-pointer select-none">
+        <input type="checkbox" name="shortcut" value="desktop" class="w-4 h-4 rounded-sm bg-surface-2 border-border-strong text-accent-blue focus:ring-accent-cyan focus:ring-offset-0">
+        <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Desktop Shortcut</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">group</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Grouped installation options inside a fieldset.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: checkbox-group -->
+      <fieldset data-component-id="checkbox-group" data-component-type="checkbox" data-component-variant="group" class="flex flex-col gap-3">
+        <legend class="font-title text-title-md text-text-primary mb-2" data-design-text-token="title-md">Shortcuts &amp; Integration</legend>
+        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" name="integration" value="desktop" checked class="w-4 h-4 rounded-sm bg-surface-2 border-border-strong text-accent-blue focus:ring-accent-cyan focus:ring-offset-0">
+          <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Desktop Shortcut</span>
+        </label>
+        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" name="integration" value="start-menu" checked class="w-4 h-4 rounded-sm bg-surface-2 border-border-strong text-accent-blue focus:ring-accent-cyan focus:ring-offset-0">
+          <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Start Menu Shortcut</span>
+        </label>
+        <label class="inline-flex items-center gap-3 cursor-pointer select-none">
+          <input type="checkbox" name="integration" value="path" class="w-4 h-4 rounded-sm bg-surface-2 border-border-strong text-accent-blue focus:ring-accent-cyan focus:ring-offset-0">
+          <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Add to PATH</span>
+        </label>
+      </fieldset>
+    </div>
+  </section>
+
+</body>
+</html>

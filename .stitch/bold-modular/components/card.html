@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Card — rInstaller Fluent Dark Desktop UI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary p-page-pad max-w-5xl mx-auto font-body">
+
+  <header class="mb-10 border-b border-border-subtle pb-6">
+    <h1 class="font-headline text-headline-lg text-text-primary mb-2">Card</h1>
+    <p class="text-body-md text-text-secondary">
+      Structured navy surface containers using tonal elevation and 1px subtle borders to group installer options, metadata, and actions.
+    </p>
+  </header>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">elevated (Standard Information Card)</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Default surface-1 card for metadata rows, differential breakdowns, and release notes.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- COMPONENT: card-elevated -->
+      <article
+        data-component-id="card-elevated"
+        data-component-type="card"
+        data-component-variant="elevated"
+        class="bg-surface-1 border border-border-subtle rounded-card p-card-pad flex flex-col gap-4"
+      >
+        <header class="flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Application Details</h3>
+            <p class="font-label text-label-md text-text-muted" data-design-text-token="label-md">Installed package metadata</p>
+          </div>
+        </header>
+        <div class="flex flex-col gap-2.5">
+          <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Card body content goes here with clean vertical rhythm.</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">action (Action &amp; Maintenance Card)</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Card with an explicit footer action row for verification, repair, or uninstall operations.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- COMPONENT: card-action -->
+      <article
+        data-component-id="card-action"
+        data-component-type="card"
+        data-component-variant="action"
+        class="bg-surface-1 border border-border-subtle rounded-card p-card-pad flex flex-col gap-4"
+      >
+        <header class="flex items-center justify-between gap-3">
+          <div class="flex flex-col gap-1">
+            <h3 class="font-title text-title-lg text-text-primary" data-design-text-token="title-lg">Integrity Status</h3>
+            <p class="font-label text-label-md text-text-muted" data-design-text-token="label-md">Verified against install-receipt.json</p>
+          </div>
+        </header>
+        <div>
+          <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">16 of 16 files verified with matching SHA-256 checksums.</p>
+        </div>
+        <footer class="flex items-center gap-3 pt-2 border-t border-border-subtle">
+          <button type="button" class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-control bg-surface-2 text-text-primary border border-border-strong hover:bg-surface-hover transition-colors duration-state-change">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Verify Files</span>
+          </button>
+        </footer>
+      </article>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">interactive (Selectable Option Card)</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Selectable card or navigation target with hover and selected states.
+    </p>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      <!-- COMPONENT: card-interactive-2 -->
+      <div
+        role="button"
+        tabindex="0"
+        data-component-id="card-interactive-2"
+        data-component-type="card"
+        data-component-variant="interactive"
+        class="bg-surface-selected border border-accent-cyan rounded-card p-4 flex flex-col gap-1 hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan transition-colors duration-state-change cursor-pointer"
+      >
+        <header>
+          <h3 class="font-title text-title-md text-text-primary" data-design-text-token="title-md">Per-User (No Admin)</h3>
+          <p class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">Installs to local user AppData without elevation</p>
+        </header>
+      </div>
+    </div>
+  </section>
+
+</body>
+</html>

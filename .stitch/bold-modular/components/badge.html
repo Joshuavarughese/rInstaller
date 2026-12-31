@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Badge — rInstaller Fluent Dark Desktop UI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary p-page-pad max-w-5xl mx-auto font-body">
+
+  <header class="mb-10 border-b border-border-subtle pb-6">
+    <h1 class="font-headline text-headline-lg text-text-primary mb-2">Badge &amp; Status Pill</h1>
+    <p class="text-body-md text-text-secondary">
+      Compact capsules pairing semantic color with a readable label and icon for system readiness, integrity health, and source tags.
+    </p>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">status pills</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Success uses muted green background with bright green foreground; informational tags use cyan/blue or violet accents.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: badge-success -->
+      <span
+        data-component-id="badge-success"
+        data-component-type="badge"
+        data-component-variant="success"
+        role="status"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-status-success-bg text-status-success border border-status-success/30"
+      >
+        <i data-lucide="check-circle-2" class="w-3.5 h-3.5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Healthy</span>
+      </span>
+
+      <!-- COMPONENT: badge-status -->
+      <span
+        data-component-id="badge-status"
+        data-component-type="badge"
+        data-component-variant="status"
+        role="status"
+        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-selected text-accent-cyan border border-border-strong"
+      >
+        <i data-lucide="sparkles" class="w-3.5 h-3.5" aria-hidden="true"></i>
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">Ready to install</span>
+      </span>
+
+      <!-- COMPONENT: badge-numeric -->
+      <span
+        data-component-id="badge-numeric"
+        data-component-type="badge"
+        data-component-variant="numeric"
+        role="status"
+        class="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-dark-primary text-dark-on-primary"
+      >
+        <span class="font-label text-label-sm" data-design-text-token="label-sm">1</span>
+      </span>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">dot</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Small presence indicator for active verification or update availability.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: badge-dot -->
+      <span
+        data-component-id="badge-dot"
+        data-component-type="badge"
+        data-component-variant="dot"
+        role="status"
+        aria-label="Active status"
+        class="inline-block w-2 h-2 rounded-full bg-status-success"
+      >
+      </span>
+    </div>
+  </section>
+
+</body>
+</html>

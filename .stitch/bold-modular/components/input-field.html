@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Input Field — rInstaller Fluent Dark Desktop UI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary p-page-pad max-w-5xl mx-auto font-body">
+
+  <header class="mb-10 border-b border-border-subtle pb-6">
+    <h1 class="font-headline text-headline-lg text-text-primary mb-2">Input Field</h1>
+    <p class="text-body-md text-text-secondary">
+      Single-line text and path inputs on raised dark navy surfaces with clear cyan focus rings.
+    </p>
+  </header>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">text</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Used for installation directory paths and editable configuration values.
+    </p>
+    <div class="max-w-lg">
+      <!-- COMPONENT: input-field-text -->
+      <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-2">
+        <span class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">Install Location</span>
+        <input
+          type="text"
+          value="C:\Users\Developer\AppData\Local\Programs\MyApp"
+          aria-describedby="input-field-text-1-hint"
+          class="w-full h-10 px-3.5 rounded-control bg-surface-2 text-text-primary border border-border-strong font-mono text-mono-sm placeholder:text-text-muted focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-colors duration-state-change"
+        >
+        <span id="input-field-text-1-hint" class="font-label text-label-md text-text-muted" data-design-text-token="label-md">Requires 42.5 MB of available disk space</span>
+      </label>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">with-icon</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Input with leading folder or path icon for directory selection.
+    </p>
+    <div class="max-w-lg">
+      <!-- COMPONENT: input-field-icon -->
+      <label data-component-id="input-field-icon" data-component-type="input-field" data-component-variant="with-icon" class="flex flex-col gap-2">
+        <span class="font-label text-label-md text-text-secondary" data-design-text-token="label-md">Target Directory</span>
+        <div class="relative flex items-center">
+          <span aria-hidden="true" class="absolute left-3 text-text-muted pointer-events-none">
+            <i data-lucide="folder" class="w-4 h-4"></i>
+          </span>
+          <input
+            type="text"
+            value="C:\Users\Developer\AppData\Local\Programs\MyApp"
+            class="w-full h-10 pl-10 pr-3.5 rounded-control bg-surface-2 text-text-primary border border-border-strong font-mono text-mono-sm placeholder:text-text-muted focus:outline-none focus:border-accent-cyan focus:ring-1 focus:ring-accent-cyan transition-colors duration-state-change"
+          >
+        </div>
+        <span class="font-label text-label-md text-text-muted" data-design-text-token="label-md">Per-user writable directory</span>
+      </label>
+    </div>
+  </section>
+
+</body>
+</html>

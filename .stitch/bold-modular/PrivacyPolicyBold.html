@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Privacy Policy (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>
+    .legal-scroll::-webkit-scrollbar { width: 8px; }
+    .legal-scroll::-webkit-scrollbar-track { background: #171718; border-radius: 9999px; }
+    .legal-scroll::-webkit-scrollbar-thumb { background: #414143; border-radius: 9999px; }
+    .legal-scroll::-webkit-scrollbar-thumb:hover { background: #858588; }
+  </style>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="h-screen w-full bg-bg-canvas p-space-5 flex flex-col gap-space-4">
+
+    <!-- Header -->
+    <header class="flex items-center justify-between gap-space-4 shrink-0">
+      <div class="flex items-center gap-space-4">
+        <a href="#" aria-label="Back to setup" class="w-11 h-11 rounded-pill bg-bg-base hover:bg-bg-surface text-text-primary flex items-center justify-center shrink-0 transition-colors duration-press">
+          <i data-lucide="arrow-left" class="w-5 h-5" aria-hidden="true"></i>
+        </a>
+        <div>
+          <h1 class="font-display text-display-lg uppercase text-text-primary leading-none" data-design-text-token="display-lg">Privacy Policy</h1>
+          <p class="font-mono text-mono-sm text-text-secondary mt-1" data-design-text-token="mono-sm">MyApp v1.2.0 • Example Dev • Last Updated December 31, 2026</p>
+        </div>
+      </div>
+      <span class="px-space-4 py-space-2 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Local First</span>
+    </header>
+
+    <!-- Scrollable Privacy Policy Text Area -->
+    <main class="flex-1 min-h-0 bg-bg-base rounded-xl p-space-5 flex flex-col">
+      <div class="legal-scroll flex-1 min-h-0 overflow-y-auto pr-space-4 flex flex-col gap-space-5">
+        <section class="flex flex-col gap-space-2">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">1. Information We Do Not Collect</h2>
+          <p class="font-body text-body-md text-text-secondary leading-relaxed" data-design-text-token="body-md">MyApp and rInstaller operate with zero background telemetry by default. We do not collect personal identifiers, file contents, keystrokes, hardware serial numbers, or behavioral usage analytics.</p>
+        </section>
+
+        <section class="pt-space-4 border-t border-border-subtle flex flex-col gap-space-2">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">2. Local Receipts &amp; Logs</h2>
+          <p class="font-body text-body-md text-text-secondary leading-relaxed" data-design-text-token="body-md">Installation receipts, version snapshots, and terminal logs are stored strictly on your device inside your local application data directory (AppData\Local). They never leave your machine unless you manually export and share them.</p>
+        </section>
+
+        <section class="pt-space-4 border-t border-border-subtle flex flex-col gap-space-2">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">3. Release Channel Requests</h2>
+          <p class="font-body text-body-md text-text-secondary leading-relaxed" data-design-text-token="body-md">When checking for updates or switching channels (Stable, Beta, Nightly), rInstaller queries the configured GitHub Releases endpoint over HTTPS. Standard transient IP and TLS metadata are governed by GitHub's CDN infrastructure and are not logged by Example Dev.</p>
+        </section>
+
+        <section class="pt-space-4 border-t border-border-subtle flex flex-col gap-space-2">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">4. Optional Uninstall Feedback</h2>
+          <p class="font-body text-body-md text-text-secondary leading-relaxed" data-design-text-token="body-md">If you choose to submit a reason or comment during uninstallation, only the selected category, app version, and your written note are transmitted. No machine identifiers or local file paths are attached.</p>
+        </section>
+
+        <section class="pt-space-4 border-t border-border-subtle flex flex-col gap-space-2">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">5. Data Control &amp; Contact</h2>
+          <p class="font-body text-body-md text-text-secondary leading-relaxed" data-design-text-token="body-md">You can inspect or delete all local receipts and snapshots at any time from Integrity &amp; Repair, or remove everything via the uninstaller. For privacy inquiries, contact privacy@example.dev.</p>
+        </section>
+      </div>
+    </main>
+
+    <!-- Bottom Action Bar -->
+    <footer class="flex items-center justify-end gap-space-3 shrink-0">
+      <button type="button" class="h-11 px-space-6 rounded-pill bg-bg-base hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Decline</button>
+      <button type="button" class="h-11 px-space-6 rounded-pill bg-accent-mint hover:bg-accent-teal text-text-on-light font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Accept</button>
+    </footer>
+
+  </div>
+</body>
+</html>

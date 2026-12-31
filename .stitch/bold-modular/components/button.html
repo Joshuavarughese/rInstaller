@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Button — rInstaller Fluent Dark Desktop UI</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary p-page-pad max-w-5xl mx-auto font-body">
+
+  <header class="mb-10 border-b border-border-subtle pb-6">
+    <h1 class="font-headline text-headline-lg text-text-primary mb-2">Button</h1>
+    <p class="text-body-md text-text-secondary">
+      Interactive action triggers for primary installation, update, verification, and destructive maintenance tasks.
+    </p>
+  </header>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">primary &amp; secondary &amp; destructive</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Use primary for the single main action per screen, secondary for supporting utility actions, and destructive for irreversible actions like uninstalling.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-text-muted">Primary</span>
+        <!-- COMPONENT: button-primary -->
+        <button
+          data-component-id="button-primary"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-control bg-dark-primary text-dark-on-primary border border-accent-blue hover:bg-accent-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan transition-colors duration-state-change ease-state-change cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span class="font-label text-title-md" data-design-text-token="title-md">Install</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-text-muted">Secondary</span>
+        <!-- COMPONENT: button-secondary -->
+        <button
+          data-component-id="button-secondary"
+          data-component-type="button"
+          data-component-variant="secondary"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-control bg-surface-2 text-text-primary border border-border-strong hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan transition-colors duration-state-change ease-state-change cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span class="font-label text-label-md" data-design-text-token="label-md">Browse...</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-text-muted">Destructive</span>
+        <!-- COMPONENT: button-destructive -->
+        <button
+          data-component-id="button-destructive"
+          data-component-type="button"
+          data-component-variant="destructive"
+          type="button"
+          class="inline-flex items-center justify-center gap-2 h-10 px-4 rounded-control bg-status-error-bg text-status-error border border-status-error hover:bg-surface-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-error transition-colors duration-state-change ease-state-change cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          <span class="font-label text-label-md" data-design-text-token="label-md">Uninstall</span>
+        </button>
+      </div>
+
+      <div class="flex flex-col items-start gap-2">
+        <span class="font-label text-label-sm text-text-muted">Disabled</span>
+        <!-- COMPONENT: button-primary-disabled -->
+        <button
+          data-component-id="button-primary-disabled"
+          data-component-type="button"
+          data-component-variant="primary"
+          type="button"
+          disabled
+          class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-control bg-dark-primary text-dark-on-primary border border-accent-blue opacity-50 cursor-not-allowed"
+        >
+          <span class="font-label text-title-md" data-design-text-token="title-md">Install</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">icon</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Compact icon-only button for window title bar controls and inline utility triggers.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-icon -->
+      <button
+        data-component-id="button-icon"
+        data-component-type="button"
+        data-component-variant="icon"
+        type="button"
+        aria-label="Close window"
+        class="inline-flex items-center justify-center w-9 h-9 rounded-sm text-text-secondary hover:bg-surface-hover hover:text-text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan transition-colors duration-state-change ease-state-change cursor-pointer"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </section>
+
+  <section class="mb-10">
+    <h2 class="font-headline text-title-lg text-text-primary mb-1">with-icon</h2>
+    <p class="text-label-md text-text-muted mb-5">
+      Primary or secondary action paired with a leading 16–18px Lucide outline icon for clear visual scanning.
+    </p>
+    <div class="flex flex-wrap items-center gap-4">
+      <!-- COMPONENT: button-with-icon -->
+      <button
+        data-component-id="button-with-icon"
+        data-component-type="button"
+        data-component-variant="with-icon"
+        type="button"
+        class="inline-flex items-center justify-center gap-2 h-11 px-5 rounded-control bg-dark-primary text-dark-on-primary border border-accent-blue hover:bg-accent-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-cyan transition-colors duration-state-change ease-state-change cursor-pointer"
+      >
+        <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+        <span class="font-label text-title-md" data-design-text-token="title-md">Update Now</span>
+      </button>
+    </div>
+  </section>
+
+</body>
+</html>
