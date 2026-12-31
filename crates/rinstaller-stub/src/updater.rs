@@ -2,15 +2,18 @@ use std::collections::HashMap;
 use std::fs;
 use std::io::Read;
 use std::path::Path;
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::sync::{Arc, Mutex};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rinstaller_core::crypto::{sha256_file, verify_signature};
 use rinstaller_core::diff::UpdatePlan;
-use rinstaller_core::manifest::{FileEntry, ReleaseManifest, TargetRelease, UpdaterConfig};
+use rinstaller_core::manifest::{FileEntry, ReleaseManifest, ReleaseNoteItem, TargetRelease, UpdaterConfig};
 use rinstaller_core::receipt::{InstallReceipt, InstalledFile};
 use rinstaller_core::rpkg::decompress_and_verify_chunk;
 use rinstaller_platform::replace_binary;
-use rinstaller_ui::{UiBackend, UiStage};
+use rinstaller_ui::{
+    FileTransferState, FileTransferStatus, UiBackend, UiLogLine, UiProgressDetail, UiStage,
+};
 use serde::Serialize;
 
 use crate::installer::{receipt_path, verify_installation};
@@ -24,6 +27,7 @@ pub struct UpdateCheckJson {
     pub total_bytes: u64,
     pub changed_files: usize,
     pub unchanged_files: usize,
+    pub release_notes: Vec<ReleaseNoteItem>,
 }
 
 pub struct UpdateCheckResult {
@@ -111,8 +115,8 @@ pub fn check_update(
     })
 }
 
-/// Downloads only the needed files from `.rpkg` using HTTP `Range` requests,
-/// decompressing and verifying each file's SHA-256 into `staging_dir`.
+/// Downloads only the needed files from `.rpkg` using parallel HTTP `Range` requests
+/// (up to 4 concurrent streams), decompressing and verifying each file's SHA-256 into `staging_dir`.
 fn download_entries_incremental(
     asset_url: &str,
     entries: &[FileEntry],
@@ -124,33 +128,120 @@ fn download_entries_incremental(
         return Ok(());
     }
 
-    let mut range_buffers: Vec<(u64, Vec<u8>)> = Vec::with_capacity(coalesced_ranges.len());
-    let total_ranges = coalesced_ranges.len() as u64;
+    let total_bytes: u64 = coalesced_ranges.iter().map(|(s, e)| e - s + 1).sum();
+    let total_ranges = coalesced_ranges.len();
+    let worker_count = total_ranges.clamp(1, 4);
+    let started = Instant::now();
 
-    for (idx, &(start, end)) in coalesced_ranges.iter().enumerate() {
-        ui.on_progress(
-            (idx + 1) as u64,
-            total_ranges,
-            &format!("Fetching range bytes={start}-{end}"),
-        );
-        let range_header = format!("bytes={start}-{end}");
-        let resp = ureq::get(asset_url)
-            .set("User-Agent", "rInstaller-Updater/0.1")
-            .set("Range", &range_header)
-            .call()?;
+    ui.on_log(&UiLogLine {
+        stage: UiStage::Downloading,
+        message: format!(
+            "Opening {worker_count} parallel HTTP streams for {total_ranges} byte ranges ({total_bytes} B)"
+        ),
+    });
 
-        let status = resp.status();
-        let mut bytes = Vec::new();
-        resp.into_reader().read_to_end(&mut bytes)?;
+    let queue = Arc::new(Mutex::new(coalesced_ranges.iter().copied().collect::<Vec<_>>()));
+    let results: Arc<Mutex<Vec<(u64, Vec<u8>)>>> = Arc::new(Mutex::new(Vec::with_capacity(total_ranges)));
+    let bytes_done = Arc::new(Mutex::new(0u64));
+    let completed_ranges = Arc::new(Mutex::new(0usize));
+    let first_err: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
 
-        if status == 200 {
-            // Server ignored Range and returned the full bundle; slice from offset 0.
-            range_buffers.clear();
-            range_buffers.push((0, bytes));
-            break;
+    std::thread::scope(|scope| {
+        for _ in 0..worker_count {
+            let queue = Arc::clone(&queue);
+            let results = Arc::clone(&results);
+            let bytes_done = Arc::clone(&bytes_done);
+            let completed_ranges = Arc::clone(&completed_ranges);
+            let first_err = Arc::clone(&first_err);
+
+            scope.spawn(move || {
+                loop {
+                    if first_err.lock().unwrap().is_some() {
+                        break;
+                    }
+                    let next = queue.lock().unwrap().pop();
+                    let Some((start, end)) = next else {
+                        break;
+                    };
+
+                    let range_header = format!("bytes={start}-{end}");
+                    let resp = match ureq::get(asset_url)
+                        .set("User-Agent", "rInstaller-Updater/0.1")
+                        .set("Range", &range_header)
+                        .call()
+                    {
+                        Ok(r) => r,
+                        Err(e) => {
+                            *first_err.lock().unwrap() = Some(e.to_string());
+                            break;
+                        }
+                    };
+
+                    let status = resp.status();
+                    let mut bytes = Vec::new();
+                    if let Err(e) = resp.into_reader().read_to_end(&mut bytes) {
+                        *first_err.lock().unwrap() = Some(e.to_string());
+                        break;
+                    }
+
+                    let len = bytes.len() as u64;
+                    let mut done = bytes_done.lock().unwrap();
+                    *done += len;
+                    let cur_bytes = *done;
+                    drop(done);
+
+                    let mut done_ranges = completed_ranges.lock().unwrap();
+                    *done_ranges += 1;
+                    let cur_ranges = *done_ranges;
+                    drop(done_ranges);
+
+                    ui.on_progress(
+                        cur_ranges as u64,
+                        total_ranges as u64,
+                        &format!("Fetched bytes={start}-{end}"),
+                    );
+
+                    let elapsed = started.elapsed().as_secs_f64().max(0.001);
+                    let speed = cur_bytes as f64 / elapsed;
+                    let eta = if speed > 0.0 && total_bytes > cur_bytes {
+                        Some(((total_bytes - cur_bytes) as f64 / speed) as u64)
+                    } else {
+                        Some(0)
+                    };
+                    ui.on_progress_detail(&UiProgressDetail {
+                        current_bytes: cur_bytes,
+                        total_bytes,
+                        files_done: cur_ranges,
+                        total_files: total_ranges,
+                        speed_bytes_per_sec: speed,
+                        eta_seconds: eta,
+                        active_items: vec![FileTransferStatus {
+                            path: format!("range {start}..{end}"),
+                            bytes_done: len,
+                            bytes_total: end - start + 1,
+                            state: FileTransferState::Downloading,
+                        }],
+                    });
+
+                    let mut res = results.lock().unwrap();
+                    if status == 200 {
+                        // Server returned full bundle; clear partial chunks and store from offset 0.
+                        res.clear();
+                        res.push((0, bytes));
+                        queue.lock().unwrap().clear();
+                        break;
+                    }
+                    res.push((start, bytes));
+                }
+            });
         }
-        range_buffers.push((start, bytes));
+    });
+
+    if let Some(err) = first_err.lock().unwrap().take() {
+        return Err(err.into());
     }
+
+    let range_buffers = Arc::try_unwrap(results).unwrap().into_inner().unwrap();
 
     ui.on_stage(
         UiStage::Verifying,
@@ -162,6 +253,10 @@ fn download_entries_incremental(
             .ok_or_else(|| format!("missing downloaded byte range for '{}'", entry.path))?;
         let out_path = staging_dir.join(&entry.path);
         decompress_and_verify_chunk(chunk, entry, &out_path)?;
+        ui.on_log(&UiLogLine {
+            stage: UiStage::Verifying,
+            message: format!("VERIFIED {}", entry.path),
+        });
     }
 
     Ok(())
@@ -305,6 +400,7 @@ pub fn apply_update(
             sha256: f.sha256,
             size: f.size,
             executable: f.executable,
+            kind: f.kind,
         })
         .collect();
     updated_receipt.save(&receipt_path(install_dir))?;

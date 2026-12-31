@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::crypto::{sha256_bytes, sha256_file};
 use crate::error::{CoreError, Result};
-use crate::manifest::FileEntry;
+use crate::manifest::{FileEntry, FileKind};
 
 pub const RPKG_MAGIC: &[u8; 4] = b"RPKG";
 pub const RPKG_VERSION: u16 = 1;
@@ -26,6 +26,7 @@ pub struct RpkgBuildInput<'a> {
     pub relative_path: String,
     pub disk_path: &'a Path,
     pub executable: bool,
+    pub kind: FileKind,
 }
 
 #[derive(Debug, Clone)]
@@ -69,6 +70,7 @@ pub fn build_rpkg(
             compressed_size,
             offset: current_rel_offset,
             executable: input.executable,
+            kind: input.kind,
         });
 
         current_rel_offset += compressed_size;

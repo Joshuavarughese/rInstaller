@@ -1,7 +1,7 @@
 use std::fs::{self, File};
 use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::time::{SystemTime, UNIX_EPOCH};
+use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rinstaller_core::crypto::sha256_file;
 use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, InstallScope};
@@ -15,7 +15,9 @@ use rinstaller_platform::{
     AppRegistration, RegistrationArtifacts, register_app, remove_install_dir, replace_binary,
     resolve_paths, unregister_app,
 };
-use rinstaller_ui::{UiBackend, UiStage};
+use rinstaller_ui::{
+    FileTransferState, FileTransferStatus, UiBackend, UiLogLine, UiProgressDetail, UiStage,
+};
 
 pub fn receipt_path(install_dir: &Path) -> PathBuf {
     install_dir.join(".rinstaller").join(RECEIPT_FILENAME)
@@ -94,6 +96,7 @@ pub fn install_from_sfx(
             sha256: entry.sha256.clone(),
             size: entry.size,
             executable: entry.executable,
+            kind: entry.kind,
         });
     }
     let _ = fs::remove_dir_all(&staging_dir);
@@ -141,6 +144,10 @@ pub fn install_from_sfx(
         install_dir: paths.install_dir.to_string_lossy().into_owned(),
         entrypoint: app_manifest.package.entrypoint,
         installed_at,
+        channel: app_manifest.app.release_channel,
+        last_verified_at: Some(installed_at),
+        last_verify_ok: Some(true),
+        rollback: None,
         files: installed_files,
         shortcuts: artifacts.shortcuts,
         symlinks: artifacts.symlinks,
@@ -240,7 +247,8 @@ pub fn verify_installation(
     install_dir: &Path,
     ui: &dyn UiBackend,
 ) -> Result<VerifyReport, Box<dyn std::error::Error>> {
-    let receipt = InstallReceipt::load(&receipt_path(install_dir))?;
+    let r_path = receipt_path(install_dir);
+    let mut receipt = InstallReceipt::load(&r_path)?;
     ui.on_stage(UiStage::Verifying, "Checking installed file SHA-256 checksums");
 
     let mut report = VerifyReport {
@@ -250,20 +258,67 @@ pub fn verify_installation(
         corrupted: Vec::new(),
     };
 
+    let total_bytes: u64 = receipt.files.iter().map(|f| f.size).sum();
+    let mut bytes_done = 0u64;
+    let started = Instant::now();
+
     for (idx, file) in receipt.files.iter().enumerate() {
         ui.on_progress((idx + 1) as u64, receipt.files.len() as u64, &file.path);
         let disk_path = install_dir.join(&file.path);
-        if !disk_path.exists() {
+        let state = if !disk_path.exists() {
             report.missing.push(file.clone());
-            continue;
-        }
-        let (actual_sha, _) = sha256_file(&disk_path)?;
-        if actual_sha == file.sha256 {
-            report.ok += 1;
+            ui.on_log(&UiLogLine {
+                stage: UiStage::Verifying,
+                message: format!("MISSING {}", file.path),
+            });
+            FileTransferState::Mismatch
         } else {
-            report.corrupted.push(file.clone());
-        }
+            let (actual_sha, actual_size) = sha256_file(&disk_path)?;
+            bytes_done = bytes_done.saturating_add(actual_size);
+            if actual_sha == file.sha256 {
+                report.ok += 1;
+                FileTransferState::Verified
+            } else {
+                report.corrupted.push(file.clone());
+                ui.on_log(&UiLogLine {
+                    stage: UiStage::Verifying,
+                    message: format!("MISMATCH {} (expected {})", file.path, &file.sha256[..8]),
+                });
+                FileTransferState::Mismatch
+            }
+        };
+
+        let elapsed = started.elapsed().as_secs_f64().max(0.001);
+        let speed = bytes_done as f64 / elapsed;
+        let eta = if speed > 0.0 && total_bytes > bytes_done {
+            Some(((total_bytes - bytes_done) as f64 / speed) as u64)
+        } else {
+            Some(0)
+        };
+        ui.on_progress_detail(&UiProgressDetail {
+            current_bytes: bytes_done,
+            total_bytes,
+            files_done: idx + 1,
+            total_files: receipt.files.len(),
+            speed_bytes_per_sec: speed,
+            eta_seconds: eta,
+            active_items: vec![FileTransferStatus {
+                path: file.path.clone(),
+                bytes_done: file.size,
+                bytes_total: file.size,
+                state,
+            }],
+        });
     }
+
+    receipt.last_verified_at = Some(
+        SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default()
+            .as_secs(),
+    );
+    receipt.last_verify_ok = Some(report.missing.is_empty() && report.corrupted.is_empty());
+    let _ = receipt.save(&r_path);
 
     Ok(report)
 }

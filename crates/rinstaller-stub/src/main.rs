@@ -138,6 +138,7 @@ fn run(cli: Cli, ui: &dyn UiBackend) -> Result<(), Box<dyn std::error::Error>> {
                     total_bytes: res.plan.total_compressed_bytes(),
                     changed_files: res.plan.download.len(),
                     unchanged_files: res.plan.unchanged.len(),
+                    release_notes: res.release.release_notes,
                 };
                 println!("{}", serde_json::to_string_pretty(&out)?);
             } else if res.update_available {

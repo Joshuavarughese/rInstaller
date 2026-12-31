@@ -4,9 +4,10 @@ use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use clap::{Parser, Subcommand};
-use rinstaller_core::crypto::{generate_keypair, sign_bytes};
+use rinstaller_core::crypto::{generate_keypair, key_fingerprint, sign_bytes};
 use rinstaller_core::manifest::{
-    AppManifest, EMBEDDED_MANIFEST_REL_PATH, RELEASE_SCHEMA_VERSION, ReleaseManifest, TargetRelease,
+    AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind, RELEASE_SCHEMA_VERSION, ReleaseManifest,
+    TargetRelease, parse_changelog_for_version,
 };
 use rinstaller_core::rpkg::{RpkgBuildInput, assemble_sfx, build_rpkg};
 use walkdir::WalkDir;
@@ -44,6 +45,9 @@ enum Commands {
         /// Optional hex-encoded Ed25519 private key (or set RINSTALLER_SIGNING_KEY env var).
         #[arg(long)]
         signing_key: Option<String>,
+        /// Optional path to a Keep-a-Changelog markdown file for release notes.
+        #[arg(long)]
+        release_notes: Option<PathBuf>,
     },
 }
 
@@ -69,9 +73,17 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             out_dir,
             stub,
             signing_key,
+            release_notes,
         } => {
             let resolved_key = signing_key.or_else(|| std::env::var("RINSTALLER_SIGNING_KEY").ok());
-            cmd_build(&manifest, &target, &out_dir, stub.as_deref(), resolved_key.as_deref())?
+            cmd_build(
+                &manifest,
+                &target,
+                &out_dir,
+                stub.as_deref(),
+                resolved_key.as_deref(),
+                release_notes.as_deref(),
+            )?
         }
     }
     Ok(())
@@ -128,6 +140,7 @@ fn cmd_build(
     out_dir: &Path,
     stub_path: Option<&Path>,
     signing_key: Option<&str>,
+    release_notes_path: Option<&Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
     let manifest_dir = manifest_path.parent().unwrap_or_else(|| Path::new("."));
     let app_manifest = AppManifest::from_file(manifest_path)?;
@@ -137,7 +150,7 @@ fn cmd_build(
         return Err(format!("source_dir '{}' does not exist", source_dir.display()).into());
     }
 
-    let mut owned_inputs: Vec<(String, PathBuf, bool)> = Vec::new();
+    let mut owned_inputs: Vec<(String, PathBuf, bool, FileKind)> = Vec::new();
     for entry in WalkDir::new(&source_dir).sort_by_file_name() {
         let entry = entry?;
         if !entry.file_type().is_file() {
@@ -151,7 +164,8 @@ fn cmd_build(
             .join("/");
 
         let executable = is_executable_file(entry.path(), &rel_str, &app_manifest.package.entrypoint);
-        owned_inputs.push((rel_str, entry.path().to_path_buf(), executable));
+        let kind = classify_file(&rel_str, &app_manifest.package.entrypoint, &app_manifest.package.lib_dirs, executable);
+        owned_inputs.push((rel_str, entry.path().to_path_buf(), executable, kind));
     }
 
     if owned_inputs.is_empty() {
@@ -166,16 +180,18 @@ fn cmd_build(
 
     let mut build_inputs: Vec<RpkgBuildInput<'_>> = owned_inputs
         .iter()
-        .map(|(rel, disk, exec)| RpkgBuildInput {
+        .map(|(rel, disk, exec, kind)| RpkgBuildInput {
             relative_path: rel.clone(),
             disk_path: disk.as_path(),
             executable: *exec,
+            kind: *kind,
         })
         .collect();
     build_inputs.push(RpkgBuildInput {
         relative_path: EMBEDDED_MANIFEST_REL_PATH.to_string(),
         disk_path: embedded_manifest_tmp.as_path(),
         executable: false,
+        kind: FileKind::Resource,
     });
 
     let safe_name = app_manifest.app.name.replace(' ', "-");
@@ -203,6 +219,30 @@ fn cmd_build(
         .unwrap_or_default()
         .as_secs();
 
+    let total_uncompressed_bytes: u64 = rpkg_res.files.iter().map(|f| f.size).sum();
+    let file_count = owned_inputs.len();
+
+    let changelog_path = release_notes_path
+        .map(PathBuf::from)
+        .or_else(|| {
+            app_manifest
+                .updater
+                .as_ref()
+                .and_then(|u| u.changelog_file.as_ref())
+                .map(|p| manifest_dir.join(p))
+        });
+    let release_notes = changelog_path
+        .filter(|p| p.is_file())
+        .and_then(|p| fs::read_to_string(p).ok())
+        .map(|md| parse_changelog_for_version(&md, &app_manifest.app.version))
+        .unwrap_or_default();
+
+    let public_key_fingerprint = app_manifest
+        .updater
+        .as_ref()
+        .and_then(|u| u.public_key.as_deref())
+        .and_then(key_fingerprint);
+
     let mut targets = BTreeMap::new();
     targets.insert(
         target.to_string(),
@@ -210,10 +250,14 @@ fn cmd_build(
             bundle_asset: bundle_filename.clone(),
             bundle_sha256: rpkg_res.bundle_sha256,
             bundle_size: rpkg_res.bundle_size,
+            total_uncompressed_bytes,
+            file_count,
             setup_asset: setup_asset.clone(),
             setup_sha256,
             entrypoint: app_manifest.package.entrypoint.clone(),
             lib_dirs: app_manifest.package.lib_dirs.clone(),
+            rinstaller_version: env!("CARGO_PKG_VERSION").to_string(),
+            built_at: published_at,
             files: rpkg_res.files,
         },
     );
@@ -224,6 +268,8 @@ fn cmd_build(
         app_name: app_manifest.app.name,
         version: app_manifest.app.version,
         published_at,
+        release_notes,
+        public_key_fingerprint,
         targets,
         signature: None,
     };
@@ -259,4 +305,18 @@ fn is_executable_file(path: &Path, rel_path: &str, entrypoint: &str) -> bool {
     }
     let _ = path;
     false
+}
+
+fn classify_file(rel_path: &str, entrypoint: &str, lib_dirs: &[String], executable: bool) -> FileKind {
+    if rel_path == entrypoint || executable {
+        return FileKind::Binary;
+    }
+    let lower = rel_path.to_ascii_lowercase();
+    if lower.ends_with(".dll") || lower.ends_with(".so") || lower.ends_with(".dylib") {
+        return FileKind::Library;
+    }
+    if lib_dirs.iter().any(|d| rel_path.starts_with(d.trim_end_matches('/'))) {
+        return FileKind::Library;
+    }
+    FileKind::Resource
 }

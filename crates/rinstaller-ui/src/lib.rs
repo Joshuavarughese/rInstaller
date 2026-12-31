@@ -35,10 +35,47 @@ impl UiStage {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FileTransferState {
+    Queued,
+    Downloading,
+    Hashing,
+    Verified,
+    Skipped,
+    Mismatch,
+}
+
+#[derive(Debug, Clone)]
+pub struct FileTransferStatus {
+    pub path: String,
+    pub bytes_done: u64,
+    pub bytes_total: u64,
+    pub state: FileTransferState,
+}
+
+#[derive(Debug, Clone)]
+pub struct UiProgressDetail {
+    pub current_bytes: u64,
+    pub total_bytes: u64,
+    pub files_done: usize,
+    pub total_files: usize,
+    pub speed_bytes_per_sec: f64,
+    pub eta_seconds: Option<u64>,
+    pub active_items: Vec<FileTransferStatus>,
+}
+
+#[derive(Debug, Clone)]
+pub struct UiLogLine {
+    pub stage: UiStage,
+    pub message: String,
+}
+
 /// UI abstraction implemented by CLI/silent mode and the `iced` GUI backend.
 pub trait UiBackend: Send + Sync {
     fn on_stage(&self, stage: UiStage, detail: &str);
     fn on_progress(&self, current: u64, total: u64, item: &str);
+    fn on_progress_detail(&self, _detail: &UiProgressDetail) {}
+    fn on_log(&self, line: &UiLogLine);
     fn confirm(&self, prompt: &str) -> bool;
     fn on_complete(&self, summary: &str);
     fn on_error(&self, error: &str);
@@ -70,6 +107,12 @@ impl UiBackend for CliUi {
         if !self.silent && total > 0 {
             let pct = (current.saturating_mul(100)) / total;
             println!("  [{pct:>3}%] ({current}/{total}) {item}");
+        }
+    }
+
+    fn on_log(&self, line: &UiLogLine) {
+        if !self.silent {
+            println!("  [{}] {}", line.stage.label(), line.message);
         }
     }
 

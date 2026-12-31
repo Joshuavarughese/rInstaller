@@ -77,3 +77,17 @@ pub fn verify_signature(public_hex: &str, data: &[u8], signature_hex: &str) -> R
         .verify(data, &signature)
         .map_err(|e| CoreError::Crypto(format!("signature verification failed: {e}")))
 }
+
+/// Formats a short display fingerprint (e.g. `ed25519:9f4a…c21e`) from a hex public key.
+pub fn key_fingerprint(public_hex: &str) -> Option<String> {
+    let trimmed = public_hex.trim();
+    if trimmed.len() >= 8 {
+        Some(format!(
+            "ed25519:{}…{}",
+            &trimmed[..4],
+            &trimmed[trimmed.len() - 4..]
+        ))
+    } else {
+        None
+    }
+}

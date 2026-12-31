@@ -1,9 +1,13 @@
 use std::fs::{self, File};
 use std::io::{Read, Seek, SeekFrom};
 
-use rinstaller_core::crypto::{generate_keypair, sha256_bytes, sign_bytes, verify_signature};
+use rinstaller_core::crypto::{
+    generate_keypair, key_fingerprint, sha256_bytes, sign_bytes, verify_signature,
+};
 use rinstaller_core::diff::UpdatePlan;
-use rinstaller_core::manifest::{AppManifest, FileEntry};
+use rinstaller_core::manifest::{
+    AppManifest, FileEntry, FileKind, parse_changelog_for_version,
+};
 use rinstaller_core::receipt::InstalledFile;
 use rinstaller_core::rpkg::{
     RpkgBuildInput, assemble_sfx, build_rpkg, decompress_and_verify_chunk, extract_rpkg_all,
@@ -71,11 +75,13 @@ fn rpkg_build_extract_range_and_sfx() {
             relative_path: "app".into(),
             disk_path: &app_path,
             executable: true,
+            kind: FileKind::Binary,
         },
         RpkgBuildInput {
             relative_path: "lib/libcore.so".into(),
             disk_path: &lib_path,
             executable: false,
+            kind: FileKind::Library,
         },
     ];
 
@@ -123,24 +129,28 @@ fn update_plan_diff_and_coalesced_ranges() {
             sha256: "hash_old_app".into(),
             size: 100,
             executable: true,
+            kind: FileKind::Binary,
         },
         InstalledFile {
             path: "lib/unchanged.so".into(),
             sha256: "hash_same".into(),
             size: 500,
             executable: false,
+            kind: FileKind::Library,
         },
         InstalledFile {
             path: "assets/old_name.png".into(),
             sha256: "hash_moved".into(),
             size: 200,
             executable: false,
+            kind: FileKind::Resource,
         },
         InstalledFile {
             path: "assets/obsolete.txt".into(),
             sha256: "hash_obsolete".into(),
             size: 50,
             executable: false,
+            kind: FileKind::Resource,
         },
     ];
 
@@ -152,6 +162,7 @@ fn update_plan_diff_and_coalesced_ranges() {
             compressed_size: 80,
             offset: 100,
             executable: true,
+            kind: FileKind::Binary,
         },
         FileEntry {
             path: "lib/unchanged.so".into(),
@@ -160,6 +171,7 @@ fn update_plan_diff_and_coalesced_ranges() {
             compressed_size: 300,
             offset: 180,
             executable: false,
+            kind: FileKind::Library,
         },
         FileEntry {
             path: "assets/new_name.png".into(),
@@ -168,6 +180,7 @@ fn update_plan_diff_and_coalesced_ranges() {
             compressed_size: 150,
             offset: 480,
             executable: false,
+            kind: FileKind::Resource,
         },
         FileEntry {
             path: "assets/added.json".into(),
@@ -176,6 +189,7 @@ fn update_plan_diff_and_coalesced_ranges() {
             compressed_size: 30,
             offset: 630,
             executable: false,
+            kind: FileKind::Resource,
         },
     ];
 
@@ -192,4 +206,27 @@ fn update_plan_diff_and_coalesced_ranges() {
     // 100..179 and 630..659 are separated by > 64 bytes -> 2 ranges; with max_gap 500 -> 1 range
     assert_eq!(plan.coalesced_ranges(64), vec![(100, 179), (630, 659)]);
     assert_eq!(plan.coalesced_ranges(500), vec![(100, 659)]);
+}
+
+#[test]
+fn changelog_parser_and_key_fingerprint() {
+    let md = r#"# Changelog
+## [1.3.0] - 2026-12-29
+### Perf
+- Reduced cold-start memory footprint by 18%.
+### Security
+- Updated bundled TLS certificate store.
+
+## [1.2.0] - 2026-12-01
+### Added
+- Old note.
+"#;
+    let ver = semver::Version::parse("1.3.0").unwrap();
+    let notes = parse_changelog_for_version(md, &ver);
+    assert_eq!(notes.len(), 2);
+    assert_eq!(notes[0].category, "Perf");
+    assert_eq!(notes[1].category, "Security");
+
+    let fp = key_fingerprint("9f4a11223344556677889900aabbccdd11223344556677889900aabbccddc21e").unwrap();
+    assert_eq!(fp, "ed25519:9f4a…c21e");
 }

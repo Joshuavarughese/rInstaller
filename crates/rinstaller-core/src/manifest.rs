@@ -17,6 +17,15 @@ pub enum InstallScope {
     Machine,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum FileKind {
+    Binary,
+    Library,
+    #[default]
+    Resource,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AppManifest {
     pub app: AppInfo,
@@ -27,6 +36,10 @@ pub struct AppManifest {
     pub updater: Option<UpdaterConfig>,
     #[serde(default)]
     pub ui: UiConfig,
+    #[serde(default)]
+    pub highlights: Vec<HighlightCard>,
+    #[serde(default)]
+    pub uninstall_feedback: Option<UninstallFeedbackConfig>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -42,6 +55,14 @@ pub struct AppInfo {
     pub license: Option<String>,
     #[serde(default)]
     pub homepage: Option<String>,
+    #[serde(default = "default_channel")]
+    pub release_channel: String,
+    #[serde(default)]
+    pub support_url: Option<String>,
+}
+
+fn default_channel() -> String {
+    "stable".into()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -56,6 +77,17 @@ pub struct PackageConfig {
     /// Zstd compression level (1..=22). Defaults to 6.
     #[serde(default)]
     pub compression_level: Option<i32>,
+    #[serde(default = "default_build_type")]
+    pub build_type: String,
+    #[serde(default)]
+    pub min_os_version: Option<String>,
+    /// Process names to terminate cleanly before update or uninstall.
+    #[serde(default)]
+    pub process_names: Vec<String>,
+}
+
+fn default_build_type() -> String {
+    "release".into()
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -68,6 +100,10 @@ pub struct InstallConfig {
     pub create_desktop_shortcut: bool,
     #[serde(default = "default_true")]
     pub create_menu_shortcut: bool,
+    #[serde(default = "default_true")]
+    pub preserve_user_data_on_uninstall: bool,
+    #[serde(default)]
+    pub keep_rollback_snapshot: bool,
 }
 
 impl Default for InstallConfig {
@@ -77,6 +113,8 @@ impl Default for InstallConfig {
             add_to_path: true,
             create_desktop_shortcut: true,
             create_menu_shortcut: true,
+            preserve_user_data_on_uninstall: true,
+            keep_rollback_snapshot: false,
         }
     }
 }
@@ -94,6 +132,30 @@ pub struct UpdaterConfig {
     /// Optional hex-encoded Ed25519 verifying public key.
     #[serde(default)]
     pub public_key: Option<String>,
+    /// Optional path to a Keep-a-Changelog markdown file parsed at pack time.
+    #[serde(default)]
+    pub changelog_file: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct HighlightCard {
+    pub category: String,
+    #[serde(default)]
+    pub badge: Option<String>,
+    pub title: String,
+    pub description: String,
+    #[serde(default)]
+    pub meta_tag: Option<String>,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct UninstallFeedbackConfig {
+    #[serde(default)]
+    pub enabled: bool,
+    #[serde(default)]
+    pub reasons: Vec<String>,
+    #[serde(default)]
+    pub submit_url: Option<String>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -159,6 +221,15 @@ pub struct FileEntry {
     pub offset: u64,
     /// Whether the file should have executable permissions on POSIX platforms.
     pub executable: bool,
+    /// Component classification (binary, library, resource).
+    #[serde(default)]
+    pub kind: FileKind,
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct ReleaseNoteItem {
+    pub category: String,
+    pub summary: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -167,12 +238,20 @@ pub struct TargetRelease {
     pub bundle_sha256: String,
     pub bundle_size: u64,
     #[serde(default)]
+    pub total_uncompressed_bytes: u64,
+    #[serde(default)]
+    pub file_count: usize,
+    #[serde(default)]
     pub setup_asset: Option<String>,
     #[serde(default)]
     pub setup_sha256: Option<String>,
     pub entrypoint: String,
     #[serde(default)]
     pub lib_dirs: Vec<String>,
+    #[serde(default)]
+    pub rinstaller_version: String,
+    #[serde(default)]
+    pub built_at: u64,
     pub files: Vec<FileEntry>,
 }
 
@@ -183,6 +262,10 @@ pub struct ReleaseManifest {
     pub app_name: String,
     pub version: Version,
     pub published_at: u64,
+    #[serde(default)]
+    pub release_notes: Vec<ReleaseNoteItem>,
+    #[serde(default)]
+    pub public_key_fingerprint: Option<String>,
     pub targets: BTreeMap<String, TargetRelease>,
     /// Optional hex-encoded Ed25519 signature over canonical JSON with `signature: None`.
     #[serde(default)]
@@ -195,4 +278,41 @@ impl ReleaseManifest {
         unsigned.signature = None;
         Ok(serde_json::to_vec(&unsigned)?)
     }
+}
+
+/// Parses a Keep-a-Changelog style markdown file for entries under `## [version]`.
+pub fn parse_changelog_for_version(markdown: &str, version: &Version) -> Vec<ReleaseNoteItem> {
+    let target_header = format!("[{version}]");
+    let mut in_version = false;
+    let mut current_category = "General".to_string();
+    let mut items = Vec::new();
+
+    for line in markdown.lines() {
+        let trimmed = line.trim();
+        if trimmed.starts_with("## ") {
+            if in_version {
+                break;
+            }
+            if trimmed.contains(&target_header) {
+                in_version = true;
+            }
+            continue;
+        }
+        if !in_version {
+            continue;
+        }
+        if let Some(cat) = trimmed.strip_prefix("### ") {
+            current_category = cat.trim().to_string();
+        } else if let Some(bullet) = trimmed.strip_prefix("- ").or_else(|| trimmed.strip_prefix("* "))
+        {
+            let summary = bullet.trim();
+            if !summary.is_empty() {
+                items.push(ReleaseNoteItem {
+                    category: current_category.clone(),
+                    summary: summary.to_string(),
+                });
+            }
+        }
+    }
+    items
 }
