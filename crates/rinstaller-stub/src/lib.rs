@@ -401,13 +401,13 @@ pub mod gui_bridge {
                         if let Ok(mut guard) = chosen_dir.lock() {
                             *guard = dir_path.clone();
                         }
-                        if cfg!(target_os = "windows")
+                        if (cfg!(target_os = "windows") || cfg!(target_os = "linux"))
                             && scope == InstallScope::Machine
                             && !is_elevated()
                         {
                             backend.on_stage(
                                 UiStage::Preflight,
-                                "Requesting Administrator privileges (UAC)...",
+                                "Requesting Administrator privileges...",
                             );
                             let desktop_s = desktop_shortcut.to_string();
                             let menu_s = menu_shortcut.to_string();
@@ -478,7 +478,7 @@ pub mod gui_bridge {
             std::thread::spawn(move || {
                 let backend = GuiUiBackend { tx: tx.clone() };
                 let needs_uac = || -> bool {
-                    cfg!(target_os = "windows")
+                    (cfg!(target_os = "windows") || cfg!(target_os = "linux"))
                         && !is_elevated()
                         && InstallReceipt::load(&receipt_path(&install_dir))
                             .is_ok_and(|r| r.scope == InstallScope::Machine)

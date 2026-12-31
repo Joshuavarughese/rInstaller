@@ -145,3 +145,33 @@ pub fn unregister_app(artifacts: &RegistrationArtifacts) -> Result<()> {
     }
     Ok(())
 }
+
+/// Returns true if the current Linux process is running as root (UID 0).
+pub fn is_elevated() -> bool {
+    std::process::Command::new("id")
+        .arg("-u")
+        .output()
+        .is_ok_and(|o| {
+            o.status.success() && String::from_utf8_lossy(&o.stdout).trim() == "0"
+        })
+}
+
+/// Runs `exe` with Polkit GUI elevation (`pkexec`) on Linux and waits for completion.
+pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
+    let out = std::process::Command::new("pkexec")
+        .arg(exe)
+        .args(args)
+        .output()?;
+    if !out.status.success() {
+        let msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        return Err(PlatformError::CommandFailed {
+            command: "pkexec".into(),
+            message: if msg.is_empty() {
+                "Administrator authentication was cancelled or failed".into()
+            } else {
+                msg
+            },
+        });
+    }
+    Ok(())
+}

@@ -83,19 +83,27 @@ pub fn is_elevated() -> bool {
     {
         windows::is_elevated()
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        linux::is_elevated()
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         true
     }
 }
 
-/// Runs `exe` with OS elevation (UAC on Windows) and waits for it to finish.
+/// Runs `exe` with OS elevation (UAC on Windows, pkexec on Linux) and waits for it to finish.
 pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
     #[cfg(target_os = "windows")]
     {
         windows::run_elevated_and_wait(exe, args)
     }
-    #[cfg(not(target_os = "windows"))]
+    #[cfg(target_os = "linux")]
+    {
+        linux::run_elevated_and_wait(exe, args)
+    }
+    #[cfg(not(any(target_os = "windows", target_os = "linux")))]
     {
         let _ = (exe, args);
         Err(PlatformError::UnsupportedOs(std::env::consts::OS.into()))
