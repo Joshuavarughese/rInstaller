@@ -51,12 +51,11 @@ fn format_control_desktop_entry(reg: &AppRegistration) -> String {
 }
 
 pub fn resolve_paths(app_id: &str, scope: InstallScope) -> Result<PlatformPaths> {
-    let home = std::env::var_os("HOME")
-        .map(PathBuf::from)
-        .ok_or_else(|| PlatformError::MissingEnv("HOME".into()))?;
-
     match scope {
         InstallScope::User => {
+            let home = std::env::var_os("HOME")
+                .map(PathBuf::from)
+                .ok_or_else(|| PlatformError::MissingEnv("HOME".into()))?;
             let data_home = std::env::var_os("XDG_DATA_HOME")
                 .map(PathBuf::from)
                 .unwrap_or_else(|| home.join(".local/share"));
