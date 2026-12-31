@@ -1,0 +1,133 @@
+name: 'rInstaller Package & Release'
+description: 'Automatically package an application into .rpkg, self-extracting installer, and rinstaller-release.json for GitHub Releases'
+branding:
+  icon: 'package'
+  color: 'yellow'
+
+inputs:
+  manifest:
+    description: 'Path to rinstaller.toml in the caller repository'
+    required: false
+    default: 'rinstaller.toml'
+  out-dir:
+    description: 'Output directory for packaged artifacts'
+    required: false
+    default: 'dist-rinstaller'
+  target:
+    description: 'Target triple override (auto-detected from runner OS if omitted)'
+    required: false
+    default: ''
+  signing-key:
+    description: 'Optional hex-encoded Ed25519 private key for signing rinstaller-release.json'
+    required: false
+    default: ''
+  release-notes:
+    description: 'Optional path to CHANGELOG.md'
+    required: false
+    default: ''
+  rinstaller-version:
+    description: 'rInstaller release tag to download prebuilt binaries from (e.g. latest, v0.1.0, or source)'
+    required: false
+    default: 'latest'
+  upload-release:
+    description: 'Upload generated artifacts to the current GitHub Release tag'
+    required: false
+    default: 'false'
+
+outputs:
+  out-dir:
+    description: 'Directory containing generated .rpkg, -setup(.exe), and rinstaller-release.json'
+    value: ${{ inputs.out-dir }}
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Resolve target & download rInstaller binaries
+      id: setup
+      shell: bash
+      env:
+        INPUT_TARGET: ${{ inputs.target }}
+        INPUT_VER: ${{ inputs.rinstaller-version }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        if [[ -n "$INPUT_TARGET" ]]; then
+          TARGET="$INPUT_TARGET"
+        elif [[ "$RUNNER_OS" == "Windows" ]]; then
+          TARGET="x86_64-pc-windows-msvc"
+        elif [[ "$RUNNER_OS" == "Linux" ]]; then
+          TARGET="x86_64-unknown-linux-gnu"
+        else
+          echo "::error::Unsupported runner OS: $RUNNER_OS"
+          exit 1
+        fi
+
+        EXT=""
+        if [[ "$TARGET" == *"windows"* ]]; then
+          EXT=".exe"
+        fi
+
+        BIN_DIR="${RUNNER_TEMP}/rinstaller-bin-${TARGET}"
+        mkdir -p "$BIN_DIR"
+
+        RPACK="${BIN_DIR}/rpack${EXT}"
+        STUB="${BIN_DIR}/rinstaller-stub${EXT}"
+        CONTROL="${BIN_DIR}/rinstaller-control${EXT}"
+
+        if [[ "$INPUT_VER" != "source" ]]; then
+          BASE_URL="https://github.com/joshuavarughese/rInstaller/releases/latest/download"
+          if [[ "$INPUT_VER" != "latest" ]]; then
+            BASE_URL="https://github.com/joshuavarughese/rInstaller/releases/download/${INPUT_VER}"
+          fi
+          echo "Downloading rInstaller binaries from $BASE_URL..."
+          if curl -fsSL "${BASE_URL}/rpack-${TARGET}${EXT}" -o "$RPACK" \
+            && curl -fsSL "${BASE_URL}/rinstaller-stub-${TARGET}${EXT}" -o "$STUB" \
+            && curl -fsSL "${BASE_URL}/rinstaller-control-${TARGET}${EXT}" -o "$CONTROL"; then
+            chmod +x "$RPACK" "$STUB" "$CONTROL" || true
+          else
+            echo "Prebuilt release not found; falling back to building from action source..."
+            INPUT_VER="source"
+          fi
+        fi
+
+        if [[ "$INPUT_VER" == "source" ]]; then
+          cargo build --manifest-path "${GITHUB_ACTION_PATH}/Cargo.toml" --release -p rinstaller-packer
+          cargo build --manifest-path "${GITHUB_ACTION_PATH}/Cargo.toml" --release -p rinstaller-stub -p rinstaller-control --features gui
+          cp "${GITHUB_ACTION_PATH}/target/release/rpack${EXT}" "$RPACK"
+          cp "${GITHUB_ACTION_PATH}/target/release/rinstaller-stub${EXT}" "$STUB"
+          cp "${GITHUB_ACTION_PATH}/target/release/rinstaller-control${EXT}" "$CONTROL"
+        fi
+
+        echo "target=${TARGET}" >> "$GITHUB_OUTPUT"
+        echo "rpack=${RPACK}" >> "$GITHUB_OUTPUT"
+        echo "stub=${STUB}" >> "$GITHUB_OUTPUT"
+        echo "control=${CONTROL}" >> "$GITHUB_OUTPUT"
+
+    - name: Package application with rpack
+      shell: bash
+      env:
+        RINSTALLER_SIGNING_KEY: ${{ inputs.signing-key }}
+      run: |
+        ARGS=(
+          build
+          --manifest "${{ inputs.manifest }}"
+          --target "${{ steps.setup.outputs.target }}"
+          --out-dir "${{ inputs.out-dir }}"
+          --stub "${{ steps.setup.outputs.stub }}"
+          --control "${{ steps.setup.outputs.control }}"
+        )
+        if [[ -n "${{ inputs.release-notes }}" ]]; then
+          ARGS+=(--release-notes "${{ inputs.release-notes }}")
+        fi
+        "${{ steps.setup.outputs.rpack }}" "${ARGS[@]}"
+
+    - name: Upload artifacts to GitHub Release
+      if: inputs.upload-release == 'true'
+      shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        TAG="${GITHUB_REF_NAME}"
+        if ! gh release view "$TAG" >/dev/null 2>&1; then
+          gh release create "$TAG" --generate-notes
+        fi
+        gh release upload "$TAG" "${{ inputs.out-dir }}"/* --clobber

@@ -203,4 +203,47 @@ After installation, the app root directory contains:
   - **Quiet Uninstall** invokes `rinstaller-agent.exe --silent uninstall`.
 - **Headless / Silent CLI**:
   - Installer: `<setup> --silent --accept-terms install [--system]`
-  - Control Utility: `rinstaller-agent [--silent] <verify|repair|check-update|update|rollback|uninstall>`
+---
+
+## 8. Automatic Packaging in Other GitHub Repositories
+
+Any other GitHub repository can automatically package and publish its releases using the **rInstaller GitHub Action** (`action.yml` in this repo).
+
+Add a workflow file `.github/workflows/release.yml` in your application's repository:
+
+```yaml
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # 1. Build your app into source_dir (e.g. ./dist) using any language/toolchain
+      - name: Build my app
+        run: ./build-my-app.sh
+
+      # 2. Package & upload .rpkg, -setup(.exe), and rinstaller-release.json automatically
+      - uses: joshuavarughese/rInstaller@main
+        with:
+          manifest: rinstaller.toml
+          signing-key: ${{ secrets.RINSTALLER_SIGNING_KEY }}
+          upload-release: true
+```
+
+The action automatically:
+1. Downloads prebuilt `rpack`, `rinstaller-stub`, and `rinstaller-control` binaries for the runner OS (`ubuntu-latest` / `windows-latest`), or builds from source if needed.
+2. Runs `rpack build` to generate `.rpkg`, `-setup(.exe)`, and signed `rinstaller-release.json`.
+3. Uploads all generated assets to the GitHub Release for that tag (`v*`).

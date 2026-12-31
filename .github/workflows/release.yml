@@ -27,15 +27,22 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: ${{ matrix.target }}
-      - name: Build rpack and rinstaller-stub
+      - name: Install Linux GUI build dependencies
+        if: runner.os == 'Linux'
         run: |
-          cargo build --release --target ${{ matrix.target }} -p rinstaller-packer -p rinstaller-stub
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev
+      - name: Build rpack, rinstaller-stub, and rinstaller-control
+        run: |
+          cargo build --release --target ${{ matrix.target }} -p rinstaller-packer
+          cargo build --release --target ${{ matrix.target }} -p rinstaller-stub -p rinstaller-control --features gui
       - name: Stage artifacts
         shell: bash
         run: |
           mkdir -p artifacts
           cp target/${{ matrix.target }}/release/rpack${{ matrix.ext }} artifacts/rpack-${{ matrix.target }}${{ matrix.ext }}
           cp target/${{ matrix.target }}/release/rinstaller-stub${{ matrix.ext }} artifacts/rinstaller-stub-${{ matrix.target }}${{ matrix.ext }}
+          cp target/${{ matrix.target }}/release/rinstaller-control${{ matrix.ext }} artifacts/rinstaller-control-${{ matrix.target }}${{ matrix.ext }}
       - uses: actions/upload-artifact@v4
         with:
           name: binaries-${{ matrix.target }}
