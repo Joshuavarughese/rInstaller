@@ -334,11 +334,22 @@ pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Spawns a detached `cmd` process that waits briefly for the uninstaller to exit
-/// and then deletes `install_dir`.
-pub fn schedule_self_delete(install_dir: &Path) -> Result<()> {
+/// Spawns a detached `cmd` process that waits briefly for the uninstaller to exit,
+/// deletes only the uninstaller executable, and removes `.rinstaller` and `install_dir`
+/// **only if they are empty** (never wiping user data).
+pub fn schedule_self_delete(agent_exe: &Path, install_dir: &Path) -> Result<()> {
+    let exe_str = agent_exe.to_string_lossy().replace('"', "");
+    let rinst_dir = install_dir
+        .join(".rinstaller")
+        .to_string_lossy()
+        .replace('"', "");
     let dir_str = install_dir.to_string_lossy().replace('"', "");
-    let cmd_arg = format!("timeout /t 2 /nobreak > nul & rmdir /s /q \"{dir_str}\"");
-    Command::new("cmd").args(["/C", &cmd_arg]).spawn()?;
+    let cmd_arg = format!(
+        "timeout /t 2 /nobreak > nul & del /f /q \"{exe_str}\" 2>nul & rmdir \"{rinst_dir}\" 2>nul & rmdir \"{dir_str}\" 2>nul"
+    );
+    let mut cmd = Command::new("cmd");
+    cmd.args(["/C", &cmd_arg]);
+    configure_hidden_window(&mut cmd);
+    cmd.spawn()?;
     Ok(())
 }

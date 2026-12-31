@@ -171,7 +171,7 @@ fn decode_receipt_bytes(bytes: &[u8]) -> Result<Vec<u8>> {
         .fold(0u8, |acc, (a, b)| acc | (a ^ b));
     if diff != 0 {
         return Err(CoreError::Validation(
-            "receipt integrity check failed (tampered or corrupted)".into(),
+            "receipt integrity check failed (corrupted or modified)".into(),
         ));
     }
 

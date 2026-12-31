@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::crypto::{sha256_bytes, sha256_file};
 use crate::error::{CoreError, Result};
-use crate::manifest::{FileEntry, FileKind};
+use crate::manifest::{FileEntry, FileKind, validate_relative_path};
 
 pub const RPKG_MAGIC: &[u8; 4] = b"RPKG";
 pub const RPKG_VERSION: u16 = 1;
@@ -56,6 +56,7 @@ pub fn build_rpkg(
     let mut current_rel_offset = 0u64;
 
     for input in inputs {
+        validate_relative_path(&input.relative_path)?;
         let (sha256, size) = sha256_file(input.disk_path)?;
         let src_file = File::open(input.disk_path)?;
         let compressed = zstd::encode_all(BufReader::new(src_file), compression_level)?;
@@ -140,6 +141,9 @@ pub fn read_rpkg_index<R: Read + Seek>(
     reader.read_exact(&mut index_buf)?;
 
     let index: RpkgIndex = serde_json::from_slice(&index_buf)?;
+    for f in &index.files {
+        validate_relative_path(&f.path)?;
+    }
     let data_start = base_offset + RPKG_HEADER_SIZE + index_len;
     let entries = index
         .files
@@ -186,6 +190,7 @@ pub fn extract_rpkg_all<R: Read + Seek>(
 ) -> Result<Vec<FileEntry>> {
     let (_, entries) = read_rpkg_index(reader, base_offset)?;
     for entry in &entries {
+        validate_relative_path(&entry.path)?;
         reader.seek(SeekFrom::Start(entry.offset))?;
         let mut chunk = vec![0u8; entry.compressed_size as usize];
         reader.read_exact(&mut chunk)?;

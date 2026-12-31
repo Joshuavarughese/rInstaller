@@ -225,6 +225,45 @@ pub struct UiConfig {
     pub accent_color: Option<String>,
 }
 
+/// Validates that `rel` is a safe relative path (no `..`, leading `/`/`\`, drive prefixes, or NUL bytes).
+pub fn validate_relative_path(rel: &str) -> Result<()> {
+    if rel.is_empty() || rel.contains('\0') {
+        return Err(CoreError::Validation(format!(
+            "invalid empty or NUL-containing path '{rel}'"
+        )));
+    }
+    if rel.starts_with('/') || rel.starts_with('\\') {
+        return Err(CoreError::Validation(format!(
+            "absolute path is not allowed: '{rel}'"
+        )));
+    }
+    // Reject Windows drive-letter prefixes (e.g. C:\foo or C:foo) on any OS
+    let bytes = rel.as_bytes();
+    if bytes.len() >= 2 && bytes[0].is_ascii_alphabetic() && bytes[1] == b':' {
+        return Err(CoreError::Validation(format!(
+            "drive-prefixed path is not allowed: '{rel}'"
+        )));
+    }
+    for segment in rel.split(['/', '\\']) {
+        if segment == ".." || segment == "." || segment.is_empty() {
+            return Err(CoreError::Validation(format!(
+                "unsafe path component in '{rel}'"
+            )));
+        }
+    }
+    for comp in Path::new(rel).components() {
+        match comp {
+            std::path::Component::Normal(_) => {}
+            _ => {
+                return Err(CoreError::Validation(format!(
+                    "unsafe path component in '{rel}'"
+                )));
+            }
+        }
+    }
+    Ok(())
+}
+
 impl AppManifest {
     pub fn from_toml_str(input: &str) -> Result<Self> {
         let manifest: Self = toml::from_str(input)?;
@@ -253,6 +292,16 @@ impl AppManifest {
             return Err(CoreError::Validation(
                 "package.entrypoint cannot be empty".into(),
             ));
+        }
+        validate_relative_path(&self.package.entrypoint)?;
+        for lib_dir in &self.package.lib_dirs {
+            let trimmed = lib_dir.trim_end_matches('/');
+            if trimmed.is_empty() {
+                return Err(CoreError::Validation(
+                    "package.lib_dirs cannot contain empty entries".into(),
+                ));
+            }
+            validate_relative_path(trimmed)?;
         }
         if let Some(updater) = &self.updater
             && updater.provider != "github"

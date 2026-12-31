@@ -318,3 +318,19 @@ fn encoded_receipt_roundtrip_and_tamper_detection() {
 
     let _ = fs::remove_dir_all(&tmp);
 }
+
+#[test]
+fn rejects_unsafe_relative_paths() {
+    use rinstaller_core::manifest::validate_relative_path;
+
+    assert!(validate_relative_path("bin/myapp.exe").is_ok());
+    assert!(validate_relative_path("lib/libcore.so").is_ok());
+
+    assert!(validate_relative_path("").is_err());
+    assert!(validate_relative_path("../escape").is_err());
+    assert!(validate_relative_path("bin/../../etc/passwd").is_err());
+    assert!(validate_relative_path("/etc/passwd").is_err());
+    assert!(validate_relative_path("\\Windows\\System32\\cmd.exe").is_err());
+    assert!(validate_relative_path("C:\\evil.dll").is_err());
+    assert!(validate_relative_path("bin/bad\0name").is_err());
+}

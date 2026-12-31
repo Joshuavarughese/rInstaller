@@ -442,6 +442,10 @@ fn cmd_build(
     if let Some(priv_key) = signing_key {
         let canonical = release_manifest.canonical_signing_bytes()?;
         release_manifest.signature = Some(sign_bytes(priv_key, &canonical)?);
+    } else if app_manifest.updater.is_some() {
+        eprintln!(
+            "warning: building unsigned release manifest (no --signing-key / RINSTALLER_SIGNING_KEY). Run 'rpack keygen' and set [updater].public_key for Ed25519-verified updates."
+        );
     }
 
     let release_json_path = out_dir.join("rinstaller-release.json");

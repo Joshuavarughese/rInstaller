@@ -214,13 +214,21 @@ pub fn replace_binary(target: &Path, replacement: &Path) -> Result<()> {
     }
 }
 
-/// Removes `install_dir`, deferring deletion on Windows if the running uninstaller resides inside it.
-pub fn remove_install_dir(install_dir: &Path) -> Result<()> {
+/// Removes `agent_exe` and removes `install_dir` only if it is empty.
+pub fn remove_install_dir(install_dir: &Path, agent_exe: &Path) -> Result<()> {
     if cfg!(target_os = "windows") {
-        windows::schedule_self_delete(install_dir)
+        windows::schedule_self_delete(agent_exe, install_dir)
     } else {
+        if agent_exe.exists() {
+            let _ = std::fs::remove_file(agent_exe);
+        }
+        let rinst_dir = install_dir.join(".rinstaller");
+        if rinst_dir.exists() {
+            let _ = std::fs::remove_dir(&rinst_dir);
+        }
         if install_dir.exists() {
-            std::fs::remove_dir_all(install_dir)?;
+            // Only removes install_dir when empty; non-empty user directories are left intact.
+            let _ = std::fs::remove_dir(install_dir);
         }
         Ok(())
     }

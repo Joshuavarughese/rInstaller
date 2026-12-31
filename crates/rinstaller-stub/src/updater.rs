@@ -9,6 +9,7 @@ use rinstaller_core::crypto::{sha256_file, verify_signature};
 use rinstaller_core::diff::UpdatePlan;
 use rinstaller_core::manifest::{
     FileEntry, ReleaseManifest, ReleaseNoteItem, TargetRelease, UpdaterConfig,
+    validate_relative_path,
 };
 use rinstaller_core::receipt::{InstallReceipt, InstalledFile, RollbackSnapshot};
 use rinstaller_core::rpkg::decompress_and_verify_chunk;
@@ -164,6 +165,9 @@ pub fn check_update(
         .get(&target_key)
         .ok_or_else(|| format!("release does not contain target '{target_key}'"))?
         .clone();
+    for f in &target.files {
+        validate_relative_path(&f.path)?;
+    }
 
     let update_available = release.version > receipt.version;
     let plan = UpdatePlan::compute(&receipt.files, &target.files);
@@ -410,8 +414,10 @@ pub fn apply_update(
         }
     }
 
-    ui.on_stage(UiStage::Installing, "Applying atomic file swap");
+    ui.on_stage(UiStage::Installing, "Applying staged file swap");
     let mut swapped: Vec<String> = Vec::new();
+    let mut added: Vec<String> = Vec::new();
+    let mut removed: Vec<String> = Vec::new();
     let swap_result: Result<(), Box<dyn std::error::Error>> = (|| {
         for entry in check
             .plan
@@ -419,6 +425,7 @@ pub fn apply_update(
             .iter()
             .chain(check.plan.moved.iter().map(|(_, e)| e))
         {
+            validate_relative_path(&entry.path)?;
             let dst = install_dir.join(&entry.path);
             if dst.exists() {
                 let bak = backup_dir.join(&entry.path);
@@ -426,6 +433,8 @@ pub fn apply_update(
                     fs::create_dir_all(parent)?;
                 }
                 fs::copy(&dst, &bak)?;
+            } else {
+                added.push(entry.path.clone());
             }
             let src = staging_dir.join(&entry.path);
             replace_binary(&dst, &src)?;
@@ -433,14 +442,16 @@ pub fn apply_update(
         }
 
         for old_rel in &check.plan.remove {
+            validate_relative_path(old_rel)?;
             let old_disk = install_dir.join(old_rel);
             if old_disk.exists() {
                 let bak = backup_dir.join(old_rel);
                 if let Some(parent) = bak.parent() {
                     fs::create_dir_all(parent)?;
                 }
-                let _ = fs::copy(&old_disk, &bak);
+                fs::copy(&old_disk, &bak)?;
                 fs::remove_file(&old_disk)?;
+                removed.push(old_rel.clone());
             }
         }
         Ok(())
@@ -448,6 +459,12 @@ pub fn apply_update(
 
     if let Err(err) = swap_result {
         ui.on_stage(UiStage::RollingBack, "Restoring previous files from backup");
+        for rel in &added {
+            let dst = install_dir.join(rel);
+            if dst.exists() {
+                let _ = fs::remove_file(&dst);
+            }
+        }
         for rel in &swapped {
             let bak = backup_dir.join(rel);
             let dst = install_dir.join(rel);
@@ -455,7 +472,15 @@ pub fn apply_update(
                 let _ = replace_binary(&dst, &bak);
             }
         }
+        for rel in &removed {
+            let bak = backup_dir.join(rel);
+            let dst = install_dir.join(rel);
+            if bak.exists() {
+                let _ = replace_binary(&dst, &bak);
+            }
+        }
         let _ = fs::remove_dir_all(&staging_dir);
+        let _ = fs::remove_dir_all(&backup_dir);
         return Err(err);
     }
 
@@ -472,7 +497,7 @@ pub fn apply_update(
     fs::create_dir_all(&rollback_dir)?;
     let _ = check
         .receipt
-        .save(&rollback_dir.join("install-receipt.json"));
+        .save(&rollback_dir.join("install-receipt.rdat"));
     let mut rollback_bytes = 0u64;
     if backup_dir.exists() {
         rollback_bytes = copy_dir_recursive(&backup_dir, &rollback_dir)?;
@@ -552,10 +577,28 @@ pub fn rollback_installation(
         UiStage::RollingBack,
         &format!("Restoring v{} from local snapshot", snapshot.version),
     );
-    let prev_receipt_path = bak_root.join("install-receipt.json");
+    let prev_receipt_path = if bak_root.join("install-receipt.rdat").exists() {
+        bak_root.join("install-receipt.rdat")
+    } else {
+        bak_root.join("install-receipt.json")
+    };
     let prev_receipt = InstallReceipt::load(&prev_receipt_path)?;
 
+    // Remove files added by the newer version that did not exist in prev_receipt
+    let prev_paths: std::collections::HashSet<&str> =
+        prev_receipt.files.iter().map(|f| f.path.as_str()).collect();
+    for cur_file in &receipt.files {
+        if !prev_paths.contains(cur_file.path.as_str()) {
+            validate_relative_path(&cur_file.path)?;
+            let extra = install_dir.join(&cur_file.path);
+            if extra.exists() {
+                let _ = fs::remove_file(&extra);
+            }
+        }
+    }
+
     for (idx, file) in prev_receipt.files.iter().enumerate() {
+        validate_relative_path(&file.path)?;
         ui.on_progress(
             (idx + 1) as u64,
             prev_receipt.files.len() as u64,
@@ -581,6 +624,27 @@ pub fn rollback_installation(
     Ok(())
 }
 
+fn fetch_manifest_for_version(
+    cfg: &UpdaterConfig,
+    version: &semver::Version,
+) -> Result<ReleaseManifest, Box<dyn std::error::Error>> {
+    let url = asset_download_url(cfg, version, "rinstaller-release.json");
+    let body = ureq::get(&url)
+        .set("User-Agent", "rInstaller-Updater/0.1")
+        .call()?
+        .into_string()?;
+    let manifest: ReleaseManifest = serde_json::from_str(&body)?;
+    if let Some(pub_key) = &cfg.public_key {
+        let sig = manifest
+            .signature
+            .as_deref()
+            .ok_or("updater requires signed release, but release has no signature")?;
+        let canonical = manifest.canonical_signing_bytes()?;
+        verify_signature(pub_key, &canonical, sig)?;
+    }
+    Ok(manifest)
+}
+
 pub fn repair_installation(
     install_dir: &Path,
     target_override: Option<&str>,
@@ -600,7 +664,10 @@ pub fn repair_installation(
         .updater
         .as_ref()
         .ok_or("cannot repair without [updater] configuration")?;
-    let release = fetch_release_manifest(updater)?;
+
+    // Prefer the exact installed version's release manifest; fall back to the configured channel.
+    let release = fetch_manifest_for_version(updater, &receipt.version)
+        .or_else(|_| fetch_release_manifest_for_channel(updater, &receipt.channel))?;
     let target_key = target_override
         .map(str::to_string)
         .unwrap_or_else(default_target);
@@ -614,6 +681,7 @@ pub fn repair_installation(
     let mut to_repair = Vec::new();
     for bad in report.missing.iter().chain(report.corrupted.iter()) {
         if let Some(entry) = by_path.get(bad.path.as_str()) {
+            validate_relative_path(&entry.path)?;
             to_repair.push((*entry).clone());
         }
     }
@@ -623,7 +691,8 @@ pub fn repair_installation(
         ..Default::default()
     };
     let ranges = plan.coalesced_ranges(64 * 1024);
-    let asset_url = asset_download_url(updater, &receipt.version, &target.bundle_asset);
+    // Always download from release.version so bundle offsets match target.files
+    let asset_url = asset_download_url(updater, &release.version, &target.bundle_asset);
 
     let staging_dir = install_dir.join(".staging");
     let _ = fs::remove_dir_all(&staging_dir);

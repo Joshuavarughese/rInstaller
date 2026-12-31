@@ -4,7 +4,9 @@ use std::path::{Path, PathBuf};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rinstaller_core::crypto::sha256_file;
-use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, InstallScope};
+use rinstaller_core::manifest::{
+    AppManifest, EMBEDDED_MANIFEST_REL_PATH, InstallScope, validate_relative_path,
+};
 use rinstaller_core::receipt::{
     InstallReceipt, InstalledFile, RECEIPT_FILENAME, RECEIPT_SCHEMA_VERSION,
 };
@@ -326,16 +328,42 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
     unregister_app(&artifacts, receipt.scope)?;
 
     let total = receipt.files.len() as u64;
+    let mut candidate_dirs: std::collections::BTreeSet<PathBuf> = std::collections::BTreeSet::new();
     for (idx, file) in receipt.files.iter().enumerate() {
+        validate_relative_path(&file.path)?;
         ui.on_progress((idx + 1) as u64, total, &file.path);
         let target = install_dir.join(&file.path);
         if target.exists() {
             let _ = fs::remove_file(&target);
         }
+        let mut cur = target.parent();
+        while let Some(dir) = cur {
+            if dir == install_dir {
+                break;
+            }
+            candidate_dirs.insert(dir.to_path_buf());
+            cur = dir.parent();
+        }
     }
 
+    // Remove rInstaller-owned metadata files without deleting unrelated user files
     let _ = fs::remove_file(&r_path);
-    remove_install_dir(install_dir)?;
+    let _ = fs::remove_file(install_dir.join(EMBEDDED_MANIFEST_REL_PATH));
+    let _ = fs::remove_file(install_dir.join(".rinstaller").join("icon.png"));
+    let rollback_dir = install_dir.join(".rinstaller-rollback");
+    if rollback_dir.exists() {
+        let _ = fs::remove_dir_all(&rollback_dir);
+    }
+
+    // Remove subdirectories deepest-first, only if empty
+    let mut dirs_by_depth: Vec<PathBuf> = candidate_dirs.into_iter().collect();
+    dirs_by_depth.sort_by_key(|p| std::cmp::Reverse(p.components().count()));
+    for dir in dirs_by_depth {
+        let _ = fs::remove_dir(&dir);
+    }
+
+    let agent_exe = install_dir.join(agent_binary_name());
+    remove_install_dir(install_dir, &agent_exe)?;
 
     ui.on_stage(UiStage::Complete, "");
     ui.on_complete(&format!("{} has been uninstalled", receipt.app_name));
@@ -375,6 +403,7 @@ pub fn verify_installation(
     let started = Instant::now();
 
     for (idx, file) in receipt.files.iter().enumerate() {
+        validate_relative_path(&file.path)?;
         ui.on_progress((idx + 1) as u64, receipt.files.len() as u64, &file.path);
         let disk_path = install_dir.join(&file.path);
         let state = if !disk_path.exists() {
