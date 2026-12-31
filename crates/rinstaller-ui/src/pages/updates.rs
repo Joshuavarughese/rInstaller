@@ -15,6 +15,7 @@ use crate::FileTransferState;
 
 pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     let target_ver = ctx.latest_version.as_deref().unwrap_or(&ctx.version);
+    let has_update = ctx.latest_version.as_deref().is_some_and(|v| v != ctx.version);
 
     let header = row![
         column![
@@ -26,57 +27,105 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
         ]
         .spacing(4),
         Space::with_width(Length::Fill),
-        pill_badge(
-            None,
-            format!("v{} → v{}", ctx.version, target_ver),
-            ACCENT_MINT,
-            TEXT_ON_LIGHT,
-        ),
+        if has_update {
+            pill_badge(
+                None,
+                format!("v{} → v{}", ctx.version, target_ver),
+                ACCENT_MINT,
+                TEXT_ON_LIGHT,
+            )
+        } else {
+            pill_badge(
+                None,
+                format!("v{} • UP TO DATE", ctx.version),
+                BG_SURFACE,
+                TEXT_SECONDARY,
+            )
+        },
     ]
     .align_y(Alignment::Center)
     .width(Length::Fill);
 
-    // Highlight Status Banner (Yellow)
-    let banner = container(
-        row![
-            column![
-                row![
-                    pill_badge(None, "GITHUB RELEASES", BG_BASE, TEXT_PRIMARY),
-                    text(format!(
-                        "{} • {} • {} delta ({} skipped, {} queued)",
-                        ctx.app_name,
-                        ctx.publisher,
-                        ctx.delta_size_label,
-                        ctx.unchanged_count,
-                        ctx.queued_count
-                    ))
-                    .font(FONT_MONO)
-                    .size(SZ_MONO)
-                    .color(TEXT_ON_LIGHT),
+    // Highlight Status Banner (Yellow when update available, Surface when up to date)
+    let banner = if has_update {
+        container(
+            row![
+                column![
+                    row![
+                        pill_badge(None, "GITHUB RELEASES", BG_BASE, TEXT_PRIMARY),
+                        text(format!(
+                            "{} • {} • {} delta ({} skipped, {} queued)",
+                            ctx.app_name,
+                            ctx.publisher,
+                            ctx.delta_size_label,
+                            ctx.unchanged_count,
+                            ctx.queued_count
+                        ))
+                        .font(FONT_MONO)
+                        .size(SZ_MONO)
+                        .color(TEXT_ON_LIGHT),
+                    ]
+                    .spacing(10)
+                    .align_y(Alignment::Center),
+                    text(format!("UPDATE AVAILABLE — v{} → v{}", ctx.version, target_ver))
+                        .font(FONT_DISPLAY)
+                        .size(SZ_SECONDARY)
+                        .color(TEXT_ON_LIGHT),
                 ]
-                .spacing(10)
-                .align_y(Alignment::Center),
-                text(format!("UPDATE AVAILABLE — v{} → v{}", ctx.version, target_ver))
-                    .font(FONT_DISPLAY)
-                    .size(SZ_SECONDARY)
-                    .color(TEXT_ON_LIGHT),
+                .spacing(6),
+                Space::with_width(Length::Fill),
+                pill_button(
+                    Some((Icon::Download, ACCENT_YELLOW)),
+                    "UPDATE NOW",
+                    BG_BASE,
+                    TEXT_PRIMARY,
+                    BG_ELEVATED,
+                    Some(Message::StartUpdate),
+                ),
             ]
-            .spacing(6),
-            Space::with_width(Length::Fill),
-            pill_button(
-                Some((Icon::Download, ACCENT_YELLOW)),
-                "UPDATE NOW",
-                BG_BASE,
-                TEXT_PRIMARY,
-                BG_ELEVATED,
-                Some(Message::StartUpdate),
-            ),
-        ]
-        .align_y(Alignment::Center),
-    )
-    .width(Length::Fill)
-    .padding(20)
-    .style(|_| card_style(ACCENT_YELLOW, RADIUS_XL));
+            .align_y(Alignment::Center),
+        )
+        .width(Length::Fill)
+        .padding(20)
+        .style(|_| card_style(ACCENT_YELLOW, RADIUS_XL))
+    } else {
+        container(
+            row![
+                column![
+                    row![
+                        pill_badge(None, "UP TO DATE", ACCENT_MINT, TEXT_ON_LIGHT),
+                        text(format!(
+                            "{} • {} • {} channel",
+                            ctx.app_name, ctx.publisher, ctx.channel
+                        ))
+                        .font(FONT_MONO)
+                        .size(SZ_MONO)
+                        .color(TEXT_SECONDARY),
+                    ]
+                    .spacing(10)
+                    .align_y(Alignment::Center),
+                    text(format!("{} v{} IS UP TO DATE", ctx.app_name, ctx.version))
+                        .font(FONT_DISPLAY)
+                        .size(SZ_SECONDARY)
+                        .color(TEXT_PRIMARY),
+                ]
+                .spacing(6),
+                Space::with_width(Length::Fill),
+                pill_button(
+                    Some((Icon::RefreshCw, TEXT_PRIMARY)),
+                    "CHECK FOR UPDATES",
+                    ACCENT_BLUE,
+                    TEXT_PRIMARY,
+                    BG_HOVER,
+                    Some(Message::CheckForUpdates),
+                ),
+            ]
+            .align_y(Alignment::Center),
+        )
+        .width(Length::Fill)
+        .padding(20)
+        .style(|_| card_style(BG_BASE, RADIUS_XL))
+    };
 
     // Middle Row: Files to Update (6) + Changelog & Release Notes (6)
     let mid_h = if compact { Length::Shrink } else { Length::Fixed(258.0) };
@@ -327,14 +376,27 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     .padding(20)
     .style(|_| card_style(BG_BASE, RADIUS_XL));
 
-    let snapshot_row = |ver: &'a str, meta: &'a str| -> Element<'a, Message> {
+    let snapshot_count_label = if ctx.rollback_version.is_some() {
+        "1 snapshot cached"
+    } else {
+        "0 snapshots cached"
+    };
+
+    let rollback_entry: Element<'a, Message> = if let Some(rb_ver) = &ctx.rollback_version {
         sub_panel(
             BG_SURFACE,
             12,
             row![
                 column![
-                    text(ver).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
-                    text(meta).font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
+                    text(rb_ver).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
+                    text(
+                        ctx.rollback_summary
+                            .as_deref()
+                            .unwrap_or("Local rollback snapshot ready"),
+                    )
+                    .font(FONT_BODY)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 ]
                 .spacing(2),
                 Space::with_width(Length::Fill),
@@ -349,6 +411,27 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
             ]
             .align_y(Alignment::Center),
         )
+    } else {
+        sub_panel(
+            BG_SURFACE,
+            12,
+            row![
+                column![
+                    text("No snapshot available")
+                        .font(FONT_MONO)
+                        .size(SZ_MONO)
+                        .color(TEXT_SECONDARY),
+                    text("Captured automatically when you apply an incremental update")
+                        .font(FONT_BODY)
+                        .size(SZ_LABEL)
+                        .color(TEXT_SECONDARY),
+                ]
+                .spacing(2),
+                Space::with_width(Length::Fill),
+                pill_badge(None, "NONE", BG_ELEVATED, TEXT_SECONDARY),
+            ]
+            .align_y(Alignment::Center),
+        )
     };
 
     let rollback_card = container(
@@ -356,7 +439,7 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
             row![
                 text("VERSION ROLLBACK").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                text("2 snapshots cached • 35.1 MB")
+                text(snapshot_count_label)
                     .font(FONT_MONO)
                     .size(SZ_MONO)
                     .color(TEXT_SECONDARY),
@@ -385,12 +468,7 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
                     ]
                     .align_y(Alignment::Center),
                 ),
-                snapshot_row(
-                    ctx.rollback_version.as_deref().unwrap_or("No snapshot"),
-                    ctx.rollback_summary
-                        .as_deref()
-                        .unwrap_or("Captured automatically on first incremental update"),
-                ),
+                rollback_entry,
             ]
             .spacing(8),
             Space::with_height(Length::Fill),

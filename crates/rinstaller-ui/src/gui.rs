@@ -231,6 +231,7 @@ pub enum Message {
     AcceptTerms,
     DeclineTerms,
     StartInstall,
+    CheckForUpdates,
     StartUpdate,
     StartVerify,
     StartRepair,
@@ -681,6 +682,17 @@ impl InstallerWizard {
                         add_to_path: self.add_to_path,
                     });
                 }
+            }
+            Message::CheckForUpdates => {
+                let channel = self.ctx.channel.clone();
+                self.progress = 0.25;
+                self.modal = Some(ModalKind::LoadingOverlay {
+                    title: "CHECKING FOR UPDATES".into(),
+                    subtitle: format!("Fetching signed {} channel index from GitHub Releases...", channel),
+                    endpoint: format!("{} ({})", self.ctx.repo_url, channel),
+                });
+                self.logs.push(format!("[update] Checking {} channel for updates", channel));
+                self.dispatch_action(GuiAction::CheckUpdates { channel });
             }
             Message::StartUpdate => {
                 self.active_tab = ScreenTab::UpdateProgress;
