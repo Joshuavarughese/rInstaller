@@ -84,7 +84,8 @@ release_channel = "stable"
 [package]
 source_dir = "./dist"
 entrypoint = "myapp"                # Relative path inside source_dir
-icon = "assets/icon.png"            # Optional; falls back to rInstaller_Logo.png if omitted
+icon = "assets/icon.png"            # Optional in-app UI & shortcut icon (PNG/SVG); defaults to assets/rInstaller_Logo.png
+setup_icon = "assets/setup.ico"     # Optional Windows -setup.exe file icon (.ico); defaults to assets/rInstaller_Logo.ico
 lib_dirs = ["lib"]                  # Shared library directories for delta classification
 compression_level = 6               # Zstd compression level (1..=22)
 

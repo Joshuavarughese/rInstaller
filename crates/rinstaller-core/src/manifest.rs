@@ -73,6 +73,9 @@ pub struct PackageConfig {
     pub entrypoint: String,
     #[serde(default)]
     pub icon: Option<String>,
+    /// Optional `.ico` file for the Windows SFX `-setup.exe` file icon.
+    #[serde(default)]
+    pub setup_icon: Option<String>,
     /// Relative directories containing shared libraries (.dll / .so) for dynamically linked builds.
     #[serde(default)]
     pub lib_dirs: Vec<String>,

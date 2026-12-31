@@ -26,7 +26,9 @@ Before writing `rinstaller.toml`, determine:
 1. **Build output directory** (`source_dir`, e.g. `./dist`, `./target/release`, `./build/bin`).
 2. **Main executable** (`entrypoint`, relative to `source_dir`, e.g. `myapp` or `bin/myapp.exe`).
 3. **Shared libraries** (`lib_dirs`, e.g. `["lib"]`) so dynamic-link `.dll` / `.so` files are classified as `library` and skipped during incremental updates when unchanged.
-4. **Optional app icon** (`package.icon`, PNG or SVG relative to `source_dir`; if omitted, rInstaller uses its built-in `rInstaller_Logo.png`).
+4. **Optional app & installer icons**:
+   - `package.icon` (PNG or SVG relative to `source_dir`): Used in the in-app UI, desktop/Start Menu shortcuts, and Windows Add/Remove Programs. Defaults to `assets/rInstaller_Logo.png` if omitted.
+   - `package.setup_icon` (`.ico` relative to `rinstaller.toml`, or `--icon <path.ico>` to `rpack build`): Sets the Windows `-setup.exe` file icon in Windows Explorer. Defaults to `assets/rInstaller_Logo.ico` if omitted.
 5. **App metadata**: `id` (reverse-DNS, e.g. `com.example.myapp`), `name`, `version` (SemVer), `publisher`, `license`, `homepage`.
 6. **GitHub Releases repository** (`updater.repo`, e.g. `owner/repo`) and desired `updater.channels` (defaults to `["stable"]` if omitted; only configured channels are shown in the Control Utility UI).
 

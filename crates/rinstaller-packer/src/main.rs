@@ -1,7 +1,11 @@
+mod pe_icon;
+
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
+
+const DEFAULT_WINDOWS_ICO: &[u8] = include_bytes!("../../../assets/rInstaller_Logo.ico");
 
 use clap::{Parser, Subcommand};
 use rinstaller_core::crypto::{generate_keypair, key_fingerprint, sha256_bytes, sign_bytes};
@@ -45,6 +49,9 @@ enum Commands {
         /// Optional path to a compiled rinstaller-control binary to pack into the app root folder.
         #[arg(long)]
         control: Option<PathBuf>,
+        /// Optional path to a .ico file for the Windows SFX -setup.exe file icon.
+        #[arg(long)]
+        icon: Option<PathBuf>,
         /// Optional hex-encoded Ed25519 private key (or set RINSTALLER_SIGNING_KEY env var).
         #[arg(long)]
         signing_key: Option<String>,
@@ -76,6 +83,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
             out_dir,
             stub,
             control,
+            icon,
             signing_key,
             release_notes,
         } => {
@@ -86,6 +94,7 @@ fn run() -> Result<(), Box<dyn std::error::Error>> {
                 &out_dir,
                 stub.as_deref(),
                 control.as_deref(),
+                icon.as_deref(),
                 resolved_key.as_deref(),
                 release_notes.as_deref(),
             )?
@@ -168,6 +177,7 @@ fn cmd_build(
     out_dir: &Path,
     stub_path: Option<&Path>,
     control_path: Option<&Path>,
+    icon_path: Option<&Path>,
     signing_key: Option<&str>,
     release_notes_path: Option<&Path>,
 ) -> Result<(), Box<dyn std::error::Error>> {
@@ -275,7 +285,27 @@ fn cmd_build(
         let ext = if target.contains("windows") { ".exe" } else { "" };
         let setup_filename = format!("{safe_name}-{}-{target}-setup{ext}", app_manifest.app.version);
         let setup_path = out_dir.join(&setup_filename);
-        assemble_sfx(stub, &bundle_path, &setup_path)?;
+
+        if target.contains("windows") {
+            let tmp_stub = out_dir.join(".tmp-rinstaller-stub.exe");
+            fs::copy(stub, &tmp_stub)?;
+            let custom_ico_path = icon_path
+                .map(PathBuf::from)
+                .or_else(|| app_manifest.package.setup_icon.as_ref().map(|p| manifest_dir.join(p)));
+            let ico_bytes: Vec<u8> = if let Some(ref p) = custom_ico_path {
+                fs::read(p)?
+            } else {
+                DEFAULT_WINDOWS_ICO.to_vec()
+            };
+            if let Err(err) = pe_icon::inject_ico_into_pe(&tmp_stub, &ico_bytes) {
+                eprintln!("warning: could not patch Windows .exe icon ({err}); using stub's built-in icon");
+            }
+            assemble_sfx(&tmp_stub, &bundle_path, &setup_path)?;
+            let _ = fs::remove_file(&tmp_stub);
+        } else {
+            assemble_sfx(stub, &bundle_path, &setup_path)?;
+        }
+
         let (sha, _) = rinstaller_core::crypto::sha256_file(&setup_path)?;
         (Some(setup_filename), Some(sha))
     } else {
