@@ -362,7 +362,9 @@ pub fn parse_changelog_for_version(markdown: &str, version: &Version) -> Vec<Rel
         }
         if let Some(cat) = trimmed.strip_prefix("### ") {
             current_category = cat.trim().to_string();
-        } else if let Some(bullet) = trimmed.strip_prefix("- ").or_else(|| trimmed.strip_prefix("* "))
+        } else if let Some(bullet) = trimmed
+            .strip_prefix("- ")
+            .or_else(|| trimmed.strip_prefix("* "))
         {
             let summary = bullet.trim();
             if !summary.is_empty() {

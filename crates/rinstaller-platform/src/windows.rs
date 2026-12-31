@@ -157,7 +157,9 @@ fn uninstall_reg_key(app_id: &str, scope: InstallScope) -> String {
 
 fn reg_add(key: &str, value_name: &str, data: &str) -> Result<()> {
     let mut cmd = Command::new("reg");
-    cmd.args(["add", key, "/v", value_name, "/t", "REG_SZ", "/d", data, "/f"]);
+    cmd.args([
+        "add", key, "/v", value_name, "/t", "REG_SZ", "/d", data, "/f",
+    ]);
     configure_hidden_window(&mut cmd);
     let out = cmd.output()?;
     if !out.status.success() {
@@ -172,7 +174,17 @@ fn reg_add(key: &str, value_name: &str, data: &str) -> Result<()> {
 fn reg_add_dword(key: &str, value_name: &str, data: u32) -> Result<()> {
     let val = data.to_string();
     let mut cmd = Command::new("reg");
-    cmd.args(["add", key, "/v", value_name, "/t", "REG_DWORD", "/d", &val, "/f"]);
+    cmd.args([
+        "add",
+        key,
+        "/v",
+        value_name,
+        "/t",
+        "REG_DWORD",
+        "/d",
+        &val,
+        "/f",
+    ]);
     configure_hidden_window(&mut cmd);
     let out = cmd.output()?;
     if !out.status.success() {
@@ -190,14 +202,24 @@ pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<Regi
     if reg.create_menu_shortcut {
         std::fs::create_dir_all(&paths.menu_dir)?;
         let lnk = paths.menu_dir.join(format!("{}.lnk", reg.app_name));
-        let ps = format_shortcut_ps(&lnk, &reg.entrypoint_path, &reg.install_dir, reg.icon_path.as_deref());
+        let ps = format_shortcut_ps(
+            &lnk,
+            &reg.entrypoint_path,
+            &reg.install_dir,
+            reg.icon_path.as_deref(),
+        );
         run_powershell(&ps)?;
         artifacts.shortcuts.push(lnk.to_string_lossy().into_owned());
     }
 
     if reg.create_desktop_shortcut && paths.desktop_dir.is_dir() {
         let lnk = paths.desktop_dir.join(format!("{}.lnk", reg.app_name));
-        let ps = format_shortcut_ps(&lnk, &reg.entrypoint_path, &reg.install_dir, reg.icon_path.as_deref());
+        let ps = format_shortcut_ps(
+            &lnk,
+            &reg.entrypoint_path,
+            &reg.install_dir,
+            reg.icon_path.as_deref(),
+        );
         run_powershell(&ps)?;
         artifacts.shortcuts.push(lnk.to_string_lossy().into_owned());
     }
@@ -317,8 +339,6 @@ pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
 pub fn schedule_self_delete(install_dir: &Path) -> Result<()> {
     let dir_str = install_dir.to_string_lossy().replace('"', "");
     let cmd_arg = format!("timeout /t 2 /nobreak > nul & rmdir /s /q \"{dir_str}\"");
-    Command::new("cmd")
-        .args(["/C", &cmd_arg])
-        .spawn()?;
+    Command::new("cmd").args(["/C", &cmd_arg]).spawn()?;
     Ok(())
 }

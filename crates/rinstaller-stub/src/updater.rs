@@ -7,7 +7,9 @@ use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rinstaller_core::crypto::{sha256_file, verify_signature};
 use rinstaller_core::diff::UpdatePlan;
-use rinstaller_core::manifest::{FileEntry, ReleaseManifest, ReleaseNoteItem, TargetRelease, UpdaterConfig};
+use rinstaller_core::manifest::{
+    FileEntry, ReleaseManifest, ReleaseNoteItem, TargetRelease, UpdaterConfig,
+};
 use rinstaller_core::receipt::{InstallReceipt, InstalledFile, RollbackSnapshot};
 use rinstaller_core::rpkg::decompress_and_verify_chunk;
 use rinstaller_platform::replace_binary;
@@ -200,8 +202,9 @@ fn download_entries_incremental(
         ),
     });
 
-    let queue = Arc::new(Mutex::new(coalesced_ranges.iter().copied().collect::<Vec<_>>()));
-    let results: Arc<Mutex<Vec<(u64, Vec<u8>)>>> = Arc::new(Mutex::new(Vec::with_capacity(total_ranges)));
+    type RangeChunks = Arc<Mutex<Vec<(u64, Vec<u8>)>>>;
+    let queue = Arc::new(Mutex::new(coalesced_ranges.to_vec()));
+    let results: RangeChunks = Arc::new(Mutex::new(Vec::with_capacity(total_ranges)));
     let bytes_done = Arc::new(Mutex::new(0u64));
     let completed_ranges = Arc::new(Mutex::new(0usize));
     let first_err: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
@@ -305,7 +308,10 @@ fn download_entries_incremental(
 
     ui.on_stage(
         UiStage::Verifying,
-        &format!("Verifying SHA-256 checksums for {} downloaded files", entries.len()),
+        &format!(
+            "Verifying SHA-256 checksums for {} downloaded files",
+            entries.len()
+        ),
     );
 
     for entry in entries {
@@ -322,11 +328,7 @@ fn download_entries_incremental(
     Ok(())
 }
 
-fn extract_slice_from_ranges<'a>(
-    ranges: &'a [(u64, Vec<u8>)],
-    offset: u64,
-    len: u64,
-) -> Option<&'a [u8]> {
+fn extract_slice_from_ranges(ranges: &[(u64, Vec<u8>)], offset: u64, len: u64) -> Option<&[u8]> {
     let end = offset + len;
     for (buf_start, buf) in ranges {
         let buf_end = buf_start + buf.len() as u64;
@@ -381,7 +383,11 @@ pub fn apply_update(
 
     ui.on_stage(
         UiStage::Downloading,
-        &format!("Downloading {} changed files ({} bytes)", check.plan.download.len(), dl_bytes),
+        &format!(
+            "Downloading {} changed files ({} bytes)",
+            check.plan.download.len(),
+            dl_bytes
+        ),
     );
     let ranges = check.plan.coalesced_ranges(64 * 1024);
     download_entries_incremental(&asset_url, &check.plan.download, &ranges, &staging_dir, ui)?;
@@ -396,14 +402,23 @@ pub fn apply_update(
         fs::copy(&old_disk, &staged)?;
         let (sha, _) = sha256_file(&staged)?;
         if sha != new_entry.sha256 {
-            return Err(format!("local moved file checksum mismatch for '{}'", new_entry.path).into());
+            return Err(format!(
+                "local moved file checksum mismatch for '{}'",
+                new_entry.path
+            )
+            .into());
         }
     }
 
     ui.on_stage(UiStage::Installing, "Applying atomic file swap");
     let mut swapped: Vec<String> = Vec::new();
     let swap_result: Result<(), Box<dyn std::error::Error>> = (|| {
-        for entry in check.plan.download.iter().chain(check.plan.moved.iter().map(|(_, e)| e)) {
+        for entry in check
+            .plan
+            .download
+            .iter()
+            .chain(check.plan.moved.iter().map(|(_, e)| e))
+        {
             let dst = install_dir.join(&entry.path);
             if dst.exists() {
                 let bak = backup_dir.join(&entry.path);
@@ -455,7 +470,9 @@ pub fn apply_update(
         let _ = fs::remove_dir_all(&rollback_root);
     }
     fs::create_dir_all(&rollback_dir)?;
-    let _ = check.receipt.save(&rollback_dir.join("install-receipt.json"));
+    let _ = check
+        .receipt
+        .save(&rollback_dir.join("install-receipt.json"));
     let mut rollback_bytes = 0u64;
     if backup_dir.exists() {
         rollback_bytes = copy_dir_recursive(&backup_dir, &rollback_dir)?;
@@ -524,7 +541,11 @@ pub fn rollback_installation(
         .ok_or("no rollback snapshot is available for this installation")?;
     let bak_root = PathBuf::from(&snapshot.backup_dir);
     if !bak_root.exists() {
-        return Err(format!("rollback snapshot directory missing: {}", bak_root.display()).into());
+        return Err(format!(
+            "rollback snapshot directory missing: {}",
+            bak_root.display()
+        )
+        .into());
     }
 
     ui.on_stage(
@@ -535,7 +556,11 @@ pub fn rollback_installation(
     let prev_receipt = InstallReceipt::load(&prev_receipt_path)?;
 
     for (idx, file) in prev_receipt.files.iter().enumerate() {
-        ui.on_progress((idx + 1) as u64, prev_receipt.files.len() as u64, &file.path);
+        ui.on_progress(
+            (idx + 1) as u64,
+            prev_receipt.files.len() as u64,
+            &file.path,
+        );
         let bak_file = bak_root.join(&file.path);
         if bak_file.exists() {
             let dst = install_dir.join(&file.path);
@@ -563,7 +588,10 @@ pub fn repair_installation(
 ) -> Result<(), Box<dyn std::error::Error>> {
     let report = verify_installation(install_dir, ui)?;
     if report.missing.is_empty() && report.corrupted.is_empty() {
-        ui.on_complete(&format!("All {} files passed SHA-256 verification", report.total));
+        ui.on_complete(&format!(
+            "All {} files passed SHA-256 verification",
+            report.total
+        ));
         return Ok(());
     }
 
@@ -581,7 +609,8 @@ pub fn repair_installation(
         .get(&target_key)
         .ok_or_else(|| format!("release does not contain target '{target_key}'"))?;
 
-    let by_path: HashMap<&str, &FileEntry> = target.files.iter().map(|f| (f.path.as_str(), f)).collect();
+    let by_path: HashMap<&str, &FileEntry> =
+        target.files.iter().map(|f| (f.path.as_str(), f)).collect();
     let mut to_repair = Vec::new();
     for bad in report.missing.iter().chain(report.corrupted.iter()) {
         if let Some(entry) = by_path.get(bad.path.as_str()) {
@@ -600,7 +629,10 @@ pub fn repair_installation(
     let _ = fs::remove_dir_all(&staging_dir);
     fs::create_dir_all(&staging_dir)?;
 
-    ui.on_stage(UiStage::Downloading, &format!("Repairing {} files", to_repair.len()));
+    ui.on_stage(
+        UiStage::Downloading,
+        &format!("Repairing {} files", to_repair.len()),
+    );
     download_entries_incremental(&asset_url, &to_repair, &ranges, &staging_dir, ui)?;
 
     for entry in &to_repair {

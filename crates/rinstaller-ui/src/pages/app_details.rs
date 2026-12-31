@@ -13,7 +13,10 @@ use crate::theme::{
 pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
     let header = page_header(
         "INSTALLATION APP DETAILS",
-        format!("Packaged components and SHA-256 inventory for {} v{}.", ctx.app_name, ctx.version),
+        format!(
+            "Packaged components and SHA-256 inventory for {} v{}.",
+            ctx.app_name, ctx.version
+        ),
         Some(pill_badge(
             Some((Icon::Package, TEXT_ON_LIGHT)),
             format!("{} files", ctx.files.len()),
@@ -22,13 +25,52 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
         )),
     );
 
-    let bin_count = ctx.files.iter().filter(|f| f.kind_label == "BINARY").count();
-    let lib_count = ctx.files.iter().filter(|f| f.kind_label == "LIBRARY").count();
-    let res_count = ctx.files.iter().filter(|f| f.kind_label == "RESOURCE").count();
+    let bin_count = ctx
+        .files
+        .iter()
+        .filter(|f| f.kind_label == "BINARY")
+        .count();
+    let lib_count = ctx
+        .files
+        .iter()
+        .filter(|f| f.kind_label == "LIBRARY")
+        .count();
+    let res_count = ctx
+        .files
+        .iter()
+        .filter(|f| f.kind_label == "RESOURCE")
+        .count();
 
-    let c1 = metric_card("BINARIES", Icon::Terminal, ACCENT_YELLOW, bin_count.to_string(), "executables", BG_BASE, TEXT_PRIMARY, TEXT_SECONDARY);
-    let c2 = metric_card("SHARED LIBRARIES", Icon::Layers, ACCENT_PERIWINKLE, lib_count.to_string(), "dynamic libs", BG_BASE, TEXT_PRIMARY, TEXT_SECONDARY);
-    let c3 = metric_card("RESOURCES", Icon::Folder, ACCENT_MINT, res_count.to_string(), "assets & certs", BG_BASE, TEXT_PRIMARY, TEXT_SECONDARY);
+    let c1 = metric_card(
+        "BINARIES",
+        Icon::Terminal,
+        ACCENT_YELLOW,
+        bin_count.to_string(),
+        "executables",
+        BG_BASE,
+        TEXT_PRIMARY,
+        TEXT_SECONDARY,
+    );
+    let c2 = metric_card(
+        "SHARED LIBRARIES",
+        Icon::Layers,
+        ACCENT_PERIWINKLE,
+        lib_count.to_string(),
+        "dynamic libs",
+        BG_BASE,
+        TEXT_PRIMARY,
+        TEXT_SECONDARY,
+    );
+    let c3 = metric_card(
+        "RESOURCES",
+        Icon::Folder,
+        ACCENT_MINT,
+        res_count.to_string(),
+        "assets & certs",
+        BG_BASE,
+        TEXT_PRIMARY,
+        TEXT_SECONDARY,
+    );
 
     let summary_row: Element<'a, Message> = if compact {
         column![c1, c2, c3].spacing(16).into()
@@ -56,8 +98,14 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
                 pill_badge(None, &f.kind_label, badge_bg, TEXT_ON_LIGHT),
                 text(&f.path).font(FONT_MONO).size(13).color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                text(&f.sha256_short).font(FONT_MONO).size(12).color(TEXT_MUTED),
-                text(&f.size_label).font(FONT_MONO).size(12).color(TEXT_SECONDARY),
+                text(&f.sha256_short)
+                    .font(FONT_MONO)
+                    .size(12)
+                    .color(TEXT_MUTED),
+                text(&f.size_label)
+                    .font(FONT_MONO)
+                    .size(12)
+                    .color(TEXT_SECONDARY),
             ]
             .spacing(12)
             .align_y(Alignment::Center),
@@ -68,7 +116,10 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
         BG_BASE,
         22,
         column![
-            text("ARTIFACT MANIFEST").font(FONT_DISPLAY).size(20).color(TEXT_PRIMARY),
+            text("ARTIFACT MANIFEST")
+                .font(FONT_DISPLAY)
+                .size(20)
+                .color(TEXT_PRIMARY),
             scrollable(list).height(Length::Fixed(320.0)),
         ]
         .spacing(12),

@@ -1,4 +1,6 @@
-use iced::widget::{Space, button, checkbox, column, container, progress_bar, row, text, text_input};
+use iced::widget::{
+    Space, button, checkbox, column, container, progress_bar, row, text, text_input,
+};
 use iced::{Alignment, Background, Border, Element, Length};
 use rinstaller_core::manifest::InstallScope;
 
@@ -9,9 +11,8 @@ use crate::icons::Icon;
 use crate::theme::{
     ACCENT_BLUE, ACCENT_MINT, ACCENT_PERIWINKLE, ACCENT_YELLOW, BG_BASE, BG_ELEVATED, BG_HOVER,
     BG_SURFACE, BORDER_SUBTLE, FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO, RADIUS_MD,
-    RADIUS_XL, SZ_BODY, SZ_DISPLAY, SZ_HERO, SZ_LABEL, SZ_SECTION, TEXT_MUTED,
-    TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_style, pill_button_style, progress_style,
-    text_input_style,
+    RADIUS_XL, SZ_BODY, SZ_DISPLAY, SZ_HERO, SZ_LABEL, SZ_SECTION, TEXT_MUTED, TEXT_ON_LIGHT,
+    TEXT_PRIMARY, TEXT_SECONDARY, card_style, pill_button_style, progress_style, text_input_style,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -42,7 +43,10 @@ pub fn view<'a>(
         row![
             back_btn,
             column![
-                text("INSTALL SETUP").font(FONT_DISPLAY).size(SZ_DISPLAY).color(TEXT_PRIMARY),
+                text("INSTALL SETUP")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_DISPLAY)
+                    .color(TEXT_PRIMARY),
                 text(format!(
                     "Configure scope, target path, and integration for {} v{}.",
                     ctx.app_name, ctx.version
@@ -74,7 +78,11 @@ pub fn view<'a>(
     .width(Length::Fill);
 
     // Hero Bento Row: Product (4) + Bundle Size (2) + Extract Size (2) + System Requirements (4)
-    let hero_h = if compact { Length::Shrink } else { Length::Fixed(148.0) };
+    let hero_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(148.0)
+    };
 
     let product_card = container(
         column![
@@ -110,9 +118,15 @@ pub fn view<'a>(
                 .height(1)
                 .style(|_| card_style(iced::Color::from_rgba(0.09, 0.09, 0.09, 0.15), 0.0)),
             row![
-                text(&ctx.app_id).font(FONT_MONO).size(12).color(TEXT_ON_LIGHT),
+                text(&ctx.app_id)
+                    .font(FONT_MONO)
+                    .size(12)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
-                text("RELEASE").font(FONT_LABEL).size(11).color(TEXT_ON_LIGHT),
+                text("RELEASE")
+                    .font(FONT_LABEL)
+                    .size(11)
+                    .color(TEXT_ON_LIGHT),
             ]
             .align_y(Alignment::Center),
         ]
@@ -127,14 +141,20 @@ pub fn view<'a>(
     let bundle_card = container(
         column![
             row![
-                text("BUNDLE SIZE").font(FONT_LABEL).size(12).color(TEXT_ON_LIGHT),
+                text("BUNDLE SIZE")
+                    .font(FONT_LABEL)
+                    .size(12)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 Icon::Package.render(16.0, TEXT_ON_LIGHT),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text(&ctx.bundle_size_label).font(FONT_DISPLAY).size(SZ_HERO).color(TEXT_ON_LIGHT),
+                text(&ctx.bundle_size_label)
+                    .font(FONT_DISPLAY)
+                    .size(SZ_HERO)
+                    .color(TEXT_ON_LIGHT),
                 text(format!("{} staged files", ctx.file_count))
                     .font(FONT_BODY)
                     .size(SZ_LABEL)
@@ -152,14 +172,20 @@ pub fn view<'a>(
     let extract_card = container(
         column![
             row![
-                text("EXTRACT SIZE").font(FONT_LABEL).size(12).color(TEXT_ON_LIGHT),
+                text("EXTRACT SIZE")
+                    .font(FONT_LABEL)
+                    .size(12)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 Icon::HardDrive.render(16.0, TEXT_ON_LIGHT),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text(&ctx.extract_size_label).font(FONT_DISPLAY).size(SZ_HERO).color(TEXT_ON_LIGHT),
+                text(&ctx.extract_size_label)
+                    .font(FONT_DISPLAY)
+                    .size(SZ_HERO)
+                    .color(TEXT_ON_LIGHT),
                 text("Unpacked on disk")
                     .font(FONT_BODY)
                     .size(SZ_LABEL)
@@ -177,7 +203,10 @@ pub fn view<'a>(
     let sys_req_card = container(
         column![
             row![
-                text("SYSTEM REQUIREMENTS").font(FONT_LABEL).size(12).color(TEXT_SECONDARY),
+                text("SYSTEM REQUIREMENTS")
+                    .font(FONT_LABEL)
+                    .size(12)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::Sliders.render(16.0, ACCENT_YELLOW),
             ]
@@ -187,7 +216,10 @@ pub fn view<'a>(
                 container(
                     column![
                         text("OS").font(FONT_BODY).size(12).color(TEXT_SECONDARY),
-                        text("Win 10/11 • Linux").font(FONT_MONO).size(12).color(TEXT_PRIMARY),
+                        text("Win 10/11 • Linux")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(TEXT_PRIMARY),
                     ]
                     .spacing(2),
                 )
@@ -196,8 +228,14 @@ pub fn view<'a>(
                 .style(|_| card_style(BG_SURFACE, RADIUS_MD)),
                 container(
                     column![
-                        text("Arch & RAM").font(FONT_BODY).size(12).color(TEXT_SECONDARY),
-                        text("x64 / arm64 • 512MB").font(FONT_MONO).size(12).color(TEXT_PRIMARY),
+                        text("Arch & RAM")
+                            .font(FONT_BODY)
+                            .size(12)
+                            .color(TEXT_SECONDARY),
+                        text("x64 / arm64 • 512MB")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(TEXT_PRIMARY),
                     ]
                     .spacing(2),
                 )
@@ -215,9 +253,13 @@ pub fn view<'a>(
     .style(|_| card_style(BG_BASE, RADIUS_XL));
 
     let hero_row: Element<'a, Message> = if compact {
-        column![product_card, row![bundle_card, extract_card].spacing(16), sys_req_card]
-            .spacing(16)
-            .into()
+        column![
+            product_card,
+            row![bundle_card, extract_card].spacing(16),
+            sys_req_card
+        ]
+        .spacing(16)
+        .into()
     } else {
         row![
             container(product_card).width(Length::FillPortion(4)),
@@ -230,9 +272,17 @@ pub fn view<'a>(
     };
 
     // Middle Bento Row: Installation Options (8 cols) + Preflight Check (4 cols)
-    let mid_h = if compact { Length::Shrink } else { Length::Fixed(264.0) };
+    let mid_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(264.0)
+    };
 
-    let scope_btn = |title: &'static str, sub: &'static str, selected: bool, target: InstallScope| -> Element<'a, Message> {
+    let scope_btn = |title: &'static str,
+                     sub: &'static str,
+                     selected: bool,
+                     target: InstallScope|
+     -> Element<'a, Message> {
         let (bg, fg, sub_fg) = if selected {
             (TEXT_PRIMARY, TEXT_ON_LIGHT, TEXT_ON_LIGHT)
         } else {
@@ -277,8 +327,18 @@ pub fn view<'a>(
     };
 
     let scope_row = row![
-        scope_btn("Per-User (No Admin)", "Current user AppData • No UAC prompt", scope == InstallScope::User, InstallScope::User),
-        scope_btn("System-Wide", "All users • Requires Administrator", scope == InstallScope::Machine, InstallScope::Machine),
+        scope_btn(
+            "Per-User (No Admin)",
+            "Current user AppData • No UAC prompt",
+            scope == InstallScope::User,
+            InstallScope::User
+        ),
+        scope_btn(
+            "System-Wide",
+            "All users • Requires Administrator",
+            scope == InstallScope::Machine,
+            InstallScope::Machine
+        ),
     ]
     .spacing(12);
 
@@ -317,10 +377,16 @@ pub fn view<'a>(
 
     let options_card = container(
         column![
-            text("INSTALLATION OPTIONS").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+            text("INSTALLATION OPTIONS")
+                .font(FONT_DISPLAY)
+                .size(SZ_SECTION)
+                .color(TEXT_PRIMARY),
             scope_row,
             column![
-                text("INSTALL LOCATION").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("INSTALL LOCATION")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 path_row,
             ]
             .spacing(8),
@@ -336,7 +402,10 @@ pub fn view<'a>(
     let preflight_card = container(
         column![
             row![
-                text("PREFLIGHT CHECK").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                text("PREFLIGHT CHECK")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECTION)
+                    .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
                 pill_badge(None, "PASSED", ACCENT_MINT, TEXT_ON_LIGHT),
             ]
@@ -347,16 +416,25 @@ pub fn view<'a>(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Free Disk Space").font(FONT_BODY).size(14).color(TEXT_SECONDARY),
+                        text("Free Disk Space")
+                            .font(FONT_BODY)
+                            .size(14)
+                            .color(TEXT_SECONDARY),
                         Space::with_width(Length::Fill),
-                        text("128.4 GB OK").font(FONT_MONO).size(12).color(ACCENT_MINT),
+                        text("128.4 GB OK")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(ACCENT_MINT),
                     ],
                 ),
                 sub_panel(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Target Architecture").font(FONT_BODY).size(14).color(TEXT_SECONDARY),
+                        text("Target Architecture")
+                            .font(FONT_BODY)
+                            .size(14)
+                            .color(TEXT_SECONDARY),
                         Space::with_width(Length::Fill),
                         text(format!("{} Match", std::env::consts::ARCH))
                             .font(FONT_MONO)
@@ -368,9 +446,15 @@ pub fn view<'a>(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Package Signature").font(FONT_BODY).size(14).color(TEXT_SECONDARY),
+                        text("Package Signature")
+                            .font(FONT_BODY)
+                            .size(14)
+                            .color(TEXT_SECONDARY),
                         Space::with_width(Length::Fill),
-                        text("Ed25519 Valid").font(FONT_MONO).size(12).color(ACCENT_MINT),
+                        text("Ed25519 Valid")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(ACCENT_MINT),
                     ],
                 ),
             ]
@@ -381,21 +465,31 @@ pub fn view<'a>(
                 .height(1)
                 .style(|_| card_style(BORDER_SUBTLE, 0.0)),
             row![
-                button(text("Terms & Conditions").font(FONT_BODY).size(12).color(TEXT_SECONDARY))
-                    .padding(0)
-                    .style(|_, _| button::Style {
-                        background: None,
-                        ..Default::default()
-                    })
-                    .on_press(Message::SelectTab(ScreenTab::Terms)),
+                button(
+                    text("Terms & Conditions")
+                        .font(FONT_BODY)
+                        .size(12)
+                        .color(TEXT_SECONDARY)
+                )
+                .padding(0)
+                .style(|_, _| button::Style {
+                    background: None,
+                    ..Default::default()
+                })
+                .on_press(Message::SelectTab(ScreenTab::Terms)),
                 Space::with_width(Length::Fill),
-                button(text("Privacy Policy").font(FONT_BODY).size(12).color(TEXT_SECONDARY))
-                    .padding(0)
-                    .style(|_, _| button::Style {
-                        background: None,
-                        ..Default::default()
-                    })
-                    .on_press(Message::SelectTab(ScreenTab::Privacy)),
+                button(
+                    text("Privacy Policy")
+                        .font(FONT_BODY)
+                        .size(12)
+                        .color(TEXT_SECONDARY)
+                )
+                .padding(0)
+                .style(|_, _| button::Style {
+                    background: None,
+                    ..Default::default()
+                })
+                .on_press(Message::SelectTab(ScreenTab::Privacy)),
             ],
         ]
         .spacing(10)

@@ -1,16 +1,16 @@
 use iced::widget::{Space, button, column, container, progress_bar, row, scrollable, text};
 use iced::{Alignment, Element, Length};
 
+use crate::FileTransferState;
 use crate::components::cards::{bento_card, metric_card, page_header, sub_panel};
 use crate::components::controls::{pill_badge, pill_button};
 use crate::gui::{GuiAppContext, Message, VerifyFilter};
 use crate::icons::Icon;
 use crate::theme::{
-    ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, ACCENT_PERIWINKLE, ACCENT_YELLOW, BG_BASE,
-    BG_ELEVATED, BG_SURFACE, FONT_DISPLAY, FONT_LABEL, FONT_MONO, TEXT_MUTED, TEXT_ON_LIGHT,
-    TEXT_PRIMARY, TEXT_SECONDARY, nav_item_style, progress_style,
+    ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, ACCENT_PERIWINKLE, ACCENT_YELLOW, BG_BASE, BG_ELEVATED,
+    BG_SURFACE, FONT_DISPLAY, FONT_LABEL, FONT_MONO, TEXT_MUTED, TEXT_ON_LIGHT, TEXT_PRIMARY,
+    TEXT_SECONDARY, nav_item_style, progress_style,
 };
-use crate::FileTransferState;
 
 pub fn view<'a>(
     ctx: &'a GuiAppContext,
@@ -21,7 +21,10 @@ pub fn view<'a>(
 ) -> Element<'a, Message> {
     let header = page_header(
         "FILE VERIFICATION",
-        format!("Real-time SHA-256 & Ed25519 audit • install-receipt.json ({} v{})", ctx.app_name, ctx.version),
+        format!(
+            "Real-time SHA-256 & Ed25519 audit • install-receipt.json ({} v{})",
+            ctx.app_name, ctx.version
+        ),
         Some(pill_button(
             Some((Icon::ShieldCheck, TEXT_PRIMARY)),
             "RUN SCAN",
@@ -32,9 +35,31 @@ pub fn view<'a>(
         )),
     );
 
-    let verified_count = ctx.files.iter().filter(|f| f.state == FileTransferState::Verified).count();
-    let m1 = metric_card("THROUGHPUT", Icon::HardDrive, ACCENT_YELLOW, speed_label, "SHA-256", BG_BASE, TEXT_PRIMARY, TEXT_SECONDARY);
-    let m2 = metric_card("AUDIT COUNT", Icon::ShieldCheck, ACCENT_MINT, format!("{verified_count} / {}", ctx.files.len()), "verified", BG_BASE, TEXT_PRIMARY, TEXT_SECONDARY);
+    let verified_count = ctx
+        .files
+        .iter()
+        .filter(|f| f.state == FileTransferState::Verified)
+        .count();
+    let m1 = metric_card(
+        "THROUGHPUT",
+        Icon::HardDrive,
+        ACCENT_YELLOW,
+        speed_label,
+        "SHA-256",
+        BG_BASE,
+        TEXT_PRIMARY,
+        TEXT_SECONDARY,
+    );
+    let m2 = metric_card(
+        "AUDIT COUNT",
+        Icon::ShieldCheck,
+        ACCENT_MINT,
+        format!("{verified_count} / {}", ctx.files.len()),
+        "verified",
+        BG_BASE,
+        TEXT_PRIMARY,
+        TEXT_SECONDARY,
+    );
 
     let metrics_row: Element<'a, Message> = if compact {
         column![m1, m2].spacing(16).into()
@@ -67,7 +92,10 @@ pub fn view<'a>(
     for f in &ctx.files {
         let include = match filter {
             VerifyFilter::All => true,
-            VerifyFilter::Active => matches!(f.state, FileTransferState::Hashing | FileTransferState::Downloading),
+            VerifyFilter::Active => matches!(
+                f.state,
+                FileTransferState::Hashing | FileTransferState::Downloading
+            ),
             VerifyFilter::Verified => f.state == FileTransferState::Verified,
             VerifyFilter::Flagged => f.state == FileTransferState::Mismatch,
         };
@@ -90,8 +118,14 @@ pub fn view<'a>(
             row![
                 text(&f.path).font(FONT_MONO).size(13).color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                text(&f.sha256_short).font(FONT_MONO).size(12).color(TEXT_MUTED),
-                text(&f.size_label).font(FONT_MONO).size(12).color(TEXT_SECONDARY),
+                text(&f.sha256_short)
+                    .font(FONT_MONO)
+                    .size(12)
+                    .color(TEXT_MUTED),
+                text(&f.size_label)
+                    .font(FONT_MONO)
+                    .size(12)
+                    .color(TEXT_SECONDARY),
                 pill_badge(None, format!("{:?}", f.state), badge_bg, badge_fg),
             ]
             .spacing(12)
@@ -104,7 +138,10 @@ pub fn view<'a>(
         22,
         column![
             row![
-                text("FILE VERIFICATION STREAM").font(FONT_DISPLAY).size(20).color(TEXT_PRIMARY),
+                text("FILE VERIFICATION STREAM")
+                    .font(FONT_DISPLAY)
+                    .size(20)
+                    .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
                 filter_pills,
             ]

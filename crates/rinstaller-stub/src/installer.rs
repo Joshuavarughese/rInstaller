@@ -84,7 +84,8 @@ pub fn install_from_sfx_with_options(
         .clone();
 
     // Decompress & verify the embedded manifest in memory via a temp file
-    let tmp_manifest = std::env::temp_dir().join(format!("rinst_manifest_{}.json", std::process::id()));
+    let tmp_manifest =
+        std::env::temp_dir().join(format!("rinst_manifest_{}.json", std::process::id()));
     sfx_file.seek(SeekFrom::Start(manifest_entry.offset))?;
     let mut chunk = vec![0u8; manifest_entry.compressed_size as usize];
     sfx_file.read_exact(&mut chunk)?;
@@ -99,10 +100,13 @@ pub fn install_from_sfx_with_options(
         paths.install_dir = custom_dir;
     }
 
-    let (legal_accepted_at, terms_sha256, privacy_sha256) = if let Some(legal) = &app_manifest.legal {
+    let (legal_accepted_at, terms_sha256, privacy_sha256) = if let Some(legal) = &app_manifest.legal
+    {
         if legal.require_acceptance && !accept_terms {
             if silent {
-                return Err("terms and privacy policy acceptance required (pass --accept-terms)".into());
+                return Err(
+                    "terms and privacy policy acceptance required (pass --accept-terms)".into(),
+                );
             }
             if !ui.confirm(&format!(
                 "Do you accept the {} Terms & Conditions and Privacy Policy?",
@@ -141,11 +145,17 @@ pub fn install_from_sfx_with_options(
 
     ui.on_stage(
         UiStage::Extracting,
-        &format!("Extracting {} files with SHA-256 verification", entries.len()),
+        &format!(
+            "Extracting {} files with SHA-256 verification",
+            entries.len()
+        ),
     );
     let extracted = extract_rpkg_all(&mut sfx_file, footer.payload_offset, &staging_dir)?;
 
-    ui.on_stage(UiStage::Installing, &paths.install_dir.display().to_string());
+    ui.on_stage(
+        UiStage::Installing,
+        &paths.install_dir.display().to_string(),
+    );
     let total = extracted.len() as u64;
     let mut installed_files = Vec::with_capacity(extracted.len());
 
@@ -185,7 +195,10 @@ pub fn install_from_sfx_with_options(
         if let Some(parent) = fallback.parent() {
             let _ = fs::create_dir_all(parent);
         }
-        let _ = fs::write(&fallback, include_bytes!("../../../assets/rInstaller_Logo.png"));
+        let _ = fs::write(
+            &fallback,
+            include_bytes!("../../../assets/rInstaller_Logo.png"),
+        );
         Some(fallback)
     };
 
@@ -344,7 +357,10 @@ pub fn verify_installation(
 ) -> Result<VerifyReport, Box<dyn std::error::Error>> {
     let r_path = receipt_path(install_dir);
     let mut receipt = InstallReceipt::load(&r_path)?;
-    ui.on_stage(UiStage::Verifying, "Checking installed file SHA-256 checksums");
+    ui.on_stage(
+        UiStage::Verifying,
+        "Checking installed file SHA-256 checksums",
+    );
 
     let mut report = VerifyReport {
         total: receipt.files.len(),
@@ -376,11 +392,9 @@ pub fn verify_installation(
                 FileTransferState::Verified
             } else {
                 report.corrupted.push(file.clone());
-                report.corrupted_hashes.push((
-                    file.path.clone(),
-                    file.sha256.clone(),
-                    actual_sha,
-                ));
+                report
+                    .corrupted_hashes
+                    .push((file.path.clone(), file.sha256.clone(), actual_sha));
                 ui.on_log(&UiLogLine {
                     stage: UiStage::Verifying,
                     message: format!("MISMATCH {} (expected {})", file.path, &file.sha256[..8]),

@@ -1,4 +1,7 @@
-#![cfg_attr(all(not(debug_assertions), feature = "gui"), windows_subsystem = "windows")]
+#![cfg_attr(
+    all(not(debug_assertions), feature = "gui"),
+    windows_subsystem = "windows"
+)]
 
 use std::path::PathBuf;
 
@@ -94,15 +97,23 @@ fn run(cli: Cli, ui: &dyn UiBackend) -> Result<(), Box<dyn std::error::Error>> {
             }
             #[cfg(feature = "gui")]
             if !cli.silent {
-                let mut ctx = rinstaller_stub::gui_bridge::build_context_from_receipt(&install_dir)?;
+                let mut ctx =
+                    rinstaller_stub::gui_bridge::build_context_from_receipt(&install_dir)?;
                 ctx.open_uninstall_on_start = cli.open_uninstall;
-                ctx.initial_tab = cli.tab.as_deref().and_then(|t| match t.to_ascii_lowercase().as_str() {
-                    "current" | "installation" => Some(rinstaller_ui::gui::ScreenTab::CurrentInstallation),
-                    "updates" | "update" => Some(rinstaller_ui::gui::ScreenTab::Updates),
-                    "integrity" | "repair" => Some(rinstaller_ui::gui::ScreenTab::Integrity),
-                    "about" => Some(rinstaller_ui::gui::ScreenTab::About),
-                    _ => None,
-                });
+                ctx.initial_tab =
+                    cli.tab
+                        .as_deref()
+                        .and_then(|t| match t.to_ascii_lowercase().as_str() {
+                            "current" | "installation" => {
+                                Some(rinstaller_ui::gui::ScreenTab::CurrentInstallation)
+                            }
+                            "updates" | "update" => Some(rinstaller_ui::gui::ScreenTab::Updates),
+                            "integrity" | "repair" => {
+                                Some(rinstaller_ui::gui::ScreenTab::Integrity)
+                            }
+                            "about" => Some(rinstaller_ui::gui::ScreenTab::About),
+                            _ => None,
+                        });
                 return rinstaller_stub::gui_bridge::launch_control_gui(ctx, install_dir);
             }
             let report = verify_installation(&install_dir, ui)?;

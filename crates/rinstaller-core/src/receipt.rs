@@ -97,7 +97,9 @@ impl InstallReceipt {
         if bytes.iter().find(|b| !b.is_ascii_whitespace()) == Some(&b'{') {
             return Ok(serde_json::from_slice(&bytes)?);
         }
-        Err(CoreError::Validation("unrecognized install receipt format".into()))
+        Err(CoreError::Validation(
+            "unrecognized install receipt format".into(),
+        ))
     }
 
     pub fn save(&self, path: &Path) -> Result<()> {
@@ -157,7 +159,9 @@ fn decode_receipt_bytes(bytes: &[u8]) -> Result<Vec<u8>> {
         return Err(CoreError::Validation("truncated encoded receipt".into()));
     }
     if &bytes[..8] != RECEIPT_MAGIC || bytes[8] != RECEIPT_FORMAT_VER {
-        return Err(CoreError::Validation("invalid encoded receipt header".into()));
+        return Err(CoreError::Validation(
+            "invalid encoded receipt header".into(),
+        ));
     }
     let (body, stored_tag) = bytes.split_at(bytes.len() - 32);
     let expected_tag = compute_integrity_tag(body);
@@ -176,7 +180,9 @@ fn decode_receipt_bytes(bytes: &[u8]) -> Result<Vec<u8>> {
     let payload_len = u32::from_le_bytes([body[26], body[27], body[28], body[29]]) as usize;
     let payload = &body[HEADER_LEN..];
     if payload.len() != payload_len {
-        return Err(CoreError::Validation("encoded receipt length mismatch".into()));
+        return Err(CoreError::Validation(
+            "encoded receipt length mismatch".into(),
+        ));
     }
 
     let mut buf = payload.to_vec();

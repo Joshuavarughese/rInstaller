@@ -9,7 +9,9 @@ pub mod gui_bridge {
     use std::sync::{Arc, Mutex, mpsc::Sender};
 
     use rinstaller_core::crypto::key_fingerprint;
-    use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind, InstallScope};
+    use rinstaller_core::manifest::{
+        AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind, InstallScope,
+    };
     use rinstaller_core::receipt::InstallReceipt;
     use rinstaller_core::rpkg::{SfxFooter, decompress_and_verify_chunk, read_rpkg_index};
     use rinstaller_platform::{
@@ -23,9 +25,7 @@ pub mod gui_bridge {
     use crate::installer::{
         InstallOptions, install_from_sfx_with_options, receipt_path, uninstall, verify_installation,
     };
-    use crate::updater::{
-        apply_update, check_update, repair_installation, rollback_installation,
-    };
+    use crate::updater::{apply_update, check_update, repair_installation, rollback_installation};
 
     pub fn format_bytes_label(bytes: u64) -> String {
         if bytes >= 1024 * 1024 {
@@ -67,9 +67,7 @@ pub mod gui_bridge {
                 .send(GuiEvent::Progress(current, total, item.into()));
         }
         fn on_progress_detail(&self, detail: &UiProgressDetail) {
-            let _ = self
-                .tx
-                .send(GuiEvent::ProgressDetail(detail.clone()));
+            let _ = self.tx.send(GuiEvent::ProgressDetail(detail.clone()));
             for item in &detail.active_items {
                 let _ = self
                     .tx
@@ -105,8 +103,8 @@ pub mod gui_bridge {
             .find(|e| e.path == EMBEDDED_MANIFEST_REL_PATH)
             .ok_or("missing embedded app manifest in SFX payload")?
             .clone();
-        let tmp_manifest = std::env::temp_dir()
-            .join(format!("rinst_gui_manifest_{}.json", std::process::id()));
+        let tmp_manifest =
+            std::env::temp_dir().join(format!("rinst_gui_manifest_{}.json", std::process::id()));
         reader.seek(SeekFrom::Start(manifest_entry.offset))?;
         let mut chunk = vec![0u8; manifest_entry.compressed_size as usize];
         reader.read_exact(&mut chunk)?;
@@ -182,7 +180,10 @@ pub mod gui_bridge {
             app_icon_bytes,
             version: m.app.version.to_string(),
             latest_version: None,
-            publisher: m.app.publisher.unwrap_or_else(|| "Unknown Publisher".into()),
+            publisher: m
+                .app
+                .publisher
+                .unwrap_or_else(|| "Unknown Publisher".into()),
             license: m.app.license.unwrap_or_else(|| "Proprietary".into()),
             repo_url,
             channel: m.app.release_channel,
@@ -293,7 +294,9 @@ pub mod gui_bridge {
             app_icon_bytes: None,
             version: receipt.version.to_string(),
             latest_version: None,
-            publisher: receipt.publisher.unwrap_or_else(|| "Unknown Publisher".into()),
+            publisher: receipt
+                .publisher
+                .unwrap_or_else(|| "Unknown Publisher".into()),
             license: receipt.license.unwrap_or_else(|| "Proprietary".into()),
             repo_url,
             channel: receipt.channel,
@@ -304,7 +307,9 @@ pub mod gui_bridge {
             desktop_shortcut: !receipt.shortcuts.is_empty(),
             menu_shortcut: !receipt.shortcuts.is_empty(),
             add_to_path: !receipt.path_entries.is_empty(),
-            bundle_size_label: format_bytes_label(receipt.bundle_size_bytes.unwrap_or(extract_bytes)),
+            bundle_size_label: format_bytes_label(
+                receipt.bundle_size_bytes.unwrap_or(extract_bytes),
+            ),
             extract_size_label: format_bytes_label(extract_bytes),
             delta_size_label: "—".into(),
             delta_savings_pct: 0,
@@ -337,9 +342,7 @@ pub mod gui_bridge {
             target = target.with_extension("exe");
         }
         if target.exists() {
-            let _ = std::process::Command::new(&target)
-                .current_dir(dir)
-                .spawn();
+            let _ = std::process::Command::new(&target).current_dir(dir).spawn();
         }
     }
 
@@ -430,9 +433,7 @@ pub mod gui_bridge {
                                 ],
                             )?;
                             backend.on_stage(UiStage::Complete, "");
-                            backend.on_complete(&format!(
-                                "{app_name} installed to {install_dir}"
-                            ));
+                            backend.on_complete(&format!("{app_name} installed to {install_dir}"));
                             Ok(())
                         } else {
                             install_from_sfx_with_options(
@@ -483,18 +484,19 @@ pub mod gui_bridge {
                         && InstallReceipt::load(&receipt_path(&install_dir))
                             .is_ok_and(|r| r.scope == InstallScope::Machine)
                 };
-                let run_elevated_subcmd = |subcmd: &str, msg: &str| -> Result<(), Box<dyn std::error::Error>> {
-                    backend.on_stage(
-                        UiStage::Preflight,
-                        "Requesting Administrator privileges (UAC)...",
-                    );
-                    let exe = std::env::current_exe()?;
-                    let dir_str = install_dir.to_string_lossy().into_owned();
-                    run_elevated_and_wait(&exe, &["--silent", "--dir", &dir_str, subcmd])?;
-                    backend.on_stage(UiStage::Complete, "");
-                    backend.on_complete(msg);
-                    Ok(())
-                };
+                let run_elevated_subcmd =
+                    |subcmd: &str, msg: &str| -> Result<(), Box<dyn std::error::Error>> {
+                        backend.on_stage(
+                            UiStage::Preflight,
+                            "Requesting Administrator privileges (UAC)...",
+                        );
+                        let exe = std::env::current_exe()?;
+                        let dir_str = install_dir.to_string_lossy().into_owned();
+                        run_elevated_and_wait(&exe, &["--silent", "--dir", &dir_str, subcmd])?;
+                        backend.on_stage(UiStage::Complete, "");
+                        backend.on_complete(msg);
+                        Ok(())
+                    };
 
                 let res: Result<(), Box<dyn std::error::Error>> = (|| match action {
                     GuiAction::CheckUpdates { channel } => {

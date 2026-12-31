@@ -8,10 +8,10 @@ use crate::gui::{GuiAppContext, Message, ScreenTab};
 use crate::icons::Icon;
 use crate::theme::{
     ACCENT_BLUE, ACCENT_MINT, ACCENT_PERIWINKLE, ACCENT_YELLOW, BG_BASE, BG_CANVAS, BG_ELEVATED,
-    BG_HOVER, BG_SURFACE, BORDER_SUBTLE, FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO,
-    RADIUS_MD, RADIUS_PILL, RADIUS_XL, SZ_BODY, SZ_CARD_HEADING, SZ_HERO, SZ_LABEL, SZ_MONO,
-    SZ_SECTION, TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_bordered_style, card_style,
-    display_text, progress_style,
+    BG_HOVER, BG_SURFACE, BORDER_SUBTLE, FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO, RADIUS_MD,
+    RADIUS_PILL, RADIUS_XL, SZ_BODY, SZ_CARD_HEADING, SZ_HERO, SZ_LABEL, SZ_MONO, SZ_SECTION,
+    TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_bordered_style, card_style, display_text,
+    progress_style,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -93,7 +93,11 @@ pub fn view<'a>(
     .width(Length::Fill);
 
     // Top Bento Row: Global Update Progress (7) + Speed & Connections (5)
-    let top_h = if compact { Length::Shrink } else { Length::Fixed(138.0) };
+    let top_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(138.0)
+    };
 
     let global_card = container(
         column![
@@ -113,10 +117,13 @@ pub fn view<'a>(
                 .height(14)
                 .style(progress_style(ACCENT_YELLOW)),
             row![
-                text(format!("{stage_label} • {detail} • {} active", ctx.queued_count))
-                    .font(FONT_MONO)
-                    .size(SZ_MONO)
-                    .color(TEXT_PRIMARY),
+                text(format!(
+                    "{stage_label} • {detail} • {} active",
+                    ctx.queued_count
+                ))
+                .font(FONT_MONO)
+                .size(SZ_MONO)
+                .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
                 text(format!("ETA {eta_label}"))
                     .font(FONT_MONO)
@@ -135,15 +142,24 @@ pub fn view<'a>(
     let speed_card = container(
         column![
             row![
-                text("SPEED").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_ON_LIGHT),
+                text("SPEED")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 Icon::Download.render(16.0, TEXT_ON_LIGHT),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text(speed_label).font(FONT_DISPLAY).size(SZ_HERO).color(TEXT_ON_LIGHT),
-                text("Peak 6.1 MB/s").font(FONT_MONO).size(SZ_MONO).color(TEXT_ON_LIGHT),
+                text(speed_label)
+                    .font(FONT_DISPLAY)
+                    .size(SZ_HERO)
+                    .color(TEXT_ON_LIGHT),
+                text("Peak 6.1 MB/s")
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_ON_LIGHT),
             ]
             .spacing(2),
         ]
@@ -157,15 +173,24 @@ pub fn view<'a>(
     let conn_card = container(
         column![
             row![
-                text("CONNECTIONS").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("CONNECTIONS")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::RefreshCw.render(16.0, ACCENT_MINT),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text("4 / 4").font(FONT_DISPLAY).size(SZ_HERO).color(ACCENT_MINT),
-                text("HTTPS/2 • TLS 1.3").font(FONT_MONO).size(SZ_MONO).color(TEXT_SECONDARY),
+                text("4 / 4")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_HERO)
+                    .color(ACCENT_MINT),
+                text("HTTPS/2 • TLS 1.3")
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_SECONDARY),
             ]
             .spacing(2),
         ]
@@ -190,7 +215,12 @@ pub fn view<'a>(
     };
 
     // Component Downloads Card
-    let comp_row = |path: &'static str, speed_info: &'static str, pct_info: String, pct: f32, accent: iced::Color| -> Element<'a, Message> {
+    let comp_row = |path: &'static str,
+                    speed_info: &'static str,
+                    pct_info: String,
+                    pct: f32,
+                    accent: iced::Color|
+     -> Element<'a, Message> {
         sub_panel(
             BG_SURFACE,
             12,
@@ -198,32 +228,51 @@ pub fn view<'a>(
                 row![
                     row![
                         text(path).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
-                        text(speed_info).font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
+                        text(speed_info)
+                            .font(FONT_BODY)
+                            .size(SZ_LABEL)
+                            .color(TEXT_SECONDARY),
                     ]
                     .spacing(12)
                     .align_y(Alignment::Center),
                     Space::with_width(Length::Fill),
                     row![
-                        text(pct_info).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
+                        text(pct_info)
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(TEXT_PRIMARY),
                         pill_badge(None, "DOWNLOADING", accent, TEXT_ON_LIGHT),
                     ]
                     .spacing(10)
                     .align_y(Alignment::Center),
                 ]
                 .align_y(Alignment::Center),
-                progress_bar(0.0..=1.0, pct).height(8).style(progress_style(accent)),
+                progress_bar(0.0..=1.0, pct)
+                    .height(8)
+                    .style(progress_style(accent)),
             ]
             .spacing(8),
         )
     };
 
-    let p1 = if finished { 1.0 } else { (progress * 1.1).clamp(0.15, 1.0) };
-    let p2 = if finished { 1.0 } else { (progress * 0.85).clamp(0.1, 1.0) };
+    let p1 = if finished {
+        1.0
+    } else {
+        (progress * 1.1).clamp(0.15, 1.0)
+    };
+    let p2 = if finished {
+        1.0
+    } else {
+        (progress * 0.85).clamp(0.1, 1.0)
+    };
 
     let downloads_card = container(
         column![
             row![
-                text("COMPONENT DOWNLOADS").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                text("COMPONENT DOWNLOADS")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECTION)
+                    .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
                 text(format!(
                     "{} active • {} unchanged skipped (0 B)",
@@ -258,13 +307,19 @@ pub fn view<'a>(
                                 .font(FONT_MONO)
                                 .size(SZ_MONO)
                                 .color(TEXT_SECONDARY),
-                            text("Receipt hash match").font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
+                            text("Receipt hash match")
+                                .font(FONT_BODY)
+                                .size(SZ_LABEL)
+                                .color(TEXT_SECONDARY),
                         ]
                         .spacing(12)
                         .align_y(Alignment::Center),
                         Space::with_width(Length::Fill),
                         row![
-                            text("0 B").font(FONT_MONO).size(SZ_MONO).color(TEXT_SECONDARY),
+                            text("0 B")
+                                .font(FONT_MONO)
+                                .size(SZ_MONO)
+                                .color(TEXT_SECONDARY),
                             pill_badge(None, "SKIPPED", ACCENT_MINT, TEXT_ON_LIGHT),
                         ]
                         .spacing(10)
@@ -286,15 +341,33 @@ pub fn view<'a>(
     // What's New Carousel
     let slides = if ctx.highlights.is_empty() {
         vec![
-            ("Unified Workspace", "Core", "18% lower cold-start memory in background worker with faster project indexing."),
-            ("Live Telemetry", "Analytics", "Real-time CPU, memory, and build pipeline telemetry with zero overhead."),
-            ("Plugin Ecosystem", "Add-ons", "Updated TLS certificate store and signed plugin marketplace with hot reload."),
+            (
+                "Unified Workspace",
+                "Core",
+                "18% lower cold-start memory in background worker with faster project indexing.",
+            ),
+            (
+                "Live Telemetry",
+                "Analytics",
+                "Real-time CPU, memory, and build pipeline telemetry with zero overhead.",
+            ),
+            (
+                "Plugin Ecosystem",
+                "Add-ons",
+                "Updated TLS certificate store and signed plugin marketplace with hot reload.",
+            ),
         ]
     } else {
         ctx.highlights
             .iter()
             .take(3)
-            .map(|h| (h.title.as_str(), h.meta_tag.as_deref().unwrap_or("Core"), h.description.as_str()))
+            .map(|h| {
+                (
+                    h.title.as_str(),
+                    h.meta_tag.as_deref().unwrap_or("Core"),
+                    h.description.as_str(),
+                )
+            })
             .collect()
     };
 
@@ -309,8 +382,18 @@ pub fn view<'a>(
         };
         let preview_box = container(
             row![
-                Icon::Sparkles.render(22.0, if is_active { ACCENT_YELLOW } else { TEXT_SECONDARY }),
-                text(format!("0{}", idx + 1)).font(FONT_DISPLAY).size(24).color(TEXT_SECONDARY),
+                Icon::Sparkles.render(
+                    22.0,
+                    if is_active {
+                        ACCENT_YELLOW
+                    } else {
+                        TEXT_SECONDARY
+                    }
+                ),
+                text(format!("0{}", idx + 1))
+                    .font(FONT_DISPLAY)
+                    .size(24)
+                    .color(TEXT_SECONDARY),
             ]
             .spacing(10)
             .align_y(Alignment::Center),
@@ -325,7 +408,10 @@ pub fn view<'a>(
             column![
                 preview_box,
                 row![
-                    text(*title).font(FONT_LABEL).size(SZ_CARD_HEADING).color(TEXT_PRIMARY),
+                    text(*title)
+                        .font(FONT_LABEL)
+                        .size(SZ_CARD_HEADING)
+                        .color(TEXT_PRIMARY),
                     Space::with_width(Length::Fill),
                     pill_badge(None, *tag, badge_bg, badge_fg),
                 ]
@@ -339,7 +425,11 @@ pub fn view<'a>(
             background: Some(Background::Color(BG_SURFACE)),
             text_color: TEXT_PRIMARY,
             border: Border {
-                color: if is_active { ACCENT_YELLOW } else { BORDER_SUBTLE },
+                color: if is_active {
+                    ACCENT_YELLOW
+                } else {
+                    BORDER_SUBTLE
+                },
                 width: if is_active { 2.0 } else { 1.0 },
                 radius: RADIUS_MD.into(),
             },
@@ -357,7 +447,16 @@ pub fn view<'a>(
             container(Space::new(if is_active { 24 } else { 8 }, 8))
                 .width(if is_active { 24 } else { 8 })
                 .height(8)
-                .style(move |_| card_style(if is_active { ACCENT_YELLOW } else { BG_ELEVATED }, RADIUS_PILL)),
+                .style(move |_| {
+                    card_style(
+                        if is_active {
+                            ACCENT_YELLOW
+                        } else {
+                            BG_ELEVATED
+                        },
+                        RADIUS_PILL,
+                    )
+                }),
         );
     }
 
@@ -369,7 +468,12 @@ pub fn view<'a>(
                         .font(FONT_DISPLAY)
                         .size(SZ_SECTION)
                         .color(TEXT_PRIMARY),
-                    pill_badge(None, format!("{} Preview", ctx.app_name), BG_SURFACE, TEXT_SECONDARY),
+                    pill_badge(
+                        None,
+                        format!("{} Preview", ctx.app_name),
+                        BG_SURFACE,
+                        TEXT_SECONDARY
+                    ),
                 ]
                 .spacing(12)
                 .align_y(Alignment::Center),
@@ -379,8 +483,20 @@ pub fn view<'a>(
                         .font(FONT_MONO)
                         .size(SZ_MONO)
                         .color(TEXT_SECONDARY),
-                    icon_pill_button(Icon::ChevronLeft, TEXT_PRIMARY, BG_SURFACE, BG_HOVER, Message::PrevHighlight),
-                    icon_pill_button(Icon::ChevronRight, TEXT_PRIMARY, BG_SURFACE, BG_HOVER, Message::NextHighlight),
+                    icon_pill_button(
+                        Icon::ChevronLeft,
+                        TEXT_PRIMARY,
+                        BG_SURFACE,
+                        BG_HOVER,
+                        Message::PrevHighlight
+                    ),
+                    icon_pill_button(
+                        Icon::ChevronRight,
+                        TEXT_PRIMARY,
+                        BG_SURFACE,
+                        BG_HOVER,
+                        Message::NextHighlight
+                    ),
                 ]
                 .spacing(8)
                 .align_y(Alignment::Center),
@@ -388,7 +504,10 @@ pub fn view<'a>(
             .align_y(Alignment::Center),
             slide_row,
             row![
-                text(slides[active_idx].2).font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                text(slides[active_idx].2)
+                    .font(FONT_BODY)
+                    .size(SZ_BODY)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 dots_row,
             ]

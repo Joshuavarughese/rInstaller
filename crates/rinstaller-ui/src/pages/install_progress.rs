@@ -8,10 +8,10 @@ use crate::gui::{GuiAppContext, Message};
 use crate::icons::Icon;
 use crate::theme::{
     ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, ACCENT_YELLOW, BG_BASE, BG_CANVAS, BG_ELEVATED,
-    BG_HOVER, BG_SURFACE, BORDER_SUBTLE, FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO,
-    RADIUS_MD, RADIUS_PILL, RADIUS_XL, SZ_BODY, SZ_CARD_HEADING, SZ_DISPLAY, SZ_HERO, SZ_LABEL,
-    SZ_MONO, SZ_SECTION, TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_bordered_style,
-    card_style, progress_style,
+    BG_HOVER, BG_SURFACE, BORDER_SUBTLE, FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO, RADIUS_MD,
+    RADIUS_PILL, RADIUS_XL, SZ_BODY, SZ_CARD_HEADING, SZ_DISPLAY, SZ_HERO, SZ_LABEL, SZ_MONO,
+    SZ_SECTION, TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_bordered_style, card_style,
+    progress_style,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -33,9 +33,19 @@ pub fn view<'a>(
     // Header: 48x48 Blue Box icon + Installing <App> + Deploying v -> dir + Security pill + Status pill
     let status_pill = if finished {
         if failed {
-            pill_badge(Some((Icon::AlertTriangle, TEXT_ON_LIGHT)), "FAILED", ACCENT_CORAL, TEXT_ON_LIGHT)
+            pill_badge(
+                Some((Icon::AlertTriangle, TEXT_ON_LIGHT)),
+                "FAILED",
+                ACCENT_CORAL,
+                TEXT_ON_LIGHT,
+            )
         } else {
-            pill_badge(Some((Icon::Check, TEXT_ON_LIGHT)), "COMPLETE", ACCENT_MINT, TEXT_ON_LIGHT)
+            pill_badge(
+                Some((Icon::Check, TEXT_ON_LIGHT)),
+                "COMPLETE",
+                ACCENT_MINT,
+                TEXT_ON_LIGHT,
+            )
         }
     } else {
         pill_badge(None, "IN PROGRESS", ACCENT_YELLOW, TEXT_ON_LIGHT)
@@ -102,7 +112,11 @@ pub fn view<'a>(
     .width(Length::Fill);
 
     // Top Bento Row: Overall Installation Progress (8 cols, Blue) + Current Task (4 cols, Base)
-    let top_h = if compact { Length::Shrink } else { Length::Fixed(138.0) };
+    let top_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(138.0)
+    };
 
     let global_card = container(
         column![
@@ -144,14 +158,20 @@ pub fn view<'a>(
     let current_task_card = container(
         column![
             row![
-                text("CURRENT TASK").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("CURRENT TASK")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::Sliders.render(16.0, ACCENT_YELLOW),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text(detail).font(FONT_LABEL).size(SZ_CARD_HEADING).color(TEXT_PRIMARY),
+                text(detail)
+                    .font(FONT_LABEL)
+                    .size(SZ_CARD_HEADING)
+                    .color(TEXT_PRIMARY),
                 text(format!("{speed_label} • {} files", ctx.file_count))
                     .font(FONT_MONO)
                     .size(SZ_MONO)
@@ -178,9 +198,7 @@ pub fn view<'a>(
     };
 
     // Installation Pipeline Stages (4-col grid)
-    let step_num = if finished {
-        4
-    } else if progress >= 0.80 {
+    let step_num = if finished || progress >= 0.80 {
         4
     } else if progress >= 0.30 {
         3
@@ -242,9 +260,15 @@ pub fn view<'a>(
     let stages_card = container(
         column![
             row![
-                text("INSTALLATION STAGES").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                text("INSTALLATION STAGES")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECTION)
+                    .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                text(format!("Step {step_num} of 4")).font(FONT_MONO).size(SZ_MONO).color(TEXT_SECONDARY),
+                text(format!("Step {step_num} of 4"))
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_SECONDARY),
             ]
             .align_y(Alignment::Center),
             stages_grid,
@@ -261,15 +285,33 @@ pub fn view<'a>(
     // Application Preview Carousel (3-column cards matching InstallProgressBold.html)
     let slides = if ctx.highlights.is_empty() {
         vec![
-            ("Unified Workspace", "Core", "Multi-pane workspace with instant project indexing and integrated terminal."),
-            ("Live Telemetry", "Analytics", "Real-time CPU, memory, and build pipeline telemetry with zero overhead."),
-            ("Plugin Ecosystem", "Add-ons", "Signed plugin marketplace with one-click sandboxing and hot reload."),
+            (
+                "Unified Workspace",
+                "Core",
+                "Multi-pane workspace with instant project indexing and integrated terminal.",
+            ),
+            (
+                "Live Telemetry",
+                "Analytics",
+                "Real-time CPU, memory, and build pipeline telemetry with zero overhead.",
+            ),
+            (
+                "Plugin Ecosystem",
+                "Add-ons",
+                "Signed plugin marketplace with one-click sandboxing and hot reload.",
+            ),
         ]
     } else {
         ctx.highlights
             .iter()
             .take(3)
-            .map(|h| (h.title.as_str(), h.meta_tag.as_deref().unwrap_or("Core"), h.description.as_str()))
+            .map(|h| {
+                (
+                    h.title.as_str(),
+                    h.meta_tag.as_deref().unwrap_or("Core"),
+                    h.description.as_str(),
+                )
+            })
             .collect()
     };
 
@@ -284,8 +326,18 @@ pub fn view<'a>(
         };
         let preview_box = container(
             row![
-                Icon::Sparkles.render(22.0, if is_active { ACCENT_YELLOW } else { TEXT_SECONDARY }),
-                text(format!("0{}", idx + 1)).font(FONT_DISPLAY).size(24).color(TEXT_SECONDARY),
+                Icon::Sparkles.render(
+                    22.0,
+                    if is_active {
+                        ACCENT_YELLOW
+                    } else {
+                        TEXT_SECONDARY
+                    }
+                ),
+                text(format!("0{}", idx + 1))
+                    .font(FONT_DISPLAY)
+                    .size(24)
+                    .color(TEXT_SECONDARY),
             ]
             .spacing(10)
             .align_y(Alignment::Center),
@@ -314,7 +366,11 @@ pub fn view<'a>(
             background: Some(Background::Color(BG_SURFACE)),
             text_color: TEXT_PRIMARY,
             border: Border {
-                color: if is_active { ACCENT_YELLOW } else { BORDER_SUBTLE },
+                color: if is_active {
+                    ACCENT_YELLOW
+                } else {
+                    BORDER_SUBTLE
+                },
                 width: if is_active { 2.0 } else { 1.0 },
                 radius: RADIUS_MD.into(),
             },
@@ -332,7 +388,16 @@ pub fn view<'a>(
             container(Space::new(if is_active { 24 } else { 8 }, 8))
                 .width(if is_active { 24 } else { 8 })
                 .height(8)
-                .style(move |_| card_style(if is_active { ACCENT_YELLOW } else { BG_ELEVATED }, RADIUS_PILL)),
+                .style(move |_| {
+                    card_style(
+                        if is_active {
+                            ACCENT_YELLOW
+                        } else {
+                            BG_ELEVATED
+                        },
+                        RADIUS_PILL,
+                    )
+                }),
         );
     }
 
@@ -340,8 +405,16 @@ pub fn view<'a>(
         column![
             row![
                 row![
-                    text("APPLICATION PREVIEW").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
-                    pill_badge(None, format!("{} v{}", ctx.app_name, ctx.version), BG_SURFACE, TEXT_SECONDARY),
+                    text("APPLICATION PREVIEW")
+                        .font(FONT_DISPLAY)
+                        .size(SZ_SECTION)
+                        .color(TEXT_PRIMARY),
+                    pill_badge(
+                        None,
+                        format!("{} v{}", ctx.app_name, ctx.version),
+                        BG_SURFACE,
+                        TEXT_SECONDARY
+                    ),
                 ]
                 .spacing(12)
                 .align_y(Alignment::Center),
@@ -351,8 +424,20 @@ pub fn view<'a>(
                         .font(FONT_MONO)
                         .size(SZ_MONO)
                         .color(TEXT_SECONDARY),
-                    icon_pill_button(Icon::ChevronLeft, TEXT_PRIMARY, BG_SURFACE, BG_HOVER, Message::PrevHighlight),
-                    icon_pill_button(Icon::ChevronRight, TEXT_PRIMARY, BG_SURFACE, BG_HOVER, Message::NextHighlight),
+                    icon_pill_button(
+                        Icon::ChevronLeft,
+                        TEXT_PRIMARY,
+                        BG_SURFACE,
+                        BG_HOVER,
+                        Message::PrevHighlight
+                    ),
+                    icon_pill_button(
+                        Icon::ChevronRight,
+                        TEXT_PRIMARY,
+                        BG_SURFACE,
+                        BG_HOVER,
+                        Message::NextHighlight
+                    ),
                 ]
                 .spacing(8)
                 .align_y(Alignment::Center),
@@ -360,7 +445,10 @@ pub fn view<'a>(
             .align_y(Alignment::Center),
             slide_row,
             row![
-                text(slides[active_idx].2).font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                text(slides[active_idx].2)
+                    .font(FONT_BODY)
+                    .size(SZ_BODY)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 dots_row,
             ]

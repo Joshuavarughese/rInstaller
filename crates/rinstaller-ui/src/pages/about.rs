@@ -77,32 +77,100 @@ pub fn view<'a>(ctx: &'a GuiAppContext, compact: bool) -> Element<'a, Message> {
         .into()
     };
 
-    let f1 = sub_panel(BG_SURFACE, 16, column![
-        row![Icon::RefreshCw.render(16.0, ACCENT_YELLOW), text("Delta Patching").font(FONT_LABEL).size(14).color(TEXT_PRIMARY)].spacing(8),
-        text("Skips unchanged files; downloads modified byte ranges only.").font(FONT_BODY).size(13).color(TEXT_SECONDARY),
-    ].spacing(6));
+    let f1 = sub_panel(
+        BG_SURFACE,
+        16,
+        column![
+            row![
+                Icon::RefreshCw.render(16.0, ACCENT_YELLOW),
+                text("Delta Patching")
+                    .font(FONT_LABEL)
+                    .size(14)
+                    .color(TEXT_PRIMARY)
+            ]
+            .spacing(8),
+            text("Skips unchanged files; downloads modified byte ranges only.")
+                .font(FONT_BODY)
+                .size(13)
+                .color(TEXT_SECONDARY),
+        ]
+        .spacing(6),
+    );
 
-    let f2 = sub_panel(BG_SURFACE, 16, column![
-        row![Icon::ShieldCheck.render(16.0, ACCENT_MINT), text("Signed Receipts").font(FONT_LABEL).size(14).color(TEXT_PRIMARY)].spacing(8),
-        text("Audits every file against install-receipt.json.").font(FONT_BODY).size(13).color(TEXT_SECONDARY),
-    ].spacing(6));
+    let f2 = sub_panel(
+        BG_SURFACE,
+        16,
+        column![
+            row![
+                Icon::ShieldCheck.render(16.0, ACCENT_MINT),
+                text("Signed Receipts")
+                    .font(FONT_LABEL)
+                    .size(14)
+                    .color(TEXT_PRIMARY)
+            ]
+            .spacing(8),
+            text("Audits every file against install-receipt.json.")
+                .font(FONT_BODY)
+                .size(13)
+                .color(TEXT_SECONDARY),
+        ]
+        .spacing(6),
+    );
 
-    let f3 = sub_panel(BG_SURFACE, 16, column![
-        row![Icon::Package.render(16.0, ACCENT_PERIWINKLE), text("Cross-Language").font(FONT_LABEL).size(14).color(TEXT_PRIMARY)].spacing(8),
-        text("Supports Rust, Go, Python, Node.js, C/C++, and Qt apps.").font(FONT_BODY).size(13).color(TEXT_SECONDARY),
-    ].spacing(6));
+    let f3 = sub_panel(
+        BG_SURFACE,
+        16,
+        column![
+            row![
+                Icon::Package.render(16.0, ACCENT_PERIWINKLE),
+                text("Cross-Language")
+                    .font(FONT_LABEL)
+                    .size(14)
+                    .color(TEXT_PRIMARY)
+            ]
+            .spacing(8),
+            text("Supports Rust, Go, Python, Node.js, C/C++, and Qt apps.")
+                .font(FONT_BODY)
+                .size(13)
+                .color(TEXT_SECONDARY),
+        ]
+        .spacing(6),
+    );
 
-    let f4 = sub_panel(BG_SURFACE, 16, column![
-        row![Icon::Lock.render(16.0, ACCENT_TEAL), text("Atomic Rollback").font(FONT_LABEL).size(14).color(TEXT_PRIMARY)].spacing(8),
-        text("Safe staging with one-click repair & clean uninstall.").font(FONT_BODY).size(13).color(TEXT_SECONDARY),
-    ].spacing(6));
+    let f4 = sub_panel(
+        BG_SURFACE,
+        16,
+        column![
+            row![
+                Icon::Lock.render(16.0, ACCENT_TEAL),
+                text("Atomic Rollback")
+                    .font(FONT_LABEL)
+                    .size(14)
+                    .color(TEXT_PRIMARY)
+            ]
+            .spacing(8),
+            text("Safe staging with one-click repair & clean uninstall.")
+                .font(FONT_BODY)
+                .size(13)
+                .color(TEXT_SECONDARY),
+        ]
+        .spacing(6),
+    );
 
     let features_grid: Element<'a, Message> = if compact {
         column![f1, f2, f3, f4].spacing(12).into()
     } else {
         column![
-            row![container(f1).width(Length::FillPortion(1)), container(f2).width(Length::FillPortion(1))].spacing(12),
-            row![container(f3).width(Length::FillPortion(1)), container(f4).width(Length::FillPortion(1))].spacing(12),
+            row![
+                container(f1).width(Length::FillPortion(1)),
+                container(f2).width(Length::FillPortion(1))
+            ]
+            .spacing(12),
+            row![
+                container(f3).width(Length::FillPortion(1)),
+                container(f4).width(Length::FillPortion(1))
+            ]
+            .spacing(12),
         ]
         .spacing(12)
         .into()

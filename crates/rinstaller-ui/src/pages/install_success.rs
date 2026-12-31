@@ -62,7 +62,11 @@ pub fn view<'a>(
     .width(Length::Fill);
 
     // Row 1: Success Hero (7) + Next Steps (5)
-    let row1_h = if compact { Length::Shrink } else { Length::Fixed(242.0) };
+    let row1_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(242.0)
+    };
     let subtle_tint = Color::from_rgba(0.09, 0.09, 0.09, 0.12);
 
     let success_hero = container(
@@ -92,8 +96,14 @@ pub fn view<'a>(
             row![
                 container(
                     column![
-                        text("Disk Footprint").font(FONT_BODY).size(SZ_LABEL).color(TEXT_ON_LIGHT),
-                        text(&ctx.extract_size_label).font(FONT_MONO).size(SZ_MONO).color(TEXT_ON_LIGHT),
+                        text("Disk Footprint")
+                            .font(FONT_BODY)
+                            .size(SZ_LABEL)
+                            .color(TEXT_ON_LIGHT),
+                        text(&ctx.extract_size_label)
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(TEXT_ON_LIGHT),
                     ]
                     .spacing(2),
                 )
@@ -102,8 +112,14 @@ pub fn view<'a>(
                 .style(move |_| card_style(subtle_tint, RADIUS_MD)),
                 container(
                     column![
-                        text("Shortcuts").font(FONT_BODY).size(SZ_LABEL).color(TEXT_ON_LIGHT),
-                        text("Desktop + Start").font(FONT_MONO).size(SZ_MONO).color(TEXT_ON_LIGHT),
+                        text("Shortcuts")
+                            .font(FONT_BODY)
+                            .size(SZ_LABEL)
+                            .color(TEXT_ON_LIGHT),
+                        text("Desktop + Start")
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(TEXT_ON_LIGHT),
                     ]
                     .spacing(2),
                 )
@@ -112,8 +128,14 @@ pub fn view<'a>(
                 .style(move |_| card_style(subtle_tint, RADIUS_MD)),
                 container(
                     column![
-                        text("Receipt").font(FONT_BODY).size(SZ_LABEL).color(TEXT_ON_LIGHT),
-                        text("Ed25519 Signed").font(FONT_MONO).size(SZ_MONO).color(TEXT_ON_LIGHT),
+                        text("Receipt")
+                            .font(FONT_BODY)
+                            .size(SZ_LABEL)
+                            .color(TEXT_ON_LIGHT),
+                        text("Ed25519 Signed")
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(TEXT_ON_LIGHT),
                     ]
                     .spacing(2),
                 )
@@ -133,14 +155,20 @@ pub fn view<'a>(
 
     let next_steps = container(
         column![
-            text("NEXT STEPS").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+            text("NEXT STEPS")
+                .font(FONT_DISPLAY)
+                .size(SZ_SECTION)
+                .color(TEXT_PRIMARY),
             column![
                 sub_panel(
                     BG_SURFACE,
                     10,
-                    checkbox(format!("Launch {} v{} now", ctx.app_name, ctx.version), launch_now)
-                        .on_toggle(Message::ToggleLaunchNow)
-                        .text_size(SZ_BODY),
+                    checkbox(
+                        format!("Launch {} v{} now", ctx.app_name, ctx.version),
+                        launch_now
+                    )
+                    .on_toggle(Message::ToggleLaunchNow)
+                    .text_size(SZ_BODY),
                 ),
                 sub_panel(
                     BG_SURFACE,
@@ -200,7 +228,11 @@ pub fn view<'a>(
     };
 
     // Row 2: Installation Summary (5) + rInstaller Credits (7)
-    let row2_h = if compact { Length::Shrink } else { Length::Fixed(236.0) };
+    let row2_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(236.0)
+    };
     let scope_label = match scope {
         InstallScope::User => "Per-User (No Admin)",
         InstallScope::Machine => "System-Wide",
@@ -214,13 +246,18 @@ pub fn view<'a>(
                     .size(SZ_SECTION)
                     .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                button(text("App Details").font(FONT_BODY).size(SZ_LABEL).color(ACCENT_PERIWINKLE))
-                    .padding(0)
-                    .style(|_, _| button::Style {
-                        background: None,
-                        ..Default::default()
-                    })
-                    .on_press(Message::SelectTab(ScreenTab::AppDetails)),
+                button(
+                    text("App Details")
+                        .font(FONT_BODY)
+                        .size(SZ_LABEL)
+                        .color(ACCENT_PERIWINKLE)
+                )
+                .padding(0)
+                .style(|_, _| button::Style {
+                    background: None,
+                    ..Default::default()
+                })
+                .on_press(Message::SelectTab(ScreenTab::AppDetails)),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
@@ -229,25 +266,40 @@ pub fn view<'a>(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Install Scope").font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                        text("Install Scope")
+                            .font(FONT_BODY)
+                            .size(SZ_BODY)
+                            .color(TEXT_SECONDARY),
                         Space::with_width(Length::Fill),
-                        text(scope_label).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
+                        text(scope_label)
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(TEXT_PRIMARY),
                     ],
                 ),
                 sub_panel(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Install Receipt").font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                        text("Install Receipt")
+                            .font(FONT_BODY)
+                            .size(SZ_BODY)
+                            .color(TEXT_SECONDARY),
                         Space::with_width(Length::Fill),
-                        text("install-receipt.json").font(FONT_MONO).size(SZ_MONO).color(ACCENT_MINT),
+                        text("install-receipt.json")
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(ACCENT_MINT),
                     ],
                 ),
                 sub_panel(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Release Channel").font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                        text("Release Channel")
+                            .font(FONT_BODY)
+                            .size(SZ_BODY)
+                            .color(TEXT_SECONDARY),
                         Space::with_width(Length::Fill),
                         text(format!("{} • Auto-Check", ctx.channel))
                             .font(FONT_MONO)
@@ -266,30 +318,45 @@ pub fn view<'a>(
     .padding(22)
     .style(|_| card_style(BG_BASE, RADIUS_XL));
 
-    let credit_box = |label: &'static str, title: &'static str, sub: &'static str| -> Element<'a, Message> {
-        container(
-            column![
-                text(label).font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
-                text(title).font(FONT_LABEL).size(SZ_CARD_HEADING).color(TEXT_PRIMARY),
-                text(sub).font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
-            ]
-            .spacing(3),
-        )
-        .width(Length::FillPortion(1))
-        .padding(12)
-        .style(|_| card_style(BG_BASE, RADIUS_MD))
-        .into()
-    };
+    let credit_box =
+        |label: &'static str, title: &'static str, sub: &'static str| -> Element<'a, Message> {
+            container(
+                column![
+                    text(label)
+                        .font(FONT_LABEL)
+                        .size(SZ_LABEL)
+                        .color(TEXT_SECONDARY),
+                    text(title)
+                        .font(FONT_LABEL)
+                        .size(SZ_CARD_HEADING)
+                        .color(TEXT_PRIMARY),
+                    text(sub)
+                        .font(FONT_BODY)
+                        .size(SZ_LABEL)
+                        .color(TEXT_SECONDARY),
+                ]
+                .spacing(3),
+            )
+            .width(Length::FillPortion(1))
+            .padding(12)
+            .style(|_| card_style(BG_BASE, RADIUS_MD))
+            .into()
+        };
 
     let link_btn = |label: &'static str, tab: ScreenTab| -> Element<'a, Message> {
-        button(text(label).font(FONT_LABEL).size(SZ_LABEL).color(TEXT_ON_LIGHT))
-            .padding(0)
-            .style(|_, _| button::Style {
-                background: None,
-                ..Default::default()
-            })
-            .on_press(Message::SelectTab(tab))
-            .into()
+        button(
+            text(label)
+                .font(FONT_LABEL)
+                .size(SZ_LABEL)
+                .color(TEXT_ON_LIGHT),
+        )
+        .padding(0)
+        .style(|_, _| button::Style {
+            background: None,
+            ..Default::default()
+        })
+        .on_press(Message::SelectTab(tab))
+        .into()
     };
 
     let credits_card = container(
@@ -408,10 +475,16 @@ pub fn view<'a>(
             .width(Length::Fill)
             .into()
     } else {
-        column![header, row1, row2, Space::with_height(Length::Fill), footer_bar]
-            .spacing(16)
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .into()
+        column![
+            header,
+            row1,
+            row2,
+            Space::with_height(Length::Fill),
+            footer_bar
+        ]
+        .spacing(16)
+        .width(Length::Fill)
+        .height(Length::Fill)
+        .into()
     }
 }

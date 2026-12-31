@@ -18,7 +18,11 @@ pub fn view<'a>(
     compact: bool,
 ) -> Element<'a, Message> {
     // Top Bento: Hero (8 cols) + Right Metric Stack (4 cols)
-    let hero_height = if compact { Length::Shrink } else { Length::Fixed(264.0) };
+    let hero_height = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(264.0)
+    };
 
     let hero = container(
         column![
@@ -77,7 +81,10 @@ pub fn view<'a>(
     let metric_top = container(
         column![
             row![
-                text("BUNDLE PAYLOAD").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("BUNDLE PAYLOAD")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::HardDrive.render(18.0, ACCENT_PERIWINKLE),
             ]
@@ -96,14 +103,21 @@ pub fn view<'a>(
         .height(Length::Fill),
     )
     .width(Length::Fill)
-    .height(if compact { Length::Shrink } else { Length::FillPortion(1) })
+    .height(if compact {
+        Length::Shrink
+    } else {
+        Length::FillPortion(1)
+    })
     .padding(20)
     .style(|_| card_style(BG_BASE, RADIUS_XL));
 
     let metric_bottom = container(
         column![
             row![
-                text("TRUST & UPDATES").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_ON_LIGHT),
+                text("TRUST & UPDATES")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 Icon::ShieldCheck.render(18.0, TEXT_ON_LIGHT),
             ]
@@ -124,12 +138,20 @@ pub fn view<'a>(
         .height(Length::Fill),
     )
     .width(Length::Fill)
-    .height(if compact { Length::Shrink } else { Length::FillPortion(1) })
+    .height(if compact {
+        Length::Shrink
+    } else {
+        Length::FillPortion(1)
+    })
     .padding(20)
     .style(|_| card_style(ACCENT_MINT, RADIUS_XL));
 
-    let right_stack = container(column![metric_top, metric_bottom].spacing(16).height(Length::Fill))
-        .height(hero_height);
+    let right_stack = container(
+        column![metric_top, metric_bottom]
+            .spacing(16)
+            .height(Length::Fill),
+    )
+    .height(hero_height);
 
     let top_row: Element<'a, Message> = if compact {
         column![hero, right_stack].spacing(16).into()
@@ -143,12 +165,19 @@ pub fn view<'a>(
     };
 
     // Bottom Bento: 3 equal-height columns (4 + 4 + 4)
-    let bottom_height = if compact { Length::Shrink } else { Length::Fixed(206.0) };
+    let bottom_height = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(206.0)
+    };
 
     let setup_options = container(
         column![
             row![
-                text("SETUP OPTIONS").font(FONT_LABEL).size(12).color(TEXT_SECONDARY),
+                text("SETUP OPTIONS")
+                    .font(FONT_LABEL)
+                    .size(12)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::Sliders.render(16.0, ACCENT_YELLOW),
             ]
@@ -159,9 +188,15 @@ pub fn view<'a>(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Install Scope").font(FONT_BODY).size(14).color(TEXT_PRIMARY),
+                        text("Install Scope")
+                            .font(FONT_BODY)
+                            .size(14)
+                            .color(TEXT_PRIMARY),
                         Space::with_width(Length::Fill),
-                        text("Per-User / System").font(FONT_MONO).size(12).color(ACCENT_MINT),
+                        text("Per-User / System")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(ACCENT_MINT),
                     ]
                     .align_y(Alignment::Center),
                 ),
@@ -169,9 +204,15 @@ pub fn view<'a>(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Shell Integration").font(FONT_BODY).size(14).color(TEXT_PRIMARY),
+                        text("Shell Integration")
+                            .font(FONT_BODY)
+                            .size(14)
+                            .color(TEXT_PRIMARY),
                         Space::with_width(Length::Fill),
-                        text("Shortcuts & PATH").font(FONT_MONO).size(12).color(TEXT_SECONDARY),
+                        text("Shortcuts & PATH")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(TEXT_SECONDARY),
                     ]
                     .align_y(Alignment::Center),
                 ),
@@ -179,9 +220,15 @@ pub fn view<'a>(
                     BG_SURFACE,
                     10,
                     row![
-                        text("Install Receipt").font(FONT_BODY).size(14).color(TEXT_PRIMARY),
+                        text("Install Receipt")
+                            .font(FONT_BODY)
+                            .size(14)
+                            .color(TEXT_PRIMARY),
                         Space::with_width(Length::Fill),
-                        text("install-receipt.json").font(FONT_MONO).size(12).color(TEXT_SECONDARY),
+                        text("install-receipt.json")
+                            .font(FONT_MONO)
+                            .size(12)
+                            .color(TEXT_SECONDARY),
                     ]
                     .align_y(Alignment::Center),
                 ),
@@ -243,7 +290,10 @@ pub fn view<'a>(
     let whats_included = container(
         column![
             row![
-                text("WHAT'S INCLUDED").font(FONT_LABEL).size(12).color(TEXT_SECONDARY),
+                text("WHAT'S INCLUDED")
+                    .font(FONT_LABEL)
+                    .size(12)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::Sparkles.render(16.0, ACCENT_CORAL),
             ]
@@ -251,7 +301,10 @@ pub fn view<'a>(
             Space::with_height(Length::Fill),
             column![
                 bullet("Zero-admin installation in user space by default".into()),
-                bullet(format!("{}% smaller incremental binary delta updates", ctx.delta_savings_pct)),
+                bullet(format!(
+                    "{}% smaller incremental binary delta updates",
+                    ctx.delta_savings_pct
+                )),
                 bullet("One-click integrity verification & clean uninstall".into()),
             ]
             .spacing(12),
@@ -277,20 +330,19 @@ pub fn view<'a>(
         .into()
     };
 
-    let main_bento = container(
-        column![top_row, bottom_row]
-            .spacing(16)
-            .width(Length::Fill),
-    )
-    .max_width(1152.0)
-    .width(Length::Fill);
+    let main_bento = container(column![top_row, bottom_row].spacing(16).width(Length::Fill))
+        .max_width(1152.0)
+        .width(Length::Fill);
 
     let footer_bar = container(
         row![
-            text(format!("Powered by rInstaller v{}", env!("CARGO_PKG_VERSION")))
-                .font(FONT_MONO)
-                .size(13)
-                .color(TEXT_MUTED),
+            text(format!(
+                "Powered by rInstaller v{}",
+                env!("CARGO_PKG_VERSION")
+            ))
+            .font(FONT_MONO)
+            .size(13)
+            .color(TEXT_MUTED),
             Space::with_width(Length::Fill),
             text(format!("{} • {}", ctx.app_id, ctx.license))
                 .font(FONT_BODY)

@@ -28,7 +28,11 @@ pub fn view<'a>(
     .spacing(4);
 
     // Row 1: Healthy Mint Card (4) + Receipt Audit Card (8)
-    let row1_h = if compact { Length::Shrink } else { Length::Fixed(180.0) };
+    let row1_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(180.0)
+    };
 
     let healthy_card = container(
         column![
@@ -44,7 +48,10 @@ pub fn view<'a>(
                     .font(FONT_DISPLAY)
                     .size(SZ_HERO)
                     .color(TEXT_ON_LIGHT),
-                text("Files verified").font(FONT_BODY).size(SZ_BODY).color(TEXT_ON_LIGHT),
+                text("Files verified")
+                    .font(FONT_BODY)
+                    .size(SZ_BODY)
+                    .color(TEXT_ON_LIGHT),
             ]
             .spacing(2),
         ]
@@ -58,7 +65,10 @@ pub fn view<'a>(
     let audit_card = container(
         column![
             column![
-                text("RECEIPT AUDIT").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                text("RECEIPT AUDIT")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECTION)
+                    .color(TEXT_PRIMARY),
                 text(format!(
                     "{} of {} files verified against install-receipt.json",
                     ctx.file_count, ctx.file_count
@@ -122,7 +132,10 @@ pub fn view<'a>(
             BG_SURFACE,
             16,
             column![
-                text(label).font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text(label)
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 text(val)
                     .font(if mono { FONT_MONO } else { FONT_BODY })
                     .size(if mono { SZ_MONO } else { SZ_BODY })
@@ -149,8 +162,10 @@ pub fn view<'a>(
             ]
             .spacing(12),
             row![
-                container(meta_cell("INSTALL PATH", install_dir, true)).width(Length::FillPortion(1)),
-                container(meta_cell("ENTRYPOINT", &ctx.entrypoint, true)).width(Length::FillPortion(1)),
+                container(meta_cell("INSTALL PATH", install_dir, true))
+                    .width(Length::FillPortion(1)),
+                container(meta_cell("ENTRYPOINT", &ctx.entrypoint, true))
+                    .width(Length::FillPortion(1)),
             ]
             .spacing(12),
         ]
@@ -162,7 +177,10 @@ pub fn view<'a>(
         BG_BASE,
         22,
         column![
-            text("APPLICATION DETAILS").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+            text("APPLICATION DETAILS")
+                .font(FONT_DISPLAY)
+                .size(SZ_SECTION)
+                .color(TEXT_PRIMARY),
             details_grid,
         ]
         .spacing(14),

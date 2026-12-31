@@ -38,7 +38,10 @@ pub fn page_header<'a, M: 'a>(
 ) -> Element<'a, M> {
     let left = column![
         text(title).font(FONT_DISPLAY).size(32).color(TEXT_PRIMARY),
-        text(subtitle.into()).font(FONT_BODY).size(15).color(TEXT_SECONDARY),
+        text(subtitle.into())
+            .font(FONT_BODY)
+            .size(15)
+            .color(TEXT_SECONDARY),
     ]
     .spacing(4);
 
@@ -49,6 +52,7 @@ pub fn page_header<'a, M: 'a>(
     r.width(Length::Fill).into()
 }
 
+#[allow(clippy::too_many_arguments)]
 pub fn metric_card<'a, M: 'a>(
     label: &'a str,
     icon: Icon,

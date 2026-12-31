@@ -118,7 +118,10 @@ pub fn build_rpkg(
 }
 
 /// Reads the header and file index from an `.rpkg` stream starting at `base_offset`.
-pub fn read_rpkg_index<R: Read + Seek>(reader: &mut R, base_offset: u64) -> Result<(u64, Vec<FileEntry>)> {
+pub fn read_rpkg_index<R: Read + Seek>(
+    reader: &mut R,
+    base_offset: u64,
+) -> Result<(u64, Vec<FileEntry>)> {
     reader.seek(SeekFrom::Start(base_offset))?;
     let mut header = [0u8; 16];
     reader.read_exact(&mut header)?;

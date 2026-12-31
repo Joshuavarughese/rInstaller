@@ -91,7 +91,9 @@ fn rpkg_build_extract_range_and_sfx() {
     // Verify single-chunk range read + decompression + checksum verification
     let target_entry = &built.files[1];
     let mut rpkg_file = File::open(&rpkg_path).unwrap();
-    rpkg_file.seek(SeekFrom::Start(target_entry.offset)).unwrap();
+    rpkg_file
+        .seek(SeekFrom::Start(target_entry.offset))
+        .unwrap();
     let mut chunk = vec![0u8; target_entry.compressed_size as usize];
     rpkg_file.read_exact(&mut chunk).unwrap();
 
@@ -110,13 +112,18 @@ fn rpkg_build_extract_range_and_sfx() {
     let sfx_path = dir.join("demo-setup");
     assemble_sfx(&fake_stub, &rpkg_path, &sfx_path).expect("assemble sfx");
 
-    let footer = read_sfx_footer(&sfx_path).unwrap().expect("sfx footer present");
+    let footer = read_sfx_footer(&sfx_path)
+        .unwrap()
+        .expect("sfx footer present");
     let mut sfx_file = File::open(&sfx_path).unwrap();
     let extract_dir = dir.join("extracted");
     let extracted = extract_rpkg_all(&mut sfx_file, footer.payload_offset, &extract_dir).unwrap();
     assert_eq!(extracted.len(), 2);
     assert_eq!(fs::read(extract_dir.join("app")).unwrap(), bin_bytes);
-    assert_eq!(fs::read(extract_dir.join("lib/libcore.so")).unwrap(), lib_bytes);
+    assert_eq!(
+        fs::read(extract_dir.join("lib/libcore.so")).unwrap(),
+        lib_bytes
+    );
 
     let _ = fs::remove_dir_all(&dir);
 }
@@ -200,7 +207,10 @@ fn update_plan_diff_and_coalesced_ranges() {
     assert_eq!(plan.moved[0].0, "assets/old_name.png");
     assert_eq!(plan.moved[0].1.path, "assets/new_name.png");
     assert_eq!(plan.download.len(), 2);
-    assert_eq!(plan.remove, vec!["assets/old_name.png", "assets/obsolete.txt"]);
+    assert_eq!(
+        plan.remove,
+        vec!["assets/old_name.png", "assets/obsolete.txt"]
+    );
     assert_eq!(plan.download_compressed_bytes(), 110);
 
     // 100..179 and 630..659 are separated by > 64 bytes -> 2 ranges; with max_gap 500 -> 1 range
@@ -227,7 +237,8 @@ fn changelog_parser_and_key_fingerprint() {
     assert_eq!(notes[0].category, "Perf");
     assert_eq!(notes[1].category, "Security");
 
-    let fp = key_fingerprint("9f4a11223344556677889900aabbccdd11223344556677889900aabbccddc21e").unwrap();
+    let fp = key_fingerprint("9f4a11223344556677889900aabbccdd11223344556677889900aabbccddc21e")
+        .unwrap();
     assert_eq!(fp, "ed25519:9f4a…c21e");
 }
 

@@ -5,16 +5,24 @@ use crate::components::controls::{icon_pill_button, pill_badge, pill_button};
 use crate::gui::{GuiAppContext, ScreenTab};
 use crate::icons::{Icon, app_logo};
 use crate::theme::{
-    ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, BG_BASE, BG_HOVER, BG_SURFACE,
-    FONT_BODY, FONT_DISPLAY, FONT_LABEL, FONT_MONO, RADIUS_MD, RADIUS_PILL, RADIUS_XL, TEXT_MUTED,
-    TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_style, nav_item_style, pill_button_style,
+    ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, BG_BASE, BG_HOVER, BG_SURFACE, FONT_BODY, FONT_DISPLAY,
+    FONT_LABEL, FONT_MONO, RADIUS_MD, RADIUS_PILL, RADIUS_XL, TEXT_MUTED, TEXT_ON_LIGHT,
+    TEXT_PRIMARY, TEXT_SECONDARY, card_style, nav_item_style, pill_button_style,
 };
 
 fn control_nav_entries() -> &'static [(ScreenTab, Icon, &'static str)] {
     &[
-        (ScreenTab::CurrentInstallation, Icon::PackageCheck, "CURRENT INSTALL"),
+        (
+            ScreenTab::CurrentInstallation,
+            Icon::PackageCheck,
+            "CURRENT INSTALL",
+        ),
         (ScreenTab::Updates, Icon::RefreshCw, "UPDATES"),
-        (ScreenTab::Integrity, Icon::ShieldCheck, "INTEGRITY & REPAIR"),
+        (
+            ScreenTab::Integrity,
+            Icon::ShieldCheck,
+            "INTEGRITY & REPAIR",
+        ),
         (ScreenTab::About, Icon::Info, "ABOUT"),
     ]
 }
@@ -35,7 +43,10 @@ pub fn view_setup_topbar<'a, M: Clone + 'a>(
             .center_x(36)
             .center_y(36)
             .style(|_| card_style(BG_BASE, RADIUS_PILL)),
-        text("RINSTALLER").font(FONT_DISPLAY).size(22).color(TEXT_PRIMARY),
+        text("RINSTALLER")
+            .font(FONT_DISPLAY)
+            .size(22)
+            .color(TEXT_PRIMARY),
     ]
     .spacing(10)
     .align_y(Alignment::Center);
@@ -54,14 +65,20 @@ pub fn view_setup_topbar<'a, M: Clone + 'a>(
     let right = row![
         pill_badge(
             Some((Icon::Lock, ACCENT_MINT)),
-            ctx.key_fingerprint.as_deref().unwrap_or("SHA-256 + Ed25519"),
+            ctx.key_fingerprint
+                .as_deref()
+                .unwrap_or("SHA-256 + Ed25519"),
             BG_BASE,
             TEXT_SECONDARY,
         ),
-        button(text(format!("{:.0}%", ui_scale * 100.0)).font(FONT_MONO).size(11))
-            .padding([6, 12])
-            .style(pill_button_style(BG_BASE, TEXT_SECONDARY, BG_HOVER))
-            .on_press(on_cycle_scale),
+        button(
+            text(format!("{:.0}%", ui_scale * 100.0))
+                .font(FONT_MONO)
+                .size(11)
+        )
+        .padding([6, 12])
+        .style(pill_button_style(BG_BASE, TEXT_SECONDARY, BG_HOVER))
+        .on_press(on_cycle_scale),
         icon_pill_button(Icon::X, TEXT_SECONDARY, BG_BASE, BG_HOVER, on_close),
     ]
     .spacing(8)
@@ -94,8 +111,14 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
             .center_y(40)
             .style(|_| card_style(BG_BASE, RADIUS_PILL)),
         column![
-            text("rINSTALLER").font(FONT_DISPLAY).size(22).color(TEXT_PRIMARY),
-            text("Control Utility").font(FONT_BODY).size(12).color(TEXT_MUTED),
+            text("rINSTALLER")
+                .font(FONT_DISPLAY)
+                .size(22)
+                .color(TEXT_PRIMARY),
+            text("Control Utility")
+                .font(FONT_BODY)
+                .size(12)
+                .color(TEXT_MUTED),
         ]
         .spacing(2),
     ]
@@ -107,7 +130,11 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
         let selected = active_tab == tab
             || (tab == ScreenTab::Updates && active_tab == ScreenTab::UpdateProgress)
             || (tab == ScreenTab::Integrity && active_tab == ScreenTab::UninstallProgress);
-        let icon_color = if selected { TEXT_ON_LIGHT } else { TEXT_SECONDARY };
+        let icon_color = if selected {
+            TEXT_ON_LIGHT
+        } else {
+            TEXT_SECONDARY
+        };
         let mut inner = row![
             icon.render(16.0, icon_color),
             text(label).font(FONT_LABEL).size(12),
@@ -140,7 +167,10 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
         column![
             row![
                 Icon::Lock.render(15.0, ACCENT_MINT),
-                text("VERIFIED").font(FONT_LABEL).size(12).color(TEXT_PRIMARY),
+                text("VERIFIED")
+                    .font(FONT_LABEL)
+                    .size(12)
+                    .color(TEXT_PRIMARY),
             ]
             .spacing(6)
             .align_y(Alignment::Center),
@@ -174,10 +204,14 @@ pub fn view_sidebar<'a, M: Clone + 'a>(
             .size(12)
             .color(TEXT_MUTED),
         Space::with_width(Length::Fill),
-        button(text(format!("{:.0}%", ui_scale * 100.0)).font(FONT_MONO).size(11))
-            .padding([4, 8])
-            .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER))
-            .on_press(on_cycle_scale),
+        button(
+            text(format!("{:.0}%", ui_scale * 100.0))
+                .font(FONT_MONO)
+                .size(11)
+        )
+        .padding([4, 8])
+        .style(pill_button_style(BG_SURFACE, TEXT_SECONDARY, BG_HOVER))
+        .on_press(on_cycle_scale),
         channel_btn,
     ]
     .spacing(6)
@@ -218,12 +252,19 @@ pub fn view_compact_topbar<'a, M: Clone + 'a>(
 
     for &(tab, icon, label) in control_nav_entries() {
         let selected = active_tab == tab;
-        let ic_color = if selected { TEXT_ON_LIGHT } else { TEXT_SECONDARY };
+        let ic_color = if selected {
+            TEXT_ON_LIGHT
+        } else {
+            TEXT_SECONDARY
+        };
         pills = pills.push(
             button(
-                row![icon.render(14.0, ic_color), text(label).font(FONT_LABEL).size(11)]
-                    .spacing(6)
-                    .align_y(Alignment::Center),
+                row![
+                    icon.render(14.0, ic_color),
+                    text(label).font(FONT_LABEL).size(11)
+                ]
+                .spacing(6)
+                .align_y(Alignment::Center),
             )
             .padding([8, 12])
             .style(nav_item_style(selected))
@@ -231,9 +272,11 @@ pub fn view_compact_topbar<'a, M: Clone + 'a>(
         );
     }
 
-    container(scrollable(pills).direction(scrollable::Direction::Horizontal(
-        scrollable::Scrollbar::new().width(0).scroller_width(0),
-    )))
+    container(
+        scrollable(pills).direction(scrollable::Direction::Horizontal(
+            scrollable::Scrollbar::new().width(0).scroller_width(0),
+        )),
+    )
     .width(Length::Fill)
     .padding(10)
     .style(|_| card_style(BG_BASE, RADIUS_XL))

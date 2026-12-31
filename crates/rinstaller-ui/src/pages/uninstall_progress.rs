@@ -75,7 +75,11 @@ pub fn view<'a>(
     .width(Length::Fill);
 
     // Top Bento Row: Overall Uninstallation Progress (8, Coral) + Current Task (4, Base)
-    let top_h = if compact { Length::Shrink } else { Length::Fixed(138.0) };
+    let top_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(138.0)
+    };
 
     let overall_card = container(
         column![
@@ -117,18 +121,27 @@ pub fn view<'a>(
     let current_task_card = container(
         column![
             row![
-                text("CURRENT TASK").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("CURRENT TASK")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::HardDrive.render(16.0, ACCENT_CORAL),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text(detail).font(FONT_BODY).size(SZ_CARD_HEADING).color(TEXT_PRIMARY),
-                text(format!("{} reclaimed • Per-User Scope", ctx.extract_size_label))
-                    .font(FONT_MONO)
-                    .size(SZ_MONO)
-                    .color(ACCENT_MINT),
+                text(detail)
+                    .font(FONT_BODY)
+                    .size(SZ_CARD_HEADING)
+                    .color(TEXT_PRIMARY),
+                text(format!(
+                    "{} reclaimed • Per-User Scope",
+                    ctx.extract_size_label
+                ))
+                .font(FONT_MONO)
+                .size(SZ_MONO)
+                .color(ACCENT_MINT),
             ]
             .spacing(4),
         ]
@@ -184,7 +197,10 @@ pub fn view<'a>(
                 16,
                 column![
                     row![
-                        text(title).font(FONT_LABEL).size(SZ_LABEL).color(TEXT_PRIMARY),
+                        text(title)
+                            .font(FONT_LABEL)
+                            .size(SZ_LABEL)
+                            .color(TEXT_PRIMARY),
                         Space::with_width(Length::Fill),
                         pill_badge(None, badge_txt, badge_bg, badge_fg),
                     ]
@@ -213,9 +229,15 @@ pub fn view<'a>(
     let stages_card = container(
         column![
             row![
-                text("UNINSTALLATION STAGES").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                text("UNINSTALLATION STAGES")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECTION)
+                    .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                text(format!("Step {stage_idx} of 4")).font(FONT_MONO).size(SZ_MONO).color(TEXT_SECONDARY),
+                text(format!("Step {stage_idx} of 4"))
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_SECONDARY),
             ]
             .align_y(Alignment::Center),
             stages_grid,

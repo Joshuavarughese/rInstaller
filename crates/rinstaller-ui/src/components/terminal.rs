@@ -3,8 +3,7 @@ use iced::{Alignment, Element, Length};
 
 use crate::theme::{
     ACCENT_CORAL, ACCENT_MINT, ACCENT_YELLOW, BG_BASE, BG_SURFACE, BORDER_SUBTLE, FONT_LABEL,
-    FONT_MONO, RADIUS_PILL, RADIUS_XL, TEXT_SECONDARY, card_bordered_style,
-    card_style,
+    FONT_MONO, RADIUS_PILL, RADIUS_XL, TEXT_SECONDARY, card_bordered_style, card_style,
 };
 
 pub fn view_terminal_panel<'a, M: 'a>(
@@ -31,11 +30,17 @@ pub fn view_terminal_panel<'a, M: 'a>(
 
     let header_bar = container(
         row![
-            row![dots, text(title).font(FONT_LABEL).size(12).color(TEXT_SECONDARY)]
-                .spacing(12)
-                .align_y(Alignment::Center),
+            row![
+                dots,
+                text(title).font(FONT_LABEL).size(12).color(TEXT_SECONDARY)
+            ]
+            .spacing(12)
+            .align_y(Alignment::Center),
             Space::with_width(Length::Fill),
-            text(log_name).font(FONT_MONO).size(12).color(TEXT_SECONDARY),
+            text(log_name)
+                .font(FONT_MONO)
+                .size(12)
+                .color(TEXT_SECONDARY),
         ]
         .align_y(Alignment::Center),
     )
@@ -52,7 +57,10 @@ pub fn view_terminal_panel<'a, M: 'a>(
     for line in logs.iter().rev().take(6).rev() {
         let color = if line.contains("VERIFY") || line.contains("OK") || line.contains("[done]") {
             ACCENT_MINT
-        } else if line.contains("extracting") || line.contains("...") || line.contains("Downloading") {
+        } else if line.contains("extracting")
+            || line.contains("...")
+            || line.contains("Downloading")
+        {
             ACCENT_YELLOW
         } else if line.contains("error") || line.contains("MISMATCH") {
             ACCENT_CORAL

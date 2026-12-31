@@ -7,8 +7,7 @@ pub const FONT_BARLOW_MEDIUM_BYTES: &[u8] =
     include_bytes!("../../../assets/fonts/BarlowCondensed-Medium.ttf");
 pub const FONT_BARLOW_SEMIBOLD_BYTES: &[u8] =
     include_bytes!("../../../assets/fonts/BarlowCondensed-SemiBold.ttf");
-pub const FONT_INTER_BYTES: &[u8] =
-    include_bytes!("../../../assets/fonts/Inter-Variable.ttf");
+pub const FONT_INTER_BYTES: &[u8] = include_bytes!("../../../assets/fonts/Inter-Variable.ttf");
 pub const FONT_JETBRAINS_MONO_BYTES: &[u8] =
     include_bytes!("../../../assets/fonts/JetBrainsMono-Variable.ttf");
 
@@ -49,7 +48,10 @@ pub const SZ_BODY: f32 = 13.5;
 pub const SZ_MONO: f32 = 11.5;
 pub const SZ_LABEL: f32 = 11.0;
 
-pub fn display_text<'a>(content: impl iced::widget::text::IntoFragment<'a>, color: Color) -> iced::widget::Text<'a> {
+pub fn display_text<'a>(
+    content: impl iced::widget::text::IntoFragment<'a>,
+    color: Color,
+) -> iced::widget::Text<'a> {
     iced::widget::text(content)
         .font(FONT_DISPLAY)
         .size(SZ_DISPLAY)
@@ -57,7 +59,10 @@ pub fn display_text<'a>(content: impl iced::widget::text::IntoFragment<'a>, colo
         .color(color)
 }
 
-pub fn hero_text<'a>(content: impl iced::widget::text::IntoFragment<'a>, color: Color) -> iced::widget::Text<'a> {
+pub fn hero_text<'a>(
+    content: impl iced::widget::text::IntoFragment<'a>,
+    color: Color,
+) -> iced::widget::Text<'a> {
     iced::widget::text(content)
         .font(FONT_DISPLAY)
         .size(SZ_HERO)
@@ -65,7 +70,10 @@ pub fn hero_text<'a>(content: impl iced::widget::text::IntoFragment<'a>, color: 
         .color(color)
 }
 
-pub fn section_text<'a>(content: impl iced::widget::text::IntoFragment<'a>, color: Color) -> iced::widget::Text<'a> {
+pub fn section_text<'a>(
+    content: impl iced::widget::text::IntoFragment<'a>,
+    color: Color,
+) -> iced::widget::Text<'a> {
     iced::widget::text(content)
         .font(FONT_DISPLAY)
         .size(SZ_SECTION)
@@ -116,7 +124,12 @@ pub fn card_style(bg: Color, radius: f32) -> container::Style {
     }
 }
 
-pub fn card_bordered_style(bg: Color, border_color: Color, width: f32, radius: f32) -> container::Style {
+pub fn card_bordered_style(
+    bg: Color,
+    border_color: Color,
+    width: f32,
+    radius: f32,
+) -> container::Style {
     container::Style {
         background: Some(Background::Color(bg)),
         border: Border {
@@ -129,7 +142,11 @@ pub fn card_bordered_style(bg: Color, border_color: Color, width: f32, radius: f
     }
 }
 
-pub fn pill_button_style(bg: Color, fg: Color, hover_bg: Color) -> impl Fn(&iced::Theme, button::Status) -> button::Style {
+pub fn pill_button_style(
+    bg: Color,
+    fg: Color,
+    hover_bg: Color,
+) -> impl Fn(&iced::Theme, button::Status) -> button::Style {
     move |_, status| {
         let active_bg = match status {
             button::Status::Hovered | button::Status::Pressed => hover_bg,
@@ -174,7 +191,9 @@ pub fn nav_item_style(selected: bool) -> impl Fn(&iced::Theme, button::Status) -
     }
 }
 
-pub fn checkbox_pill_style(checked: bool) -> impl Fn(&iced::Theme, button::Status) -> button::Style {
+pub fn checkbox_pill_style(
+    checked: bool,
+) -> impl Fn(&iced::Theme, button::Status) -> button::Style {
     move |_, status| {
         let (bg, fg, border_c) = if checked {
             (BG_ELEVATED, TEXT_PRIMARY, ACCENT_BLUE)

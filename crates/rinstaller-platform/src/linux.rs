@@ -101,7 +101,9 @@ pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<Regi
                 let _ = fs::remove_file(&link_path);
             }
             std::os::unix::fs::symlink(&reg.entrypoint_path, &link_path)?;
-            artifacts.symlinks.push(link_path.to_string_lossy().into_owned());
+            artifacts
+                .symlinks
+                .push(link_path.to_string_lossy().into_owned());
         }
         #[cfg(not(unix))]
         let _ = link_path;
@@ -114,17 +116,28 @@ pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<Regi
         fs::create_dir_all(&paths.menu_dir)?;
         let menu_file = paths.menu_dir.join(&desktop_filename);
         fs::write(&menu_file, &desktop_content)?;
-        artifacts.shortcuts.push(menu_file.to_string_lossy().into_owned());
+        artifacts
+            .shortcuts
+            .push(menu_file.to_string_lossy().into_owned());
 
-        let control_file = paths.menu_dir.join(format!("{}-control.desktop", reg.app_id));
+        let control_file = paths
+            .menu_dir
+            .join(format!("{}-control.desktop", reg.app_id));
         fs::write(&control_file, format_control_desktop_entry(reg))?;
-        artifacts.shortcuts.push(control_file.to_string_lossy().into_owned());
+        artifacts
+            .shortcuts
+            .push(control_file.to_string_lossy().into_owned());
     }
 
-    if reg.create_desktop_shortcut && paths.desktop_dir.is_dir() && paths.desktop_dir != paths.menu_dir {
+    if reg.create_desktop_shortcut
+        && paths.desktop_dir.is_dir()
+        && paths.desktop_dir != paths.menu_dir
+    {
         let desktop_file = paths.desktop_dir.join(&desktop_filename);
         fs::write(&desktop_file, &desktop_content)?;
-        artifacts.shortcuts.push(desktop_file.to_string_lossy().into_owned());
+        artifacts
+            .shortcuts
+            .push(desktop_file.to_string_lossy().into_owned());
     }
 
     Ok(artifacts)
@@ -151,9 +164,7 @@ pub fn is_elevated() -> bool {
     std::process::Command::new("id")
         .arg("-u")
         .output()
-        .is_ok_and(|o| {
-            o.status.success() && String::from_utf8_lossy(&o.stdout).trim() == "0"
-        })
+        .is_ok_and(|o| o.status.success() && String::from_utf8_lossy(&o.stdout).trim() == "0")
 }
 
 /// Runs `exe` with Polkit GUI elevation (`pkexec`) on Linux and waits for completion.

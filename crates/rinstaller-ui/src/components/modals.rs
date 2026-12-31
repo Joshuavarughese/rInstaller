@@ -44,7 +44,10 @@ pub fn view_update_available_modal<'a, M: Clone + 'a>(
                     .center_y(40)
                     .style(|_| card_style(BG_BASE, RADIUS_PILL)),
                 column![
-                    text("UPDATE READY").font(FONT_LABEL).size(11).color(TEXT_ON_LIGHT),
+                    text("UPDATE READY")
+                        .font(FONT_LABEL)
+                        .size(11)
+                        .color(TEXT_ON_LIGHT),
                     text(format!("{} v{} AVAILABLE", ctx.app_name, target_ver))
                         .font(FONT_DISPLAY)
                         .size(22)
@@ -78,7 +81,10 @@ pub fn view_update_available_modal<'a, M: Clone + 'a>(
         notes = notes.push(
             row![
                 pill_badge(None, &note.category, badge_bg, TEXT_ON_LIGHT),
-                text(&note.summary).font(FONT_BODY).size(13).color(TEXT_SECONDARY),
+                text(&note.summary)
+                    .font(FONT_BODY)
+                    .size(13)
+                    .color(TEXT_SECONDARY),
             ]
             .spacing(10)
             .align_y(Alignment::Center),
@@ -89,12 +95,18 @@ pub fn view_update_available_modal<'a, M: Clone + 'a>(
         column![
             container(
                 row![
-                    text(format!("Installed: v{} → Target: v{}", ctx.version, target_ver))
-                        .font(FONT_MONO)
-                        .size(12)
-                        .color(TEXT_SECONDARY),
+                    text(format!(
+                        "Installed: v{} → Target: v{}",
+                        ctx.version, target_ver
+                    ))
+                    .font(FONT_MONO)
+                    .size(12)
+                    .color(TEXT_SECONDARY),
                     Space::with_width(Length::Fill),
-                    text("Ed25519 Signed").font(FONT_BODY).size(12).color(ACCENT_MINT),
+                    text("Ed25519 Signed")
+                        .font(FONT_BODY)
+                        .size(12)
+                        .color(ACCENT_MINT),
                 ]
                 .align_y(Alignment::Center),
             )
@@ -104,7 +116,14 @@ pub fn view_update_available_modal<'a, M: Clone + 'a>(
             notes,
             row![
                 Space::with_width(Length::Fill),
-                pill_button(None, "REMIND LATER", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_later)),
+                pill_button(
+                    None,
+                    "REMIND LATER",
+                    BG_SURFACE,
+                    TEXT_PRIMARY,
+                    BG_HOVER,
+                    Some(on_later)
+                ),
                 pill_button(
                     Some((Icon::Download, TEXT_ON_LIGHT)),
                     "UPDATE NOW",
@@ -205,8 +224,14 @@ pub fn view_mismatch_modal<'a, M: Clone + 'a>(
                     .center_y(40)
                     .style(|_| card_style(ACCENT_RED, RADIUS_PILL)),
                 column![
-                    text("CHECKSUM MISMATCH").font(FONT_DISPLAY).size(22).color(TEXT_PRIMARY),
-                    text("1 file failed SHA-256 verification").font(FONT_BODY).size(12).color(ACCENT_CORAL),
+                    text("CHECKSUM MISMATCH")
+                        .font(FONT_DISPLAY)
+                        .size(22)
+                        .color(TEXT_PRIMARY),
+                    text("1 file failed SHA-256 verification")
+                        .font(FONT_BODY)
+                        .size(12)
+                        .color(ACCENT_CORAL),
                 ]
                 .spacing(2),
                 Space::with_width(Length::Fill),
@@ -217,8 +242,14 @@ pub fn view_mismatch_modal<'a, M: Clone + 'a>(
             container(
                 column![
                     text(file_path).font(FONT_MONO).size(13).color(TEXT_PRIMARY),
-                    text(format!("Expected: {expected_sha}")).font(FONT_MONO).size(12).color(TEXT_SECONDARY),
-                    text(format!("Actual:   {actual_sha}")).font(FONT_MONO).size(12).color(ACCENT_CORAL),
+                    text(format!("Expected: {expected_sha}"))
+                        .font(FONT_MONO)
+                        .size(12)
+                        .color(TEXT_SECONDARY),
+                    text(format!("Actual:   {actual_sha}"))
+                        .font(FONT_MONO)
+                        .size(12)
+                        .color(ACCENT_CORAL),
                 ]
                 .spacing(4),
             )
@@ -227,7 +258,14 @@ pub fn view_mismatch_modal<'a, M: Clone + 'a>(
             .style(|_| card_style(BG_SURFACE, RADIUS_MD)),
             row![
                 Space::with_width(Length::Fill),
-                pill_button(None, "IGNORE", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_ignore)),
+                pill_button(
+                    None,
+                    "IGNORE",
+                    BG_SURFACE,
+                    TEXT_PRIMARY,
+                    BG_HOVER,
+                    Some(on_ignore)
+                ),
                 pill_button(
                     Some((Icon::RefreshCw, TEXT_PRIMARY)),
                     "REPAIR FILE",
@@ -275,8 +313,22 @@ pub fn view_stop_installing_modal<'a, M: Clone + 'a>(
                 .color(TEXT_SECONDARY),
             row![
                 Space::with_width(Length::Fill),
-                pill_button(None, "RESUME", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_resume)),
-                pill_button(None, "ABORT & CLEAN", ACCENT_CORAL, TEXT_ON_LIGHT, ACCENT_RED, Some(on_abort)),
+                pill_button(
+                    None,
+                    "RESUME",
+                    BG_SURFACE,
+                    TEXT_PRIMARY,
+                    BG_HOVER,
+                    Some(on_resume)
+                ),
+                pill_button(
+                    None,
+                    "ABORT & CLEAN",
+                    ACCENT_CORAL,
+                    TEXT_ON_LIGHT,
+                    ACCENT_RED,
+                    Some(on_abort)
+                ),
             ]
             .spacing(12),
         ]
@@ -290,6 +342,7 @@ pub fn view_stop_installing_modal<'a, M: Clone + 'a>(
 }
 
 /// 5. Uninstall Feedback Popup (`dialog-uninstall-feedback` in UninstallFeedbackPopup.html)
+#[allow(clippy::too_many_arguments)]
 pub fn view_uninstall_modal<'a, M: Clone + 'a>(
     ctx: &'a GuiAppContext,
     _install_dir: &'a str,
@@ -373,7 +426,13 @@ pub fn view_uninstall_modal<'a, M: Clone + 'a>(
                 ]
                 .spacing(4),
                 Space::with_width(Length::Fill),
-                icon_pill_button(Icon::X, TEXT_SECONDARY, BG_SURFACE, BG_HOVER, on_skip.clone()),
+                icon_pill_button(
+                    Icon::X,
+                    TEXT_SECONDARY,
+                    BG_SURFACE,
+                    BG_HOVER,
+                    on_skip.clone()
+                ),
             ]
             .spacing(12)
             .align_y(Alignment::Start),
@@ -384,7 +443,10 @@ pub fn view_uninstall_modal<'a, M: Clone + 'a>(
                     .size(11)
                     .color(TEXT_SECONDARY),
                 text_input(
-                    &format!("Tell us what didn't work or what we could improve in {}...", ctx.app_name),
+                    &format!(
+                        "Tell us what didn't work or what we could improve in {}...",
+                        ctx.app_name
+                    ),
                     note
                 )
                 .on_input(on_note)
@@ -396,7 +458,14 @@ pub fn view_uninstall_modal<'a, M: Clone + 'a>(
             .spacing(8),
             row![
                 Space::with_width(Length::Fill),
-                pill_button(None, "SKIP", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_skip)),
+                pill_button(
+                    None,
+                    "SKIP",
+                    BG_SURFACE,
+                    TEXT_PRIMARY,
+                    BG_HOVER,
+                    Some(on_skip)
+                ),
                 pill_button(
                     Some((Icon::Trash2, TEXT_ON_LIGHT)),
                     "SUBMIT & UNINSTALL",
@@ -435,7 +504,14 @@ pub fn view_toast<'a, M: Clone + 'a>(
                 ]
                 .spacing(2),
                 Space::with_width(Length::Fill),
-                pill_button(None, action_label, BG_BASE, TEXT_PRIMARY, BG_ELEVATED, Some(on_action)),
+                pill_button(
+                    None,
+                    action_label,
+                    BG_BASE,
+                    TEXT_PRIMARY,
+                    BG_ELEVATED,
+                    Some(on_action)
+                ),
             ]
             .spacing(12)
             .align_y(Alignment::Center),
@@ -455,17 +531,25 @@ pub fn view_toast<'a, M: Clone + 'a>(
                     .style(|_| card_style(ACCENT_PERIWINKLE, RADIUS_PILL)),
                 column![
                     text(title).font(FONT_LABEL).size(15).color(TEXT_PRIMARY),
-                    text(subtitle).font(FONT_MONO).size(12).color(TEXT_SECONDARY),
+                    text(subtitle)
+                        .font(FONT_MONO)
+                        .size(12)
+                        .color(TEXT_SECONDARY),
                 ]
                 .spacing(2),
                 Space::with_width(Length::Fill),
-                button(text(action_label).font(FONT_LABEL).size(12).color(ACCENT_PERIWINKLE))
-                    .padding([6, 12])
-                    .style(|_, _| button::Style {
-                        background: None,
-                        ..Default::default()
-                    })
-                    .on_press(on_action),
+                button(
+                    text(action_label)
+                        .font(FONT_LABEL)
+                        .size(12)
+                        .color(ACCENT_PERIWINKLE)
+                )
+                .padding([6, 12])
+                .style(|_, _| button::Style {
+                    background: None,
+                    ..Default::default()
+                })
+                .on_press(on_action),
             ]
             .spacing(12)
             .align_y(Alignment::Center),
@@ -499,12 +583,18 @@ pub fn view_loading_modal<'a, M: Clone + 'a>(
                         .style(|_| card_style(ACCENT_BLUE, RADIUS_XL)),
                     column![
                         row![
-                            text(title).font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                            text(title)
+                                .font(FONT_DISPLAY)
+                                .size(SZ_SECTION)
+                                .color(TEXT_PRIMARY),
                             pill_badge(None, badge, ACCENT_YELLOW, TEXT_ON_LIGHT),
                         ]
                         .spacing(8)
                         .align_y(Alignment::Center),
-                        text(subtitle).font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                        text(subtitle)
+                            .font(FONT_BODY)
+                            .size(SZ_BODY)
+                            .color(TEXT_SECONDARY),
                     ]
                     .spacing(4),
                 ]
@@ -519,9 +609,15 @@ pub fn view_loading_modal<'a, M: Clone + 'a>(
                     .height(12)
                     .style(progress_style(ACCENT_YELLOW)),
                 row![
-                    text(endpoint_status).font(FONT_MONO).size(SZ_MONO).color(TEXT_SECONDARY),
+                    text(endpoint_status)
+                        .font(FONT_MONO)
+                        .size(SZ_MONO)
+                        .color(TEXT_SECONDARY),
                     Space::with_width(Length::Fill),
-                    text(eta_label).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
+                    text(eta_label)
+                        .font(FONT_MONO)
+                        .size(SZ_MONO)
+                        .color(TEXT_PRIMARY),
                 ]
                 .align_y(Alignment::Center),
             ]
@@ -536,7 +632,14 @@ pub fn view_loading_modal<'a, M: Clone + 'a>(
                     .size(SZ_LABEL)
                     .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
-                pill_button(None, "CANCEL", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_cancel)),
+                pill_button(
+                    None,
+                    "CANCEL",
+                    BG_SURFACE,
+                    TEXT_PRIMARY,
+                    BG_HOVER,
+                    Some(on_cancel)
+                ),
             ]
             .align_y(Alignment::Center),
         ]
@@ -566,8 +669,14 @@ pub fn view_refreshing_banner<'a, M: Clone + 'a>(
                     .center_y(40)
                     .style(|_| card_style(ACCENT_YELLOW, RADIUS_PILL)),
                 column![
-                    text(title).font(FONT_LABEL).size(SZ_CARD_HEADING).color(TEXT_PRIMARY),
-                    text(subtitle).font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
+                    text(title)
+                        .font(FONT_LABEL)
+                        .size(SZ_CARD_HEADING)
+                        .color(TEXT_PRIMARY),
+                    text(subtitle)
+                        .font(FONT_BODY)
+                        .size(SZ_LABEL)
+                        .color(TEXT_SECONDARY),
                 ]
                 .spacing(2),
             ]
@@ -617,14 +726,18 @@ impl ErrorDialogData {
     ) -> Self {
         let stage_str = stage.into();
         let err_str = error_message.into();
-        let code = if err_str.to_lowercase().contains("checksum") || err_str.to_lowercase().contains("sha") {
+        let code = if err_str.to_lowercase().contains("checksum")
+            || err_str.to_lowercase().contains("sha")
+        {
             "ERR_CHECKSUM_MISMATCH"
         } else if err_str.to_lowercase().contains("network")
             || err_str.to_lowercase().contains("http")
             || err_str.to_lowercase().contains("github")
         {
             "ERR_NETWORK_FETCH"
-        } else if err_str.to_lowercase().contains("permission") || err_str.to_lowercase().contains("access") {
+        } else if err_str.to_lowercase().contains("permission")
+            || err_str.to_lowercase().contains("access")
+        {
             "ERR_PERMISSION_DENIED"
         } else {
             "ERR_OPERATION_FAILED"
@@ -705,7 +818,13 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
         .spacing(12)
         .align_y(Alignment::Center),
         Space::with_width(Length::Fill),
-        icon_pill_button(Icon::X, TEXT_SECONDARY, BG_SURFACE, BG_HOVER, on_dismiss.clone()),
+        icon_pill_button(
+            Icon::X,
+            TEXT_SECONDARY,
+            BG_SURFACE,
+            BG_HOVER,
+            on_dismiss.clone()
+        ),
     ]
     .spacing(16)
     .align_y(Alignment::Start);
@@ -718,23 +837,41 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
     let metadata_box = container(
         column![
             row![
-                text("ERROR CODE").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("ERROR CODE")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
-                text(&data.code_detail).font(FONT_MONO).size(SZ_MONO).color(ACCENT_CORAL),
+                text(&data.code_detail)
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(ACCENT_CORAL),
             ]
             .spacing(16)
             .align_y(Alignment::Center),
             row![
-                text("CONTEXT").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("CONTEXT")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
-                text(&data.context).font(FONT_MONO).size(SZ_MONO).color(TEXT_PRIMARY),
+                text(&data.context)
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_PRIMARY),
             ]
             .spacing(16)
             .align_y(Alignment::Center),
             row![
-                text("TIMESTAMP").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("TIMESTAMP")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
-                text(&data.timestamp).font(FONT_MONO).size(SZ_MONO).color(TEXT_SECONDARY),
+                text(&data.timestamp)
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_SECONDARY),
             ]
             .spacing(16)
             .align_y(Alignment::Center),
@@ -757,20 +894,22 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
             .color(ACCENT_PERIWINKLE),
     )
     .padding([2, 4])
-    .style(|_, status| {
-        let mut s = button::Style::default();
-        s.background = None;
-        s.text_color = match status {
+    .style(|_, status| button::Style {
+        background: None,
+        text_color: match status {
             button::Status::Hovered | button::Status::Pressed => TEXT_PRIMARY,
             _ => ACCENT_PERIWINKLE,
-        };
-        s
+        },
+        ..Default::default()
     })
     .on_press(on_toggle_details);
 
     let mut tech_col = column![
         row![
-            text("TECHNICAL DETAILS").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+            text("TECHNICAL DETAILS")
+                .font(FONT_LABEL)
+                .size(SZ_LABEL)
+                .color(TEXT_SECONDARY),
             Space::with_width(Length::Fill),
             toggle_btn,
         ]
@@ -792,11 +931,18 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
         );
     }
 
-    let copy_label = if data.copied { "COPIED" } else { "COPY DETAILS" };
+    let copy_label = if data.copied {
+        "COPIED"
+    } else {
+        "COPY DETAILS"
+    };
     let copy_btn = button(
         row![
             Icon::Copy.render(15.0, ACCENT_YELLOW),
-            text(copy_label).font(FONT_LABEL).size(SZ_LABEL).color(TEXT_PRIMARY),
+            text(copy_label)
+                .font(FONT_LABEL)
+                .size(SZ_LABEL)
+                .color(TEXT_PRIMARY),
         ]
         .spacing(8)
         .align_y(Alignment::Center),
@@ -817,9 +963,14 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
     })
     .on_press(on_copy);
 
-    let mut right_actions = row![
-        pill_button(None, "DISMISS", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_dismiss)),
-    ]
+    let mut right_actions = row![pill_button(
+        None,
+        "DISMISS",
+        BG_SURFACE,
+        TEXT_PRIMARY,
+        BG_HOVER,
+        Some(on_dismiss)
+    ),]
     .spacing(12)
     .align_y(Alignment::Center);
 
@@ -840,22 +991,17 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
 
     let footer = column![
         divider,
-        row![
-            copy_btn,
-            Space::with_width(Length::Fill),
-            right_actions,
-        ]
-        .spacing(12)
-        .align_y(Alignment::Center),
+        row![copy_btn, Space::with_width(Length::Fill), right_actions,]
+            .spacing(12)
+            .align_y(Alignment::Center),
     ]
     .spacing(10);
 
-    let dialog = container(
-        column![header, description, metadata_box, tech_col, footer].spacing(16),
-    )
-    .width(Length::Fixed(576.0))
-    .padding(24)
-    .style(|_| card_bordered_style(BG_BASE, BORDER_SUBTLE, 1.0, RADIUS_XL));
+    let dialog =
+        container(column![header, description, metadata_box, tech_col, footer].spacing(16))
+            .width(Length::Fixed(576.0))
+            .padding(24)
+            .style(|_| card_bordered_style(BG_BASE, BORDER_SUBTLE, 1.0, RADIUS_XL));
 
     modal_backdrop(dialog.into())
 }

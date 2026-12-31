@@ -15,7 +15,9 @@ pub fn view_terms<'a>(ctx: &'a GuiAppContext) -> Element<'a, Message> {
     view_legal_doc(
         ctx,
         "TERMS & CONDITIONS",
-        ctx.terms_effective_date.as_deref().unwrap_or("Effective December 31, 2026"),
+        ctx.terms_effective_date
+            .as_deref()
+            .unwrap_or("Effective December 31, 2026"),
         "LEGAL AGREEMENT",
         ACCENT_YELLOW,
         ACCENT_AMBER,
@@ -28,7 +30,9 @@ pub fn view_privacy<'a>(ctx: &'a GuiAppContext) -> Element<'a, Message> {
     view_legal_doc(
         ctx,
         "PRIVACY POLICY",
-        ctx.privacy_updated_date.as_deref().unwrap_or("Last Updated December 31, 2026"),
+        ctx.privacy_updated_date
+            .as_deref()
+            .unwrap_or("Last Updated December 31, 2026"),
         "LOCAL FIRST",
         ACCENT_MINT,
         ACCENT_TEAL,
@@ -84,12 +88,10 @@ fn view_legal_doc<'a>(
     .align_y(Alignment::Center)
     .width(Length::Fill);
 
-    let mut doc_col = column![]
-        .spacing(18)
-        .padding(iced::Padding {
-            right: 16.0,
-            ..Default::default()
-        });
+    let mut doc_col = column![].spacing(18).padding(iced::Padding {
+        right: 16.0,
+        ..Default::default()
+    });
     if sections.is_empty() {
         doc_col = doc_col.push(
             text("No custom document provided. Standard MIT / local-first defaults apply.")

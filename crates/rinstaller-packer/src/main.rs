@@ -17,7 +17,11 @@ use rinstaller_core::rpkg::{RpkgBuildInput, assemble_sfx, build_rpkg};
 use walkdir::WalkDir;
 
 #[derive(Parser)]
-#[command(name = "rpack", version, about = "Package cross-language apps for rInstaller")]
+#[command(
+    name = "rpack",
+    version,
+    about = "Package cross-language apps for rInstaller"
+)]
 struct Cli {
     #[command(subcommand)]
     command: Commands,
@@ -177,14 +181,24 @@ fn cmd_keygen() {
     let (priv_hex, pub_hex) = generate_keypair();
     println!("Ed25519 Keypair Generated:");
     println!("  Public Key  (put in rinstaller.toml [updater].public_key): {pub_hex}");
-    println!("  Private Key (keep secret, pass via --signing-key or RINSTALLER_SIGNING_KEY): {priv_hex}");
+    println!(
+        "  Private Key (keep secret, pass via --signing-key or RINSTALLER_SIGNING_KEY): {priv_hex}"
+    );
 }
 
-fn resolve_control_binary(control_path: Option<&Path>, stub_path: Option<&Path>, target: &str) -> Option<PathBuf> {
+fn resolve_control_binary(
+    control_path: Option<&Path>,
+    stub_path: Option<&Path>,
+    target: &str,
+) -> Option<PathBuf> {
     if let Some(p) = control_path {
         return Some(p.to_path_buf());
     }
-    let ext = if target.contains("windows") { ".exe" } else { "" };
+    let ext = if target.contains("windows") {
+        ".exe"
+    } else {
+        ""
+    };
     let bin_name = format!("rinstaller-control{ext}");
     if let Some(stub_dir) = stub_path.and_then(|s| s.parent()) {
         let candidate = stub_dir.join(&bin_name);
@@ -203,6 +217,7 @@ fn resolve_control_binary(control_path: Option<&Path>, stub_path: Option<&Path>,
     None
 }
 
+#[allow(clippy::too_many_arguments)]
 fn cmd_build(
     manifest_path: &Path,
     target: &str,
@@ -258,8 +273,14 @@ fn cmd_build(
             .collect::<Vec<_>>()
             .join("/");
 
-        let executable = is_executable_file(entry.path(), &rel_str, &app_manifest.package.entrypoint);
-        let kind = classify_file(&rel_str, &app_manifest.package.entrypoint, &app_manifest.package.lib_dirs, executable);
+        let executable =
+            is_executable_file(entry.path(), &rel_str, &app_manifest.package.entrypoint);
+        let kind = classify_file(
+            &rel_str,
+            &app_manifest.package.entrypoint,
+            &app_manifest.package.lib_dirs,
+            executable,
+        );
         owned_inputs.push((rel_str, entry.path().to_path_buf(), executable, kind));
     }
 
@@ -271,7 +292,10 @@ fn cmd_build(
 
     // Embed serialized AppManifest inside the .rpkg so SFX installers are self-contained.
     let embedded_manifest_tmp = out_dir.join(".tmp-app-manifest.json");
-    fs::write(&embedded_manifest_tmp, serde_json::to_string_pretty(&app_manifest)?)?;
+    fs::write(
+        &embedded_manifest_tmp,
+        serde_json::to_string_pretty(&app_manifest)?,
+    )?;
 
     let mut build_inputs: Vec<RpkgBuildInput<'_>> = owned_inputs
         .iter()
@@ -314,23 +338,36 @@ fn cmd_build(
 
     // Check if an SFX installer was requested via --stub
     let (setup_asset, setup_sha256) = if let Some(stub) = stub_path {
-        let ext = if target.contains("windows") { ".exe" } else { "" };
-        let setup_filename = format!("{safe_name}-{}-{target}-setup{ext}", app_manifest.app.version);
+        let ext = if target.contains("windows") {
+            ".exe"
+        } else {
+            ""
+        };
+        let setup_filename = format!(
+            "{safe_name}-{}-{target}-setup{ext}",
+            app_manifest.app.version
+        );
         let setup_path = out_dir.join(&setup_filename);
 
         if target.contains("windows") {
             let tmp_stub = out_dir.join(".tmp-rinstaller-stub.exe");
             fs::copy(stub, &tmp_stub)?;
-            let custom_ico_path = icon_path
-                .map(PathBuf::from)
-                .or_else(|| app_manifest.package.setup_icon.as_ref().map(|p| manifest_dir.join(p)));
+            let custom_ico_path = icon_path.map(PathBuf::from).or_else(|| {
+                app_manifest
+                    .package
+                    .setup_icon
+                    .as_ref()
+                    .map(|p| manifest_dir.join(p))
+            });
             let ico_bytes: Vec<u8> = if let Some(ref p) = custom_ico_path {
                 fs::read(p)?
             } else {
                 DEFAULT_WINDOWS_ICO.to_vec()
             };
             if let Err(err) = pe_icon::inject_ico_into_pe(&tmp_stub, &ico_bytes) {
-                eprintln!("warning: could not patch Windows .exe icon ({err}); using stub's built-in icon");
+                eprintln!(
+                    "warning: could not patch Windows .exe icon ({err}); using stub's built-in icon"
+                );
             }
             assemble_sfx(&tmp_stub, &bundle_path, &setup_path)?;
             let _ = fs::remove_file(&tmp_stub);
@@ -352,15 +389,13 @@ fn cmd_build(
     let total_uncompressed_bytes: u64 = rpkg_res.files.iter().map(|f| f.size).sum();
     let file_count = owned_inputs.len();
 
-    let changelog_path = release_notes_path
-        .map(PathBuf::from)
-        .or_else(|| {
-            app_manifest
-                .updater
-                .as_ref()
-                .and_then(|u| u.changelog_file.as_ref())
-                .map(|p| manifest_dir.join(p))
-        });
+    let changelog_path = release_notes_path.map(PathBuf::from).or_else(|| {
+        app_manifest
+            .updater
+            .as_ref()
+            .and_then(|u| u.changelog_file.as_ref())
+            .map(|p| manifest_dir.join(p))
+    });
     let release_notes = changelog_path
         .filter(|p| p.is_file())
         .and_then(|p| fs::read_to_string(p).ok())
@@ -410,10 +445,21 @@ fn cmd_build(
     }
 
     let release_json_path = out_dir.join("rinstaller-release.json");
-    fs::write(&release_json_path, serde_json::to_string_pretty(&release_manifest)?)?;
+    fs::write(
+        &release_json_path,
+        serde_json::to_string_pretty(&release_manifest)?,
+    )?;
 
-    println!("Packaged {} v{} ({target}):", release_manifest.app_name, release_manifest.version);
-    println!("  Bundle:   {} ({} bytes, {} files)", bundle_path.display(), rpkg_res.bundle_size, owned_inputs.len());
+    println!(
+        "Packaged {} v{} ({target}):",
+        release_manifest.app_name, release_manifest.version
+    );
+    println!(
+        "  Bundle:   {} ({} bytes, {} files)",
+        bundle_path.display(),
+        rpkg_res.bundle_size,
+        owned_inputs.len()
+    );
     if let Some(setup) = setup_asset {
         println!("  Setup:    {}", out_dir.join(setup).display());
     }
@@ -437,7 +483,12 @@ fn is_executable_file(path: &Path, rel_path: &str, entrypoint: &str) -> bool {
     false
 }
 
-fn classify_file(rel_path: &str, entrypoint: &str, lib_dirs: &[String], executable: bool) -> FileKind {
+fn classify_file(
+    rel_path: &str,
+    entrypoint: &str,
+    lib_dirs: &[String],
+    executable: bool,
+) -> FileKind {
     if rel_path == entrypoint || executable {
         return FileKind::Binary;
     }
@@ -445,7 +496,10 @@ fn classify_file(rel_path: &str, entrypoint: &str, lib_dirs: &[String], executab
     if lower.ends_with(".dll") || lower.ends_with(".so") || lower.ends_with(".dylib") {
         return FileKind::Library;
     }
-    if lib_dirs.iter().any(|d| rel_path.starts_with(d.trim_end_matches('/'))) {
+    if lib_dirs
+        .iter()
+        .any(|d| rel_path.starts_with(d.trim_end_matches('/')))
+    {
         return FileKind::Library;
     }
     FileKind::Resource

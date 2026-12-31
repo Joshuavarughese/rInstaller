@@ -337,12 +337,12 @@ impl InstallerWizard {
                         }
                     }
                 };
-                let initial_modal = if mode == AppMode::ControlUtility && ctx.open_uninstall_on_start
-                {
-                    Some(ModalKind::UninstallConfirm)
-                } else {
-                    None
-                };
+                let initial_modal =
+                    if mode == AppMode::ControlUtility && ctx.open_uninstall_on_start {
+                        Some(ModalKind::UninstallConfirm)
+                    } else {
+                        None
+                    };
                 let desktop_shortcut = ctx.desktop_shortcut;
                 let menu_shortcut = ctx.menu_shortcut;
                 let add_to_path = ctx.add_to_path;
@@ -441,9 +441,11 @@ impl InstallerWizard {
                 }
                 GuiEvent::ProgressDetail(d) => {
                     if d.total_bytes > 0 {
-                        self.progress = (d.current_bytes as f32 / d.total_bytes as f32).clamp(0.0, 1.0);
+                        self.progress =
+                            (d.current_bytes as f32 / d.total_bytes as f32).clamp(0.0, 1.0);
                     }
-                    self.speed_label = format!("{:.1} MB/s", d.speed_bytes_per_sec / (1024.0 * 1024.0));
+                    self.speed_label =
+                        format!("{:.1} MB/s", d.speed_bytes_per_sec / (1024.0 * 1024.0));
                     self.eta_label = match d.eta_seconds {
                         Some(s) if s > 0 => format!("{s}s"),
                         _ => "0s".into(),
@@ -454,7 +456,11 @@ impl InstallerWizard {
                         f.state = state;
                     }
                 }
-                GuiEvent::Mismatch { path, expected, actual } => {
+                GuiEvent::Mismatch {
+                    path,
+                    expected,
+                    actual,
+                } => {
                     self.ctx.mismatch_info = Some((path, expected, actual));
                 }
                 GuiEvent::UpdateCheckReady {
@@ -485,7 +491,10 @@ impl InstallerWizard {
                     self.progress = 0.0;
                     self.toast = Some(ToastState {
                         title: format!("Switched to {channel} Channel"),
-                        subtitle: format!("Fetched signed release manifest from {} ({channel})", self.ctx.repo_url),
+                        subtitle: format!(
+                            "Fetched signed release manifest from {} ({channel})",
+                            self.ctx.repo_url
+                        ),
                         is_success: false,
                         action_label: "DISMISS".into(),
                         expires_at: Instant::now() + Duration::from_secs(5),
@@ -524,9 +533,7 @@ impl InstallerWizard {
                     self.failed = true;
                     self.logs.push(format!("[error] {err}"));
                     self.modal = Some(ModalKind::ErrorDialog(ErrorDialogData::from_error(
-                        prev_stage,
-                        err,
-                        &self.logs,
+                        prev_stage, err, &self.logs,
                     )));
                 }
             }
@@ -602,10 +609,16 @@ impl InstallerWizard {
                 self.progress = 0.25;
                 self.modal = Some(ModalKind::LoadingOverlay {
                     title: "LOADING RELEASE MANIFEST".into(),
-                    subtitle: format!("Fetching signed {} channel index and verifying Ed25519 signature...", channel),
+                    subtitle: format!(
+                        "Fetching signed {} channel index and verifying Ed25519 signature...",
+                        channel
+                    ),
                     endpoint: format!("{} ({})", self.ctx.repo_url, channel),
                 });
-                self.logs.push(format!("[channel] Syncing {} channel manifest from GitHub Releases", channel));
+                self.logs.push(format!(
+                    "[channel] Syncing {} channel manifest from GitHub Releases",
+                    channel
+                ));
                 self.dispatch_action(GuiAction::CheckUpdates { channel });
             }
             Message::CycleUiScale => {
@@ -629,14 +642,22 @@ impl InstallerWizard {
                     .iter()
                     .position(|c| c.eq_ignore_ascii_case(&self.ctx.channel))
                     .unwrap_or(0);
-                let next = self.ctx.available_channels[(idx + 1) % self.ctx.available_channels.len()].clone();
+                let next = self.ctx.available_channels
+                    [(idx + 1) % self.ctx.available_channels.len()]
+                .clone();
                 self.ctx.channel = next;
                 self.refresh_banner = Some(RefreshBannerState {
                     title: format!("Refreshing {} Channel", self.ctx.channel),
-                    subtitle: format!("Syncing release manifest & re-validating {} artifacts", self.ctx.file_count),
+                    subtitle: format!(
+                        "Syncing release manifest & re-validating {} artifacts",
+                        self.ctx.file_count
+                    ),
                     progress: 0.25,
                 });
-                self.logs.push(format!("[channel] Switched to {} channel", self.ctx.channel));
+                self.logs.push(format!(
+                    "[channel] Switched to {} channel",
+                    self.ctx.channel
+                ));
                 self.dispatch_action(GuiAction::CheckUpdates {
                     channel: self.ctx.channel.clone(),
                 });
@@ -688,10 +709,14 @@ impl InstallerWizard {
                 self.progress = 0.25;
                 self.modal = Some(ModalKind::LoadingOverlay {
                     title: "CHECKING FOR UPDATES".into(),
-                    subtitle: format!("Fetching signed {} channel index from GitHub Releases...", channel),
+                    subtitle: format!(
+                        "Fetching signed {} channel index from GitHub Releases...",
+                        channel
+                    ),
                     endpoint: format!("{} ({})", self.ctx.repo_url, channel),
                 });
-                self.logs.push(format!("[update] Checking {} channel for updates", channel));
+                self.logs
+                    .push(format!("[update] Checking {} channel for updates", channel));
                 self.dispatch_action(GuiAction::CheckUpdates { channel });
             }
             Message::StartUpdate => {
@@ -721,7 +746,8 @@ impl InstallerWizard {
                 self.finished = false;
                 self.progress = 0.0;
                 self.active_tab = ScreenTab::Install;
-                self.logs.push("[abort] Installation cancelled and staging cleaned".into());
+                self.logs
+                    .push("[abort] Installation cancelled and staging cleaned".into());
             }
             Message::ToggleFeedbackReason(r) => {
                 if self.feedback_reason.as_deref() == Some(r.as_str()) {
@@ -843,7 +869,9 @@ impl InstallerWizard {
                 self.finished,
                 compact,
             ),
-            ScreenTab::Integrity => pages::integrity::view(&self.ctx, self.scope, &self.install_dir, compact),
+            ScreenTab::Integrity => {
+                pages::integrity::view(&self.ctx, self.scope, &self.install_dir, compact)
+            }
             ScreenTab::Verification => pages::file_verify::view(
                 &self.ctx,
                 self.verify_filter,
@@ -925,11 +953,7 @@ impl InstallerWizard {
             .into()
         } else if compact {
             column![
-                view_compact_topbar(
-                    &self.ctx,
-                    self.active_tab,
-                    Message::SelectTab,
-                ),
+                view_compact_topbar(&self.ctx, self.active_tab, Message::SelectTab,),
                 main_content,
             ]
             .spacing(12)
@@ -961,23 +985,24 @@ impl InstallerWizard {
             .height(Length::Fill)
             .style(|_| card_style(BG_CANVAS, 0.0));
 
-        let floating_overlay: Option<Element<'_, Message>> = if let Some(rb) = &self.refresh_banner {
+        let floating_overlay: Option<Element<'_, Message>> = if let Some(rb) = &self.refresh_banner
+        {
             Some(view_refreshing_banner(
                 &rb.title,
                 &rb.subtitle,
                 rb.progress,
                 Message::DismissToast,
             ))
-        } else if let Some(t) = &self.toast {
-            Some(view_toast(
-                &t.title,
-                &t.subtitle,
-                t.is_success,
-                &t.action_label,
-                Message::DismissToast,
-            ))
         } else {
-            None
+            self.toast.as_ref().map(|t| {
+                view_toast(
+                    &t.title,
+                    &t.subtitle,
+                    t.is_success,
+                    &t.action_label,
+                    Message::DismissToast,
+                )
+            })
         };
 
         let with_floating: Element<'_, Message> = if let Some(card) = floating_overlay {
@@ -987,7 +1012,10 @@ impl InstallerWizard {
                 .align_x(Alignment::End)
                 .align_y(Alignment::End)
                 .padding(20);
-            stack![base, corner].width(Length::Fill).height(Length::Fill).into()
+            stack![base, corner]
+                .width(Length::Fill)
+                .height(Length::Fill)
+                .into()
         } else {
             base.into()
         };

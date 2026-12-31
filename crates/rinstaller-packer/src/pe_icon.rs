@@ -120,13 +120,25 @@ fn build_rsrc_section(rsrc_rva: u32, images: &[IcoImage]) -> Vec<u8> {
     // Root dir
     write_dir_hdr(&mut sec, root_off, 2);
     write_dir_entry(&mut sec, root_off + 16, RT_ICON, type3_off as u32, true);
-    write_dir_entry(&mut sec, root_off + 24, RT_GROUP_ICON, type14_off as u32, true);
+    write_dir_entry(
+        &mut sec,
+        root_off + 24,
+        RT_GROUP_ICON,
+        type14_off as u32,
+        true,
+    );
 
     // Type 3 (RT_ICON) dir
     write_dir_hdr(&mut sec, type3_off, n as u16);
     for idx in 0..n {
         let name_dir = name_dirs_off + idx * 24;
-        write_dir_entry(&mut sec, type3_off + 16 + idx * 8, (idx + 1) as u32, name_dir as u32, true);
+        write_dir_entry(
+            &mut sec,
+            type3_off + 16 + idx * 8,
+            (idx + 1) as u32,
+            name_dir as u32,
+            true,
+        );
     }
 
     // Type 14 (RT_GROUP_ICON) dir
@@ -135,13 +147,12 @@ fn build_rsrc_section(rsrc_rva: u32, images: &[IcoImage]) -> Vec<u8> {
     write_dir_entry(&mut sec, type14_off + 16, 1, grp_name_dir as u32, true);
 
     // Language dirs (1033 = en-US) -> Data entries
-    for idx in 0..=n {
+    for (idx, &(d_off, d_len)) in data_locs.iter().enumerate() {
         let nd_off = name_dirs_off + idx * 24;
         let de_off = data_entries_off + idx * 16;
         write_dir_hdr(&mut sec, nd_off, 1);
         write_dir_entry(&mut sec, nd_off + 16, 1033, de_off as u32, false);
 
-        let (d_off, d_len) = data_locs[idx];
         sec[de_off..de_off + 4].copy_from_slice(&(rsrc_rva + d_off as u32).to_le_bytes());
         sec[de_off + 4..de_off + 8].copy_from_slice(&(d_len as u32).to_le_bytes());
     }
@@ -181,13 +192,33 @@ pub fn inject_ico_into_pe(pe_path: &Path, ico_bytes: &[u8]) -> Result<(), String
     let magic = u16::from_le_bytes([pe[opt_off], pe[opt_off + 1]]);
     let (section_align, file_align, data_dir_off) = match magic {
         0x10b => (
-            u32::from_le_bytes([pe[opt_off + 32], pe[opt_off + 33], pe[opt_off + 34], pe[opt_off + 35]]) as usize,
-            u32::from_le_bytes([pe[opt_off + 36], pe[opt_off + 37], pe[opt_off + 38], pe[opt_off + 39]]) as usize,
+            u32::from_le_bytes([
+                pe[opt_off + 32],
+                pe[opt_off + 33],
+                pe[opt_off + 34],
+                pe[opt_off + 35],
+            ]) as usize,
+            u32::from_le_bytes([
+                pe[opt_off + 36],
+                pe[opt_off + 37],
+                pe[opt_off + 38],
+                pe[opt_off + 39],
+            ]) as usize,
             opt_off + 96,
         ),
         0x20b => (
-            u32::from_le_bytes([pe[opt_off + 32], pe[opt_off + 33], pe[opt_off + 34], pe[opt_off + 35]]) as usize,
-            u32::from_le_bytes([pe[opt_off + 36], pe[opt_off + 37], pe[opt_off + 38], pe[opt_off + 39]]) as usize,
+            u32::from_le_bytes([
+                pe[opt_off + 32],
+                pe[opt_off + 33],
+                pe[opt_off + 34],
+                pe[opt_off + 35],
+            ]) as usize,
+            u32::from_le_bytes([
+                pe[opt_off + 36],
+                pe[opt_off + 37],
+                pe[opt_off + 38],
+                pe[opt_off + 39],
+            ]) as usize,
             opt_off + 112,
         ),
         _ => return Err("unsupported PE optional header magic".into()),
@@ -218,7 +249,8 @@ pub fn inject_ico_into_pe(pe_path: &Path, ico_bytes: &[u8]) -> Result<(), String
         let first_raw = (0..num_sections)
             .filter_map(|i| {
                 let s = sec_table_off + i * 40;
-                let ptr = u32::from_le_bytes([pe[s + 20], pe[s + 21], pe[s + 22], pe[s + 23]]) as usize;
+                let ptr =
+                    u32::from_le_bytes([pe[s + 20], pe[s + 21], pe[s + 22], pe[s + 23]]) as usize;
                 (ptr > 0).then_some(ptr)
             })
             .min()
@@ -229,8 +261,10 @@ pub fn inject_ico_into_pe(pe_path: &Path, ico_bytes: &[u8]) -> Result<(), String
         let max_va_end = (0..num_sections)
             .map(|i| {
                 let s = sec_table_off + i * 40;
-                let va = u32::from_le_bytes([pe[s + 12], pe[s + 13], pe[s + 14], pe[s + 15]]) as usize;
-                let vs = u32::from_le_bytes([pe[s + 8], pe[s + 9], pe[s + 10], pe[s + 11]]) as usize;
+                let va =
+                    u32::from_le_bytes([pe[s + 12], pe[s + 13], pe[s + 14], pe[s + 15]]) as usize;
+                let vs =
+                    u32::from_le_bytes([pe[s + 8], pe[s + 9], pe[s + 10], pe[s + 11]]) as usize;
                 align_up(va + vs, section_align)
             })
             .max()
@@ -253,13 +287,15 @@ pub fn inject_ico_into_pe(pe_path: &Path, ico_bytes: &[u8]) -> Result<(), String
     pe[target_sec_off + 8..target_sec_off + 12].copy_from_slice(&virtual_size.to_le_bytes());
     pe[target_sec_off + 12..target_sec_off + 16].copy_from_slice(&rsrc_rva.to_le_bytes());
     pe[target_sec_off + 16..target_sec_off + 20].copy_from_slice(&raw_size.to_le_bytes());
-    pe[target_sec_off + 20..target_sec_off + 24].copy_from_slice(&(rsrc_file_off as u32).to_le_bytes());
+    pe[target_sec_off + 20..target_sec_off + 24]
+        .copy_from_slice(&(rsrc_file_off as u32).to_le_bytes());
     // IMAGE_SCN_CNT_INITIALIZED_DATA | IMAGE_SCN_MEM_READ (0x40000040)
     pe[target_sec_off + 36..target_sec_off + 40].copy_from_slice(&0x4000_0040u32.to_le_bytes());
 
     // Update COFF NumberOfSections, SizeOfImage, and Resource DataDirectory[2]
     pe[coff_off + 2..coff_off + 4].copy_from_slice(&(new_num_sections as u16).to_le_bytes());
-    let new_size_of_image = align_up(rsrc_rva as usize + virtual_size as usize, section_align) as u32;
+    let new_size_of_image =
+        align_up(rsrc_rva as usize + virtual_size as usize, section_align) as u32;
     pe[opt_off + 56..opt_off + 60].copy_from_slice(&new_size_of_image.to_le_bytes());
 
     let rsrc_dir_off = data_dir_off + 2 * 8;

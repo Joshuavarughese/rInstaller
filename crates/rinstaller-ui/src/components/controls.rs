@@ -94,12 +94,20 @@ pub fn custom_checkbox<'a, M: Clone + 'a>(
 
     let text_col = if let Some(sub) = subtitle {
         iced::widget::column![
-            text(label.into()).font(FONT_LABEL).size(13).color(TEXT_PRIMARY),
+            text(label.into())
+                .font(FONT_LABEL)
+                .size(13)
+                .color(TEXT_PRIMARY),
             text(sub).font(FONT_BODY).size(12).color(TEXT_MUTED),
         ]
         .spacing(2)
     } else {
-        iced::widget::column![text(label.into()).font(FONT_BODY).size(13).color(TEXT_PRIMARY)]
+        iced::widget::column![
+            text(label.into())
+                .font(FONT_BODY)
+                .size(13)
+                .color(TEXT_PRIMARY)
+        ]
     };
 
     button(
@@ -135,8 +143,16 @@ pub fn scope_option<'a, M: Clone + 'a>(
     selected: bool,
     on_press: M,
 ) -> Element<'a, M> {
-    let fg = if selected { TEXT_ON_LIGHT } else { TEXT_PRIMARY };
-    let sub_fg = if selected { TEXT_ON_LIGHT } else { TEXT_SECONDARY };
+    let fg = if selected {
+        TEXT_ON_LIGHT
+    } else {
+        TEXT_PRIMARY
+    };
+    let sub_fg = if selected {
+        TEXT_ON_LIGHT
+    } else {
+        TEXT_SECONDARY
+    };
     let bg = if selected { ACCENT_BLUE } else { BG_SURFACE };
     let text_fg = if selected { TEXT_PRIMARY } else { fg };
     let sub_color = if selected { TEXT_PRIMARY } else { sub_fg };

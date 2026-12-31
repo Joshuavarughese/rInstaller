@@ -9,8 +9,8 @@ use crate::icons::Icon;
 use crate::theme::{
     ACCENT_AMBER, ACCENT_BLUE, ACCENT_CORAL, ACCENT_MINT, ACCENT_PERIWINKLE, ACCENT_YELLOW,
     BG_BASE, BG_ELEVATED, BG_HOVER, BG_SURFACE, BORDER_SUBTLE, FONT_BODY, FONT_DISPLAY, FONT_LABEL,
-    FONT_MONO, RADIUS_MD, RADIUS_XL, SZ_BODY, SZ_HERO, SZ_LABEL, SZ_MONO, SZ_SECONDARY,
-    SZ_SECTION, TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_style,
+    FONT_MONO, RADIUS_MD, RADIUS_XL, SZ_BODY, SZ_HERO, SZ_LABEL, SZ_MONO, SZ_SECONDARY, SZ_SECTION,
+    TEXT_ON_LIGHT, TEXT_PRIMARY, TEXT_SECONDARY, card_style,
 };
 
 #[allow(clippy::too_many_arguments)]
@@ -54,7 +54,11 @@ pub fn view<'a>(
     .width(Length::Fill);
 
     // Row 1: App Identity (5) + Installed Version (3) + Installation Date (4)
-    let row1_h = if compact { Length::Shrink } else { Length::Fixed(186.0) };
+    let row1_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(186.0)
+    };
     let subtle_border = Color::from_rgba(0.09, 0.09, 0.09, 0.15);
 
     let app_card = container(
@@ -95,7 +99,10 @@ pub fn view<'a>(
                 .height(1)
                 .style(move |_| card_style(subtle_border, 0.0)),
             row![
-                text(&ctx.app_id).font(FONT_MONO).size(SZ_MONO).color(TEXT_ON_LIGHT),
+                text(&ctx.app_id)
+                    .font(FONT_MONO)
+                    .size(SZ_MONO)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 text(format!("{} CHANNEL", ctx.channel.to_uppercase()))
                     .font(FONT_LABEL)
@@ -116,14 +123,20 @@ pub fn view<'a>(
     let version_card = container(
         column![
             row![
-                text("INSTALLED VERSION").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_ON_LIGHT),
+                text("INSTALLED VERSION")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 Icon::PackageCheck.render(16.0, TEXT_ON_LIGHT),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text(&ctx.version).font(FONT_DISPLAY).size(SZ_HERO).color(TEXT_ON_LIGHT),
+                text(&ctx.version)
+                    .font(FONT_DISPLAY)
+                    .size(SZ_HERO)
+                    .color(TEXT_ON_LIGHT),
                 text(format!("Build 2026.12.31 • {}", std::env::consts::ARCH))
                     .font(FONT_MONO)
                     .size(SZ_MONO)
@@ -136,7 +149,10 @@ pub fn view<'a>(
                 .height(1)
                 .style(move |_| card_style(subtle_border, 0.0)),
             row![
-                text("Latest").font(FONT_BODY).size(SZ_LABEL).color(TEXT_ON_LIGHT),
+                text("Latest")
+                    .font(FONT_BODY)
+                    .size(SZ_LABEL)
+                    .color(TEXT_ON_LIGHT),
                 Space::with_width(Length::Fill),
                 text(format!("v{latest_ver} available"))
                     .font(FONT_MONO)
@@ -156,14 +172,20 @@ pub fn view<'a>(
     let date_card = container(
         column![
             row![
-                text("INSTALLATION DATE").font(FONT_LABEL).size(SZ_LABEL).color(TEXT_SECONDARY),
+                text("INSTALLATION DATE")
+                    .font(FONT_LABEL)
+                    .size(SZ_LABEL)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 Icon::Info.render(16.0, ACCENT_YELLOW),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
             column![
-                text("DEC 31, 2026").font(FONT_DISPLAY).size(SZ_SECONDARY).color(TEXT_PRIMARY),
+                text("DEC 31, 2026")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECONDARY)
+                    .color(TEXT_PRIMARY),
                 text("14:22:08 UTC • 3.8s install")
                     .font(FONT_MONO)
                     .size(SZ_MONO)
@@ -174,8 +196,14 @@ pub fn view<'a>(
             row![
                 container(
                     column![
-                        text("Last Verified").font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
-                        text("Just now").font(FONT_MONO).size(SZ_MONO).color(ACCENT_MINT),
+                        text("Last Verified")
+                            .font(FONT_BODY)
+                            .size(SZ_LABEL)
+                            .color(TEXT_SECONDARY),
+                        text("Just now")
+                            .font(FONT_MONO)
+                            .size(SZ_MONO)
+                            .color(ACCENT_MINT),
                     ]
                     .spacing(2),
                 )
@@ -184,7 +212,10 @@ pub fn view<'a>(
                 .style(|_| card_style(BG_SURFACE, RADIUS_MD)),
                 container(
                     column![
-                        text("Disk Size").font(FONT_BODY).size(SZ_LABEL).color(TEXT_SECONDARY),
+                        text("Disk Size")
+                            .font(FONT_BODY)
+                            .size(SZ_LABEL)
+                            .color(TEXT_SECONDARY),
                         text(&ctx.extract_size_label)
                             .font(FONT_MONO)
                             .size(SZ_MONO)
@@ -207,7 +238,9 @@ pub fn view<'a>(
     .style(|_| card_style(BG_BASE, RADIUS_XL));
 
     let row1: Element<'a, Message> = if compact {
-        column![app_card, version_card, date_card].spacing(16).into()
+        column![app_card, version_card, date_card]
+            .spacing(16)
+            .into()
     } else {
         row![
             container(app_card).width(Length::FillPortion(5)),
@@ -219,7 +252,11 @@ pub fn view<'a>(
     };
 
     // Row 2: Deployment Details (7) + Integrations & Actions (5)
-    let row2_h = if compact { Length::Shrink } else { Length::Fixed(326.0) };
+    let row2_h = if compact {
+        Length::Shrink
+    } else {
+        Length::Fixed(326.0)
+    };
     let scope_label = match scope {
         InstallScope::User => "Per-User (No Admin)",
         InstallScope::Machine => "System-Wide",
@@ -230,7 +267,10 @@ pub fn view<'a>(
             BG_SURFACE,
             10,
             row![
-                text(label).font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                text(label)
+                    .font(FONT_BODY)
+                    .size(SZ_BODY)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 text(val).font(FONT_MONO).size(SZ_MONO).color(val_color),
             ]
@@ -241,15 +281,23 @@ pub fn view<'a>(
     let deployment_card = container(
         column![
             row![
-                text("DEPLOYMENT DETAILS").font(FONT_DISPLAY).size(SZ_SECTION).color(TEXT_PRIMARY),
+                text("DEPLOYMENT DETAILS")
+                    .font(FONT_DISPLAY)
+                    .size(SZ_SECTION)
+                    .color(TEXT_PRIMARY),
                 Space::with_width(Length::Fill),
-                button(text("Full Manifest").font(FONT_BODY).size(SZ_LABEL).color(ACCENT_PERIWINKLE))
-                    .padding(0)
-                    .style(|_, _| button::Style {
-                        background: None,
-                        ..Default::default()
-                    })
-                    .on_press(Message::SelectTab(ScreenTab::AppDetails)),
+                button(
+                    text("Full Manifest")
+                        .font(FONT_BODY)
+                        .size(SZ_LABEL)
+                        .color(ACCENT_PERIWINKLE)
+                )
+                .padding(0)
+                .style(|_, _| button::Style {
+                    background: None,
+                    ..Default::default()
+                })
+                .on_press(Message::SelectTab(ScreenTab::AppDetails)),
             ]
             .align_y(Alignment::Center),
             Space::with_height(Length::Fill),
@@ -258,7 +306,10 @@ pub fn view<'a>(
                 detail_row("Install Scope", scope_label.into(), TEXT_PRIMARY),
                 detail_row(
                     "Tracked Artifacts",
-                    format!("{} files • {} unpacked", ctx.file_count, ctx.extract_size_label),
+                    format!(
+                        "{} files • {} unpacked",
+                        ctx.file_count, ctx.extract_size_label
+                    ),
                     TEXT_PRIMARY,
                 ),
                 detail_row(
@@ -292,7 +343,10 @@ pub fn view<'a>(
             BG_SURFACE,
             10,
             row![
-                text(label).font(FONT_BODY).size(SZ_BODY).color(TEXT_SECONDARY),
+                text(label)
+                    .font(FONT_BODY)
+                    .size(SZ_BODY)
+                    .color(TEXT_SECONDARY),
                 Space::with_width(Length::Fill),
                 text(txt).font(FONT_MONO).size(SZ_MONO).color(color),
             ]
@@ -352,7 +406,11 @@ pub fn view<'a>(
                 )
                 .width(Length::Fill)
                 .padding([10, 16])
-                .style(crate::theme::pill_button_style(BG_SURFACE, ACCENT_CORAL, BG_HOVER))
+                .style(crate::theme::pill_button_style(
+                    BG_SURFACE,
+                    ACCENT_CORAL,
+                    BG_HOVER
+                ))
                 .on_press(Message::OpenUninstallModal),
             ]
             .spacing(8),
