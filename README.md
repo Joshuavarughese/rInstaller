@@ -11,7 +11,7 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](Cargo.toml)
 [![Platforms: Windows & Linux](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-informational.svg)](docs/PACKAGING.md)
 
-[Packaging Guide](docs/PACKAGING.md) • [`rinstaller.toml` Reference](docs/TOML_REFERENCE.md) • [AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)
+[HTML Docs](docs/index.html) • [Packaging Guide](docs/PACKAGING.md) • [`rinstaller.toml` Reference](docs/TOML_REFERENCE.md) • [AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)
 
 </div>
 
