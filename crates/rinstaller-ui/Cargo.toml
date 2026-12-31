@@ -1,0 +1,16 @@
+[package]
+name = "rinstaller-ui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "UI abstraction (CLI/silent + iced GUI) for rInstaller"
+
+[features]
+default = ["cli"]
+cli = []
+gui = ["dep:iced"]
+
+[dependencies]
+iced = { version = "0.13", default-features = false, features = ["tiny-skia"], optional = true }
+rinstaller-core.workspace = true
+thiserror.workspace = true

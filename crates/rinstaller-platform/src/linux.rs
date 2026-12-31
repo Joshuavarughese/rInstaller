@@ -1,0 +1,115 @@
+use std::fs;
+use std::path::{Path, PathBuf};
+
+use rinstaller_core::manifest::InstallScope;
+
+use crate::error::{PlatformError, Result};
+use crate::{AppRegistration, PlatformPaths, RegistrationArtifacts};
+
+/// Generates XDG `.desktop` entry content for a Linux application.
+pub fn format_desktop_entry(reg: &AppRegistration) -> String {
+    let mut out = String::new();
+    out.push_str("[Desktop Entry]\n");
+    out.push_str("Type=Application\n");
+    out.push_str(&format!("Name={}\n", reg.app_name));
+    out.push_str(&format!("Exec=\"{}\"\n", reg.entrypoint_path.display()));
+    if let Some(icon) = &reg.icon_path {
+        out.push_str(&format!("Icon={}\n", icon.display()));
+    }
+    out.push_str(&format!("Path={}\n", reg.install_dir.display()));
+    out.push_str("Terminal=false\n");
+    out.push_str("Categories=Utility;\n");
+    out
+}
+
+pub fn resolve_paths(app_id: &str, scope: InstallScope) -> Result<PlatformPaths> {
+    let home = std::env::var_os("HOME")
+        .map(PathBuf::from)
+        .ok_or_else(|| PlatformError::MissingEnv("HOME".into()))?;
+
+    match scope {
+        InstallScope::User => {
+            let data_home = std::env::var_os("XDG_DATA_HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home.join(".local/share"));
+            let config_home = std::env::var_os("XDG_CONFIG_HOME")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home.join(".config"));
+            let desktop_dir = std::env::var_os("XDG_DESKTOP_DIR")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| home.join("Desktop"));
+
+            Ok(PlatformPaths {
+                install_dir: data_home.join("rinstaller").join(app_id),
+                bin_dir: home.join(".local/bin"),
+                config_dir: config_home.join(app_id),
+                data_dir: data_home.join(app_id),
+                desktop_dir,
+                menu_dir: data_home.join("applications"),
+            })
+        }
+        InstallScope::Machine => Ok(PlatformPaths {
+            install_dir: PathBuf::from("/opt").join(app_id),
+            bin_dir: PathBuf::from("/usr/local/bin"),
+            config_dir: PathBuf::from("/etc").join(app_id),
+            data_dir: PathBuf::from("/usr/local/share").join(app_id),
+            desktop_dir: PathBuf::from("/usr/share/applications"),
+            menu_dir: PathBuf::from("/usr/share/applications"),
+        }),
+    }
+}
+
+pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<RegistrationArtifacts> {
+    let mut artifacts = RegistrationArtifacts::default();
+
+    if reg.add_to_path
+        && let Some(bin_name) = reg.entrypoint_path.file_name()
+    {
+        fs::create_dir_all(&paths.bin_dir)?;
+        let link_path = paths.bin_dir.join(bin_name);
+        #[cfg(unix)]
+        {
+            if link_path.exists() || link_path.symlink_metadata().is_ok() {
+                let _ = fs::remove_file(&link_path);
+            }
+            std::os::unix::fs::symlink(&reg.entrypoint_path, &link_path)?;
+            artifacts.symlinks.push(link_path.to_string_lossy().into_owned());
+        }
+        #[cfg(not(unix))]
+        let _ = link_path;
+    }
+
+    let desktop_content = format_desktop_entry(reg);
+    let desktop_filename = format!("{}.desktop", reg.app_id);
+
+    if reg.create_menu_shortcut {
+        fs::create_dir_all(&paths.menu_dir)?;
+        let menu_file = paths.menu_dir.join(&desktop_filename);
+        fs::write(&menu_file, &desktop_content)?;
+        artifacts.shortcuts.push(menu_file.to_string_lossy().into_owned());
+    }
+
+    if reg.create_desktop_shortcut && paths.desktop_dir.is_dir() && paths.desktop_dir != paths.menu_dir {
+        let desktop_file = paths.desktop_dir.join(&desktop_filename);
+        fs::write(&desktop_file, &desktop_content)?;
+        artifacts.shortcuts.push(desktop_file.to_string_lossy().into_owned());
+    }
+
+    Ok(artifacts)
+}
+
+pub fn unregister_app(artifacts: &RegistrationArtifacts) -> Result<()> {
+    for shortcut in &artifacts.shortcuts {
+        let p = Path::new(shortcut);
+        if p.exists() {
+            let _ = fs::remove_file(p);
+        }
+    }
+    for link in &artifacts.symlinks {
+        let p = Path::new(link);
+        if p.symlink_metadata().is_ok() {
+            let _ = fs::remove_file(p);
+        }
+    }
+    Ok(())
+}

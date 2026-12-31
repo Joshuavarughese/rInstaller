@@ -1,0 +1,240 @@
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use rinstaller_core::manifest::InstallScope;
+
+use crate::error::{PlatformError, Result};
+use crate::{AppRegistration, PlatformPaths, RegistrationArtifacts};
+
+pub fn resolve_paths(app_name: &str, scope: InstallScope) -> Result<PlatformPaths> {
+    match scope {
+        InstallScope::User => {
+            let local_app_data = std::env::var_os("LOCALAPPDATA")
+                .map(PathBuf::from)
+                .ok_or_else(|| PlatformError::MissingEnv("LOCALAPPDATA".into()))?;
+            let app_data = std::env::var_os("APPDATA")
+                .map(PathBuf::from)
+                .ok_or_else(|| PlatformError::MissingEnv("APPDATA".into()))?;
+            let user_profile = std::env::var_os("USERPROFILE")
+                .map(PathBuf::from)
+                .ok_or_else(|| PlatformError::MissingEnv("USERPROFILE".into()))?;
+
+            let install_dir = local_app_data.join("Programs").join(app_name);
+            Ok(PlatformPaths {
+                bin_dir: install_dir.clone(),
+                install_dir,
+                config_dir: app_data.join(app_name),
+                data_dir: local_app_data.join(app_name),
+                desktop_dir: user_profile.join("Desktop"),
+                menu_dir: app_data.join("Microsoft/Windows/Start Menu/Programs"),
+            })
+        }
+        InstallScope::Machine => {
+            let program_files = std::env::var_os("ProgramFiles")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(r"C:\Program Files"));
+            let program_data = std::env::var_os("ProgramData")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(r"C:\ProgramData"));
+            let public_dir = std::env::var_os("PUBLIC")
+                .map(PathBuf::from)
+                .unwrap_or_else(|| PathBuf::from(r"C:\Users\Public"));
+
+            let install_dir = program_files.join(app_name);
+            Ok(PlatformPaths {
+                bin_dir: install_dir.clone(),
+                install_dir,
+                config_dir: program_data.join(app_name),
+                data_dir: program_data.join(app_name),
+                desktop_dir: public_dir.join("Desktop"),
+                menu_dir: program_data.join("Microsoft/Windows/Start Menu/Programs"),
+            })
+        }
+    }
+}
+
+/// Builds the PowerShell script used to create a Windows `.lnk` shortcut.
+pub fn format_shortcut_ps(
+    lnk_path: &Path,
+    target_path: &Path,
+    working_dir: &Path,
+    icon_path: Option<&Path>,
+) -> String {
+    let lnk = escape_ps(&lnk_path.to_string_lossy());
+    let target = escape_ps(&target_path.to_string_lossy());
+    let work = escape_ps(&working_dir.to_string_lossy());
+    let mut script = format!(
+        "$ws = New-Object -ComObject WScript.Shell; \
+         $s = $ws.CreateShortcut('{lnk}'); \
+         $s.TargetPath = '{target}'; \
+         $s.WorkingDirectory = '{work}'; "
+    );
+    if let Some(icon) = icon_path {
+        let icon_esc = escape_ps(&icon.to_string_lossy());
+        script.push_str(&format!("$s.IconLocation = '{icon_esc}'; "));
+    }
+    script.push_str("$s.Save()");
+    script
+}
+
+fn escape_ps(input: &str) -> String {
+    input.replace('\'', "''")
+}
+
+fn run_powershell(script: &str) -> Result<()> {
+    let out = Command::new("powershell")
+        .args(["-NoProfile", "-NonInteractive", "-Command", script])
+        .output()?;
+    if !out.status.success() {
+        return Err(PlatformError::CommandFailed {
+            command: "powershell".into(),
+            message: String::from_utf8_lossy(&out.stderr).into_owned(),
+        });
+    }
+    Ok(())
+}
+
+fn uninstall_reg_key(app_id: &str, scope: InstallScope) -> String {
+    let root = match scope {
+        InstallScope::User => "HKCU",
+        InstallScope::Machine => "HKLM",
+    };
+    format!(r"{root}\Software\Microsoft\Windows\CurrentVersion\Uninstall\{app_id}")
+}
+
+fn reg_add(key: &str, value_name: &str, data: &str) -> Result<()> {
+    let out = Command::new("reg")
+        .args(["add", key, "/v", value_name, "/t", "REG_SZ", "/d", data, "/f"])
+        .output()?;
+    if !out.status.success() {
+        return Err(PlatformError::CommandFailed {
+            command: "reg add".into(),
+            message: String::from_utf8_lossy(&out.stderr).into_owned(),
+        });
+    }
+    Ok(())
+}
+
+pub fn register_app(reg: &AppRegistration, paths: &PlatformPaths) -> Result<RegistrationArtifacts> {
+    let mut artifacts = RegistrationArtifacts::default();
+
+    if reg.create_menu_shortcut {
+        std::fs::create_dir_all(&paths.menu_dir)?;
+        let lnk = paths.menu_dir.join(format!("{}.lnk", reg.app_name));
+        let ps = format_shortcut_ps(&lnk, &reg.entrypoint_path, &reg.install_dir, reg.icon_path.as_deref());
+        run_powershell(&ps)?;
+        artifacts.shortcuts.push(lnk.to_string_lossy().into_owned());
+    }
+
+    if reg.create_desktop_shortcut && paths.desktop_dir.is_dir() {
+        let lnk = paths.desktop_dir.join(format!("{}.lnk", reg.app_name));
+        let ps = format_shortcut_ps(&lnk, &reg.entrypoint_path, &reg.install_dir, reg.icon_path.as_deref());
+        run_powershell(&ps)?;
+        artifacts.shortcuts.push(lnk.to_string_lossy().into_owned());
+    }
+
+    // Register in Windows Add/Remove Programs
+    let reg_key = uninstall_reg_key(&reg.app_id, reg.scope);
+    reg_add(&reg_key, "DisplayName", &reg.app_name)?;
+    reg_add(&reg_key, "DisplayVersion", &reg.version)?;
+    reg_add(
+        &reg_key,
+        "InstallLocation",
+        &reg.install_dir.to_string_lossy(),
+    )?;
+    reg_add(
+        &reg_key,
+        "UninstallString",
+        &format!("\"{}\" uninstall", reg.uninstaller_path.display()),
+    )?;
+    if let Some(pub_name) = &reg.publisher {
+        reg_add(&reg_key, "Publisher", pub_name)?;
+    }
+    if let Some(icon) = &reg.icon_path {
+        reg_add(&reg_key, "DisplayIcon", &icon.to_string_lossy())?;
+    }
+    artifacts.registry_keys.push(reg_key);
+
+    if reg.add_to_path {
+        let entry_dir = reg
+            .entrypoint_path
+            .parent()
+            .unwrap_or(&reg.install_dir)
+            .to_string_lossy()
+            .into_owned();
+        let target = match reg.scope {
+            InstallScope::User => "User",
+            InstallScope::Machine => "Machine",
+        };
+        let esc = escape_ps(&entry_dir);
+        let ps = format!(
+            "$p = [Environment]::GetEnvironmentVariable('Path', '{target}'); \
+             $parts = ($p -split ';') | Where-Object {{ $_ -ne '' }}; \
+             if ($parts -notcontains '{esc}') {{ \
+               $newPath = ($parts + '{esc}') -join ';'; \
+               [Environment]::SetEnvironmentVariable('Path', $newPath, '{target}') \
+             }}"
+        );
+        run_powershell(&ps)?;
+        artifacts.path_entries.push(entry_dir);
+    }
+
+    Ok(artifacts)
+}
+
+pub fn unregister_app(artifacts: &RegistrationArtifacts, scope: InstallScope) -> Result<()> {
+    for shortcut in &artifacts.shortcuts {
+        let p = Path::new(shortcut);
+        if p.exists() {
+            let _ = std::fs::remove_file(p);
+        }
+    }
+
+    for key in &artifacts.registry_keys {
+        let _ = Command::new("reg").args(["delete", key, "/f"]).output();
+    }
+
+    let target = match scope {
+        InstallScope::User => "User",
+        InstallScope::Machine => "Machine",
+    };
+    for entry in &artifacts.path_entries {
+        let esc = escape_ps(entry);
+        let ps = format!(
+            "$p = [Environment]::GetEnvironmentVariable('Path', '{target}'); \
+             $parts = ($p -split ';') | Where-Object {{ $_ -ne '' -and $_ -ne '{esc}' }}; \
+             [Environment]::SetEnvironmentVariable('Path', ($parts -join ';'), '{target}')"
+        );
+        let _ = run_powershell(&ps);
+    }
+
+    Ok(())
+}
+
+/// Replaces a potentially running Windows executable by renaming the old file to `.old`
+/// before moving the replacement into place.
+pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
+    if target.exists() {
+        let backup = target.with_extension("old");
+        if backup.exists() {
+            let _ = std::fs::remove_file(&backup);
+        }
+        std::fs::rename(target, &backup)?;
+    }
+    if let Some(parent) = target.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    std::fs::rename(replacement, target)?;
+    Ok(())
+}
+
+/// Spawns a detached `cmd` process that waits briefly for the uninstaller to exit
+/// and then deletes `install_dir`.
+pub fn schedule_self_delete(install_dir: &Path) -> Result<()> {
+    let dir_str = install_dir.to_string_lossy().replace('"', "");
+    let cmd_arg = format!("timeout /t 2 /nobreak > nul & rmdir /s /q \"{dir_str}\"");
+    Command::new("cmd")
+        .args(["/C", &cmd_arg])
+        .spawn()?;
+    Ok(())
+}

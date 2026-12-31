@@ -1,0 +1,10 @@
+[package]
+name = "rinstaller-platform"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Cross-platform OS abstraction (Windows and Linux) for rInstaller"
+
+[dependencies]
+rinstaller-core.workspace = true
+thiserror.workspace = true

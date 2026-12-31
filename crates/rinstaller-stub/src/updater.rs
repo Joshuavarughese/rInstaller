@@ -1,0 +1,379 @@
+use std::collections::HashMap;
+use std::fs;
+use std::io::Read;
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use rinstaller_core::crypto::{sha256_file, verify_signature};
+use rinstaller_core::diff::UpdatePlan;
+use rinstaller_core::manifest::{FileEntry, ReleaseManifest, TargetRelease, UpdaterConfig};
+use rinstaller_core::receipt::{InstallReceipt, InstalledFile};
+use rinstaller_core::rpkg::decompress_and_verify_chunk;
+use rinstaller_platform::replace_binary;
+use rinstaller_ui::{UiBackend, UiStage};
+use serde::Serialize;
+
+use crate::installer::{receipt_path, verify_installation};
+
+#[derive(Debug, Serialize)]
+pub struct UpdateCheckJson {
+    pub update_available: bool,
+    pub current_version: String,
+    pub latest_version: String,
+    pub download_bytes: u64,
+    pub total_bytes: u64,
+    pub changed_files: usize,
+    pub unchanged_files: usize,
+}
+
+pub struct UpdateCheckResult {
+    pub receipt: InstallReceipt,
+    pub release: ReleaseManifest,
+    pub target: TargetRelease,
+    pub plan: UpdatePlan,
+    pub update_available: bool,
+}
+
+pub fn default_target() -> String {
+    format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)
+}
+
+fn manifest_url(cfg: &UpdaterConfig) -> String {
+    format!(
+        "https://github.com/{}/releases/latest/download/rinstaller-release.json",
+        cfg.repo
+    )
+}
+
+fn asset_download_url(cfg: &UpdaterConfig, version: &semver::Version, asset: &str) -> String {
+    format!(
+        "https://github.com/{}/releases/download/v{}/{}",
+        cfg.repo, version, asset
+    )
+}
+
+pub fn fetch_release_manifest(
+    cfg: &UpdaterConfig,
+) -> Result<ReleaseManifest, Box<dyn std::error::Error>> {
+    if cfg.provider != "github" {
+        return Err(format!("unsupported updater provider '{}'", cfg.provider).into());
+    }
+
+    let url = manifest_url(cfg);
+    let resp = ureq::get(&url)
+        .set("User-Agent", "rInstaller-Updater/0.1")
+        .call()?;
+    let body = resp.into_string()?;
+    let manifest: ReleaseManifest = serde_json::from_str(&body)?;
+
+    if let Some(pub_key) = &cfg.public_key {
+        let sig = manifest
+            .signature
+            .as_deref()
+            .ok_or("updater requires signed release, but release has no signature")?;
+        let canonical = manifest.canonical_signing_bytes()?;
+        verify_signature(pub_key, &canonical, sig)?;
+    }
+
+    Ok(manifest)
+}
+
+pub fn check_update(
+    install_dir: &Path,
+    target_override: Option<&str>,
+) -> Result<UpdateCheckResult, Box<dyn std::error::Error>> {
+    let receipt = InstallReceipt::load(&receipt_path(install_dir))?;
+    let updater = receipt
+        .updater
+        .as_ref()
+        .ok_or("no [updater] configuration recorded in install-receipt.json")?;
+
+    let release = fetch_release_manifest(updater)?;
+    let target_key = target_override
+        .map(str::to_string)
+        .unwrap_or_else(default_target);
+
+    let target = release
+        .targets
+        .get(&target_key)
+        .ok_or_else(|| format!("release does not contain target '{target_key}'"))?
+        .clone();
+
+    let update_available = release.version > receipt.version;
+    let plan = UpdatePlan::compute(&receipt.files, &target.files);
+
+    Ok(UpdateCheckResult {
+        receipt,
+        release,
+        target,
+        plan,
+        update_available,
+    })
+}
+
+/// Downloads only the needed files from `.rpkg` using HTTP `Range` requests,
+/// decompressing and verifying each file's SHA-256 into `staging_dir`.
+fn download_entries_incremental(
+    asset_url: &str,
+    entries: &[FileEntry],
+    coalesced_ranges: &[(u64, u64)],
+    staging_dir: &Path,
+    ui: &dyn UiBackend,
+) -> Result<(), Box<dyn std::error::Error>> {
+    if entries.is_empty() {
+        return Ok(());
+    }
+
+    let mut range_buffers: Vec<(u64, Vec<u8>)> = Vec::with_capacity(coalesced_ranges.len());
+    let total_ranges = coalesced_ranges.len() as u64;
+
+    for (idx, &(start, end)) in coalesced_ranges.iter().enumerate() {
+        ui.on_progress(
+            (idx + 1) as u64,
+            total_ranges,
+            &format!("Fetching range bytes={start}-{end}"),
+        );
+        let range_header = format!("bytes={start}-{end}");
+        let resp = ureq::get(asset_url)
+            .set("User-Agent", "rInstaller-Updater/0.1")
+            .set("Range", &range_header)
+            .call()?;
+
+        let status = resp.status();
+        let mut bytes = Vec::new();
+        resp.into_reader().read_to_end(&mut bytes)?;
+
+        if status == 200 {
+            // Server ignored Range and returned the full bundle; slice from offset 0.
+            range_buffers.clear();
+            range_buffers.push((0, bytes));
+            break;
+        }
+        range_buffers.push((start, bytes));
+    }
+
+    ui.on_stage(
+        UiStage::Verifying,
+        &format!("Verifying SHA-256 checksums for {} downloaded files", entries.len()),
+    );
+
+    for entry in entries {
+        let chunk = extract_slice_from_ranges(&range_buffers, entry.offset, entry.compressed_size)
+            .ok_or_else(|| format!("missing downloaded byte range for '{}'", entry.path))?;
+        let out_path = staging_dir.join(&entry.path);
+        decompress_and_verify_chunk(chunk, entry, &out_path)?;
+    }
+
+    Ok(())
+}
+
+fn extract_slice_from_ranges<'a>(
+    ranges: &'a [(u64, Vec<u8>)],
+    offset: u64,
+    len: u64,
+) -> Option<&'a [u8]> {
+    let end = offset + len;
+    for (buf_start, buf) in ranges {
+        let buf_end = buf_start + buf.len() as u64;
+        if offset >= *buf_start && end <= buf_end {
+            let rel_start = (offset - *buf_start) as usize;
+            let rel_end = (end - *buf_start) as usize;
+            return Some(&buf[rel_start..rel_end]);
+        }
+    }
+    None
+}
+
+pub fn apply_update(
+    install_dir: &Path,
+    target_override: Option<&str>,
+    ui: &dyn UiBackend,
+) -> Result<(), Box<dyn std::error::Error>> {
+    ui.on_stage(UiStage::CheckingUpdate, "Querying GitHub Releases");
+    let check = check_update(install_dir, target_override)?;
+
+    if !check.update_available {
+        ui.on_complete(&format!(
+            "{} is already up to date (v{})",
+            check.receipt.app_name, check.receipt.version
+        ));
+        return Ok(());
+    }
+
+    let dl_bytes = check.plan.download_compressed_bytes();
+    let total_bytes = check.plan.total_compressed_bytes();
+    if !ui.confirm(&format!(
+        "Update {} from v{} to v{}? (Downloading {} bytes of {} total; {} unchanged files skipped)",
+        check.receipt.app_name,
+        check.receipt.version,
+        check.release.version,
+        dl_bytes,
+        total_bytes,
+        check.plan.unchanged.len()
+    )) {
+        return Err("update cancelled by user".into());
+    }
+
+    let updater = check.receipt.updater.as_ref().unwrap();
+    let asset_url = asset_download_url(updater, &check.release.version, &check.target.bundle_asset);
+
+    let staging_dir = install_dir.join(".staging");
+    let backup_dir = install_dir.join(".backup");
+    let _ = fs::remove_dir_all(&staging_dir);
+    let _ = fs::remove_dir_all(&backup_dir);
+    fs::create_dir_all(&staging_dir)?;
+    fs::create_dir_all(&backup_dir)?;
+
+    ui.on_stage(
+        UiStage::Downloading,
+        &format!("Downloading {} changed files ({} bytes)", check.plan.download.len(), dl_bytes),
+    );
+    let ranges = check.plan.coalesced_ranges(64 * 1024);
+    download_entries_incremental(&asset_url, &check.plan.download, &ranges, &staging_dir, ui)?;
+
+    // Handle moved/renamed files locally (0 bytes downloaded)
+    for (old_rel, new_entry) in &check.plan.moved {
+        let old_disk = install_dir.join(old_rel);
+        let staged = staging_dir.join(&new_entry.path);
+        if let Some(parent) = staged.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::copy(&old_disk, &staged)?;
+        let (sha, _) = sha256_file(&staged)?;
+        if sha != new_entry.sha256 {
+            return Err(format!("local moved file checksum mismatch for '{}'", new_entry.path).into());
+        }
+    }
+
+    ui.on_stage(UiStage::Installing, "Applying atomic file swap");
+    let mut swapped: Vec<String> = Vec::new();
+    let swap_result: Result<(), Box<dyn std::error::Error>> = (|| {
+        for entry in check.plan.download.iter().chain(check.plan.moved.iter().map(|(_, e)| e)) {
+            let dst = install_dir.join(&entry.path);
+            if dst.exists() {
+                let bak = backup_dir.join(&entry.path);
+                if let Some(parent) = bak.parent() {
+                    fs::create_dir_all(parent)?;
+                }
+                fs::copy(&dst, &bak)?;
+            }
+            let src = staging_dir.join(&entry.path);
+            replace_binary(&dst, &src)?;
+            swapped.push(entry.path.clone());
+        }
+
+        for old_rel in &check.plan.remove {
+            let old_disk = install_dir.join(old_rel);
+            if old_disk.exists() {
+                let bak = backup_dir.join(old_rel);
+                if let Some(parent) = bak.parent() {
+                    fs::create_dir_all(parent)?;
+                }
+                let _ = fs::copy(&old_disk, &bak);
+                fs::remove_file(&old_disk)?;
+            }
+        }
+        Ok(())
+    })();
+
+    if let Err(err) = swap_result {
+        ui.on_stage(UiStage::RollingBack, "Restoring previous files from backup");
+        for rel in &swapped {
+            let bak = backup_dir.join(rel);
+            let dst = install_dir.join(rel);
+            if bak.exists() {
+                let _ = replace_binary(&dst, &bak);
+            }
+        }
+        let _ = fs::remove_dir_all(&staging_dir);
+        return Err(err);
+    }
+
+    let mut updated_receipt = check.receipt.clone();
+    updated_receipt.version = check.release.version.clone();
+    updated_receipt.entrypoint = check.target.entrypoint;
+    updated_receipt.installed_at = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .unwrap_or_default()
+        .as_secs();
+    updated_receipt.files = check
+        .target
+        .files
+        .into_iter()
+        .map(|f| InstalledFile {
+            path: f.path,
+            sha256: f.sha256,
+            size: f.size,
+            executable: f.executable,
+        })
+        .collect();
+    updated_receipt.save(&receipt_path(install_dir))?;
+
+    let _ = fs::remove_dir_all(&staging_dir);
+    let _ = fs::remove_dir_all(&backup_dir);
+
+    ui.on_stage(UiStage::Complete, "");
+    ui.on_complete(&format!(
+        "Updated {} to v{}",
+        updated_receipt.app_name, updated_receipt.version
+    ));
+    Ok(())
+}
+
+pub fn repair_installation(
+    install_dir: &Path,
+    target_override: Option<&str>,
+    ui: &dyn UiBackend,
+) -> Result<(), Box<dyn std::error::Error>> {
+    let report = verify_installation(install_dir, ui)?;
+    if report.missing.is_empty() && report.corrupted.is_empty() {
+        ui.on_complete(&format!("All {} files passed SHA-256 verification", report.total));
+        return Ok(());
+    }
+
+    let receipt = InstallReceipt::load(&receipt_path(install_dir))?;
+    let updater = receipt
+        .updater
+        .as_ref()
+        .ok_or("cannot repair without [updater] configuration")?;
+    let release = fetch_release_manifest(updater)?;
+    let target_key = target_override
+        .map(str::to_string)
+        .unwrap_or_else(default_target);
+    let target = release
+        .targets
+        .get(&target_key)
+        .ok_or_else(|| format!("release does not contain target '{target_key}'"))?;
+
+    let by_path: HashMap<&str, &FileEntry> = target.files.iter().map(|f| (f.path.as_str(), f)).collect();
+    let mut to_repair = Vec::new();
+    for bad in report.missing.iter().chain(report.corrupted.iter()) {
+        if let Some(entry) = by_path.get(bad.path.as_str()) {
+            to_repair.push((*entry).clone());
+        }
+    }
+
+    let plan = UpdatePlan {
+        download: to_repair.clone(),
+        ..Default::default()
+    };
+    let ranges = plan.coalesced_ranges(64 * 1024);
+    let asset_url = asset_download_url(updater, &receipt.version, &target.bundle_asset);
+
+    let staging_dir = install_dir.join(".staging");
+    let _ = fs::remove_dir_all(&staging_dir);
+    fs::create_dir_all(&staging_dir)?;
+
+    ui.on_stage(UiStage::Downloading, &format!("Repairing {} files", to_repair.len()));
+    download_entries_incremental(&asset_url, &to_repair, &ranges, &staging_dir, ui)?;
+
+    for entry in &to_repair {
+        let src = staging_dir.join(&entry.path);
+        let dst = install_dir.join(&entry.path);
+        replace_binary(&dst, &src)?;
+    }
+    let _ = fs::remove_dir_all(&staging_dir);
+
+    ui.on_complete(&format!("Repaired {} files", to_repair.len()));
+    Ok(())
+}

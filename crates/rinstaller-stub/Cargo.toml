@@ -1,0 +1,22 @@
+[package]
+name = "rinstaller-stub"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Self-extracting installer, uninstaller, and incremental updater runtime for rInstaller"
+
+[features]
+default = ["cli"]
+cli = ["rinstaller-ui/cli"]
+gui = ["rinstaller-ui/gui"]
+
+[dependencies]
+clap.workspace = true
+rinstaller-core.workspace = true
+rinstaller-platform.workspace = true
+rinstaller-ui.workspace = true
+semver.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+ureq.workspace = true
