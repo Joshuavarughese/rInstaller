@@ -37,7 +37,7 @@ pub const FONT_MONO: Font = Font {
 };
 
 // Global renderer scale factor (adjustable live via .scale_factor in gui.rs)
-pub const DEFAULT_UI_SCALE: f32 = 1.0;
+pub const DEFAULT_UI_SCALE: f32 = 0.85;
 
 // Crisp native desktop type scale (~0.88x of 1536px web canvas tokens)
 pub const SZ_DISPLAY: f32 = 28.0;

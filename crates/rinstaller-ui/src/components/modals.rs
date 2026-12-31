@@ -818,7 +818,7 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
     .on_press(on_copy);
 
     let mut right_actions = row![
-        pill_button(None, "DISMISS", TEXT_PRIMARY, BG_SURFACE, BG_HOVER, Some(on_dismiss)),
+        pill_button(None, "DISMISS", BG_SURFACE, TEXT_PRIMARY, BG_HOVER, Some(on_dismiss)),
     ]
     .spacing(12)
     .align_y(Alignment::Center);
@@ -827,8 +827,8 @@ pub fn view_error_modal<'a, M: Clone + 'a>(
         right_actions = right_actions.push(pill_button(
             Some((Icon::RefreshCw, TEXT_PRIMARY)),
             "RETRY",
-            TEXT_PRIMARY,
             ACCENT_BLUE,
+            TEXT_PRIMARY,
             BG_HOVER,
             Some(retry_msg),
         ));

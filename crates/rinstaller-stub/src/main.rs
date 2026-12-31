@@ -1,9 +1,11 @@
 #![cfg_attr(all(not(debug_assertions), feature = "gui"), windows_subsystem = "windows")]
 
+use std::path::PathBuf;
+
 use clap::{Parser, Subcommand};
 use rinstaller_core::manifest::InstallScope;
 use rinstaller_core::rpkg::read_sfx_footer;
-use rinstaller_stub::installer::install_from_sfx;
+use rinstaller_stub::installer::{InstallOptions, install_from_sfx, install_from_sfx_with_options};
 use rinstaller_ui::{CliUi, UiBackend};
 
 #[derive(Parser)]
@@ -32,6 +34,18 @@ enum Commands {
         /// Install machine-wide (requires elevated privileges).
         #[arg(long)]
         system: bool,
+        /// Override installation directory.
+        #[arg(long)]
+        dir: Option<PathBuf>,
+        /// Create desktop shortcut (true/false).
+        #[arg(long)]
+        desktop: Option<bool>,
+        /// Create menu shortcut (true/false).
+        #[arg(long)]
+        menu: Option<bool>,
+        /// Add install/bin directory to PATH (true/false).
+        #[arg(long)]
+        path: Option<bool>,
     },
 }
 
@@ -59,13 +73,32 @@ fn run(cli: Cli, ui: &dyn UiBackend) -> Result<(), Box<dyn std::error::Error>> {
             }
             install_from_sfx(&exe, &footer, None, cli.accept_terms, cli.silent, ui)?;
         }
-        Some(Commands::Install { system }) => {
+        Some(Commands::Install {
+            system,
+            dir,
+            desktop,
+            menu,
+            path,
+        }) => {
             let scope = if system {
                 Some(InstallScope::Machine)
             } else {
                 None
             };
-            install_from_sfx(&exe, &footer, scope, cli.accept_terms, cli.silent, ui)?;
+            install_from_sfx_with_options(
+                &exe,
+                &footer,
+                InstallOptions {
+                    scope_override: scope,
+                    install_dir_override: dir,
+                    desktop_shortcut: desktop,
+                    menu_shortcut: menu,
+                    add_to_path: path,
+                    accept_terms: cli.accept_terms,
+                    silent: cli.silent,
+                },
+                ui,
+            )?;
         }
     }
 

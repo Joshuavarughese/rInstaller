@@ -77,6 +77,31 @@ pub fn unregister_app(artifacts: &RegistrationArtifacts, scope: InstallScope) ->
     }
 }
 
+/// Returns true if the current process has Administrator/root privileges.
+pub fn is_elevated() -> bool {
+    #[cfg(target_os = "windows")]
+    {
+        windows::is_elevated()
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        true
+    }
+}
+
+/// Runs `exe` with OS elevation (UAC on Windows) and waits for it to finish.
+pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
+    #[cfg(target_os = "windows")]
+    {
+        windows::run_elevated_and_wait(exe, args)
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        let _ = (exe, args);
+        Err(PlatformError::UnsupportedOs(std::env::consts::OS.into()))
+    }
+}
+
 /// Opens the native OS folder picker initialized to `default_dir` (or its nearest existing ancestor).
 pub fn pick_install_directory(default_dir: &Path) -> Option<PathBuf> {
     let mut start = default_dir;

@@ -9,10 +9,12 @@ pub mod gui_bridge {
     use std::sync::{Arc, Mutex, mpsc::Sender};
 
     use rinstaller_core::crypto::key_fingerprint;
-    use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind};
+    use rinstaller_core::manifest::{AppManifest, EMBEDDED_MANIFEST_REL_PATH, FileKind, InstallScope};
     use rinstaller_core::receipt::InstallReceipt;
     use rinstaller_core::rpkg::{SfxFooter, decompress_and_verify_chunk, read_rpkg_index};
-    use rinstaller_platform::{pick_install_directory, resolve_paths};
+    use rinstaller_platform::{
+        is_elevated, pick_install_directory, resolve_paths, run_elevated_and_wait,
+    };
     use rinstaller_ui::gui::{
         AppMode, FilePreviewItem, GuiAction, GuiAppContext, GuiEvent, InstallerWizard,
     };
@@ -329,6 +331,18 @@ pub mod gui_bridge {
         })
     }
 
+    fn spawn_installed_app(dir: &Path, entrypoint: &str) {
+        let mut target = dir.join(entrypoint);
+        if cfg!(target_os = "windows") && !target.exists() && target.extension().is_none() {
+            target = target.with_extension("exe");
+        }
+        if target.exists() {
+            let _ = std::process::Command::new(&target)
+                .current_dir(dir)
+                .spawn();
+        }
+    }
+
     pub fn launch_installer_gui(
         ctx: GuiAppContext,
         exe: PathBuf,
@@ -340,15 +354,20 @@ pub mod gui_bridge {
         let chosen_dir = Arc::new(Mutex::new(PathBuf::from(&ctx.install_dir)));
 
         InstallerWizard::run(AppMode::Installer, ctx, move |action, tx| {
+            if matches!(action, GuiAction::LaunchApp) {
+                if let Ok(guard) = chosen_dir.lock() {
+                    spawn_installed_app(&guard, &entrypoint);
+                }
+                return;
+            }
             let exe = exe.clone();
             let footer = sfx_footer.clone();
             let app_id = app_id.clone();
             let app_name = app_name.clone();
-            let entrypoint = entrypoint.clone();
             let chosen_dir = Arc::clone(&chosen_dir);
             std::thread::spawn(move || {
                 let backend = GuiUiBackend { tx: tx.clone() };
-                let res: Result<(), Box<dyn std::error::Error>> = match action {
+                let res: Result<(), Box<dyn std::error::Error>> = (|| match action {
                     GuiAction::ResolveDefaultDir { scope } => {
                         if let Ok(paths) = resolve_paths(&app_id, &app_name, scope) {
                             let _ = tx.send(GuiEvent::InstallDirSelected(Some(
@@ -382,32 +401,59 @@ pub mod gui_bridge {
                         if let Ok(mut guard) = chosen_dir.lock() {
                             *guard = dir_path.clone();
                         }
-                        install_from_sfx_with_options(
-                            &exe,
-                            &footer,
-                            InstallOptions {
-                                scope_override: Some(scope),
-                                install_dir_override: Some(dir_path),
-                                desktop_shortcut: Some(desktop_shortcut),
-                                menu_shortcut: Some(menu_shortcut),
-                                add_to_path: Some(add_to_path),
-                                accept_terms: true,
-                                silent: true,
-                            },
-                            &backend,
-                        )
-                    }
-                    GuiAction::LaunchApp => {
-                        if let Ok(guard) = chosen_dir.lock() {
-                            let target = guard.join(&entrypoint);
-                            if target.exists() {
-                                let _ = std::process::Command::new(&target).spawn();
-                            }
+                        if cfg!(target_os = "windows")
+                            && scope == InstallScope::Machine
+                            && !is_elevated()
+                        {
+                            backend.on_stage(
+                                UiStage::Preflight,
+                                "Requesting Administrator privileges (UAC)...",
+                            );
+                            let desktop_s = desktop_shortcut.to_string();
+                            let menu_s = menu_shortcut.to_string();
+                            let path_s = add_to_path.to_string();
+                            run_elevated_and_wait(
+                                &exe,
+                                &[
+                                    "--silent",
+                                    "--accept-terms",
+                                    "install",
+                                    "--system",
+                                    "--dir",
+                                    &install_dir,
+                                    "--desktop",
+                                    &desktop_s,
+                                    "--menu",
+                                    &menu_s,
+                                    "--path",
+                                    &path_s,
+                                ],
+                            )?;
+                            backend.on_stage(UiStage::Complete, "");
+                            backend.on_complete(&format!(
+                                "{app_name} installed to {install_dir}"
+                            ));
+                            Ok(())
+                        } else {
+                            install_from_sfx_with_options(
+                                &exe,
+                                &footer,
+                                InstallOptions {
+                                    scope_override: Some(scope),
+                                    install_dir_override: Some(dir_path),
+                                    desktop_shortcut: Some(desktop_shortcut),
+                                    menu_shortcut: Some(menu_shortcut),
+                                    add_to_path: Some(add_to_path),
+                                    accept_terms: true,
+                                    silent: true,
+                                },
+                                &backend,
+                            )
                         }
-                        Ok(())
                     }
+                    GuiAction::LaunchApp => Ok(()),
                     _ => Err("action not supported in installer mode".into()),
-                };
+                })();
 
                 if let Err(err) = res {
                     let _ = tx.send(GuiEvent::Error(err.to_string()));
@@ -424,10 +470,32 @@ pub mod gui_bridge {
         let entrypoint = ctx.entrypoint.clone();
 
         InstallerWizard::run(AppMode::ControlUtility, ctx, move |action, tx| {
+            if matches!(action, GuiAction::LaunchApp) {
+                spawn_installed_app(&install_dir, &entrypoint);
+                return;
+            }
             let install_dir = install_dir.clone();
-            let entrypoint = entrypoint.clone();
             std::thread::spawn(move || {
                 let backend = GuiUiBackend { tx: tx.clone() };
+                let needs_uac = || -> bool {
+                    cfg!(target_os = "windows")
+                        && !is_elevated()
+                        && InstallReceipt::load(&receipt_path(&install_dir))
+                            .is_ok_and(|r| r.scope == InstallScope::Machine)
+                };
+                let run_elevated_subcmd = |subcmd: &str, msg: &str| -> Result<(), Box<dyn std::error::Error>> {
+                    backend.on_stage(
+                        UiStage::Preflight,
+                        "Requesting Administrator privileges (UAC)...",
+                    );
+                    let exe = std::env::current_exe()?;
+                    let dir_str = install_dir.to_string_lossy().into_owned();
+                    run_elevated_and_wait(&exe, &["--silent", "--dir", &dir_str, subcmd])?;
+                    backend.on_stage(UiStage::Complete, "");
+                    backend.on_complete(msg);
+                    Ok(())
+                };
+
                 let res: Result<(), Box<dyn std::error::Error>> = (|| match action {
                     GuiAction::CheckUpdates { channel } => {
                         let r_path = receipt_path(&install_dir);
@@ -469,7 +537,13 @@ pub mod gui_bridge {
                         });
                         Ok(())
                     }
-                    GuiAction::Update => apply_update(&install_dir, None, &backend),
+                    GuiAction::Update => {
+                        if needs_uac() {
+                            run_elevated_subcmd("update", "Update completed")
+                        } else {
+                            apply_update(&install_dir, None, &backend)
+                        }
+                    }
                     GuiAction::Verify => {
                         let report = verify_installation(&install_dir, &backend)?;
                         if let Some((p, exp, act)) = report.corrupted_hashes.first() {
@@ -488,16 +562,28 @@ pub mod gui_bridge {
                         )));
                         Ok(())
                     }
-                    GuiAction::Repair => repair_installation(&install_dir, None, &backend),
-                    GuiAction::Rollback => rollback_installation(&install_dir, &backend),
-                    GuiAction::Uninstall { .. } => uninstall(&install_dir, &backend),
-                    GuiAction::LaunchApp => {
-                        let target = install_dir.join(&entrypoint);
-                        if target.exists() {
-                            let _ = std::process::Command::new(&target).spawn();
+                    GuiAction::Repair => {
+                        if needs_uac() {
+                            run_elevated_subcmd("repair", "Repair completed")
+                        } else {
+                            repair_installation(&install_dir, None, &backend)
                         }
-                        Ok(())
                     }
+                    GuiAction::Rollback => {
+                        if needs_uac() {
+                            run_elevated_subcmd("rollback", "Rollback completed")
+                        } else {
+                            rollback_installation(&install_dir, &backend)
+                        }
+                    }
+                    GuiAction::Uninstall { .. } => {
+                        if needs_uac() {
+                            run_elevated_subcmd("uninstall", "Uninstall completed")
+                        } else {
+                            uninstall(&install_dir, &backend)
+                        }
+                    }
+                    GuiAction::LaunchApp => Ok(()),
                     GuiAction::Install { .. }
                     | GuiAction::BrowseInstallDir { .. }
                     | GuiAction::ResolveDefaultDir { .. } => {

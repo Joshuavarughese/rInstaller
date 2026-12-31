@@ -609,14 +609,14 @@ impl InstallerWizard {
                 self.dispatch_action(GuiAction::CheckUpdates { channel });
             }
             Message::CycleUiScale => {
-                self.ui_scale = if (self.ui_scale - 0.85).abs() < 0.01 {
+                self.ui_scale = if (self.ui_scale - 0.75).abs() < 0.01 {
+                    0.85
+                } else if (self.ui_scale - 0.85).abs() < 0.01 {
                     0.95
                 } else if (self.ui_scale - 0.95).abs() < 0.01 {
                     1.0
-                } else if (self.ui_scale - 1.0).abs() < 0.01 {
-                    1.10
                 } else {
-                    0.85
+                    0.75
                 };
             }
             Message::CycleChannel => {

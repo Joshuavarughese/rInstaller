@@ -81,6 +81,49 @@ fn escape_ps(input: &str) -> String {
     input.replace('\'', "''")
 }
 
+/// Returns true if the current Windows process has Administrator privileges.
+pub fn is_elevated() -> bool {
+    let mut cmd = Command::new("net");
+    cmd.arg("session");
+    configure_hidden_window(&mut cmd);
+    cmd.output().is_ok_and(|o| o.status.success())
+}
+
+/// Relaunches `exe` with Windows UAC elevation (`RunAs`) and waits for completion.
+pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
+    let exe_esc = escape_ps(&exe.to_string_lossy());
+    let arg_list = args
+        .iter()
+        .map(|a| format!("'{}'", escape_ps(a)))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let ps = if arg_list.is_empty() {
+        format!(
+            "$p = Start-Process -FilePath '{exe_esc}' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+        )
+    } else {
+        format!(
+            "$p = Start-Process -FilePath '{exe_esc}' -ArgumentList @({arg_list}) -Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+        )
+    };
+    let mut cmd = Command::new("powershell");
+    cmd.args(["-NoProfile", "-NonInteractive", "-Command", &ps]);
+    configure_hidden_window(&mut cmd);
+    let out = cmd.output()?;
+    if !out.status.success() {
+        let msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        return Err(PlatformError::CommandFailed {
+            command: "UAC elevation".into(),
+            message: if msg.is_empty() {
+                "Administrator permission was denied or cancelled".into()
+            } else {
+                msg
+            },
+        });
+    }
+    Ok(())
+}
+
 fn configure_hidden_window(cmd: &mut Command) {
     #[cfg(target_os = "windows")]
     {
