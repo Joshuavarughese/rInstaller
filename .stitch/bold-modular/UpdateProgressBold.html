@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Update Progress (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-5 flex flex-col gap-space-4">
+
+    <!-- Main Content -->
+    <main class="w-full flex flex-col gap-space-4">
+      <header class="flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-4">
+          <div class="w-12 h-12 rounded-xl bg-accent-blue flex items-center justify-center shrink-0">
+            <i data-lucide="box" class="w-6 h-6 text-text-primary" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h1 class="font-display text-display-lg uppercase text-text-primary leading-none" data-design-text-token="display-lg">Updating MyApp</h1>
+            <p class="font-mono text-mono-sm text-text-secondary mt-1" data-design-text-token="mono-sm">Applying incremental delta v1.2.0 → v1.3.0 • GitHub Releases</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-3 shrink-0">
+          <span class="px-space-3 py-space-2 rounded-pill bg-bg-base text-accent-mint font-mono text-mono-sm flex items-center gap-space-2" data-design-text-token="mono-sm">
+            <i data-lucide="lock" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+            SHA-256 + Ed25519
+          </span>
+          <span class="px-space-4 py-space-2 rounded-pill bg-accent-periwinkle text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Downloading</span>
+        </div>
+      </header>
+
+      <!-- Top Bento Row: Global Progress + Speed & Connections -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <section class="col-span-7 bg-accent-blue text-text-primary rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Global Update Progress</span>
+            <span class="font-hero text-hero-metric text-text-primary tabular-nums leading-none" data-design-text-token="hero-metric">74%</span>
+          </div>
+          <div class="w-full h-4 rounded-pill bg-bg-base overflow-hidden">
+            <div class="w-3/4 h-full bg-accent-yellow rounded-pill"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">311 KB of 420 KB downloaded • 2 active</span>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">ETA 1.2s</span>
+          </div>
+        </section>
+
+        <div class="col-span-5 grid grid-cols-2 gap-space-4">
+          <article class="bg-accent-yellow text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Speed</span>
+              <i data-lucide="gauge" class="w-4 h-4 text-text-on-light" aria-hidden="true"></i>
+            </div>
+            <div>
+              <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none block" data-design-text-token="hero-metric">4.8 MB/s</span>
+              <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">Peak 6.1 MB/s</span>
+            </div>
+          </article>
+
+          <article class="bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Connections</span>
+              <i data-lucide="network" class="w-4 h-4 text-accent-mint" aria-hidden="true"></i>
+            </div>
+            <div>
+              <span class="font-hero text-hero-metric text-accent-mint tabular-nums leading-none block" data-design-text-token="hero-metric">4 / 4</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">HTTPS/2 • TLS 1.3</span>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <!-- Component Downloads (Per-Component Separate Progress) -->
+      <article class="bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Component Downloads</h2>
+          <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">2 active • 14 unchanged skipped (0 B)</span>
+        </div>
+
+        <div class="flex flex-col gap-space-2">
+          <!-- Component 1 -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex flex-col gap-space-2">
+            <div class="flex items-center justify-between gap-space-4">
+              <div class="flex items-center gap-space-3">
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">bin/myapp-worker.exe</span>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">2.9 MB/s • 2 conns</span>
+              </div>
+              <div class="flex items-center gap-space-3 shrink-0">
+                <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">244 / 298 KB (82%)</span>
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Downloading</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-pill bg-bg-base overflow-hidden">
+              <div class="w-4/5 h-full bg-accent-yellow rounded-pill"></div>
+            </div>
+          </div>
+
+          <!-- Component 2 -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex flex-col gap-space-2">
+            <div class="flex items-center justify-between gap-space-4">
+              <div class="flex items-center gap-space-3">
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">resources/ca-bundle.crt</span>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">1.9 MB/s • 2 conns</span>
+              </div>
+              <div class="flex items-center gap-space-3 shrink-0">
+                <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">67 / 122 KB (55%)</span>
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-periwinkle text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Downloading</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-pill bg-bg-base overflow-hidden">
+              <div class="w-1/2 h-full bg-accent-periwinkle rounded-pill"></div>
+            </div>
+          </div>
+
+          <!-- Component 3 (Skipped Unchanged) -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-4">
+            <div class="flex items-center gap-space-3">
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">14 unchanged components</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Receipt hash match</span>
+            </div>
+            <div class="flex items-center gap-space-3 shrink-0">
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">0 B</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Skipped</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Terminal Log Window -->
+      <section aria-label="Updater logs" class="bg-bg-base rounded-xl overflow-hidden border border-border-subtle">
+        <div class="bg-bg-surface px-space-4 py-space-2 flex items-center justify-between border-b border-border-subtle">
+          <div class="flex items-center gap-space-3">
+            <div class="flex items-center gap-space-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-coral"></span>
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-yellow"></span>
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-mint"></span>
+            </div>
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Updater Terminal</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">rinstaller-update.log</span>
+        </div>
+        <div class="p-space-4 font-mono text-mono-sm flex flex-col gap-space-1 tabular-nums">
+          <div class="text-text-secondary" data-design-text-token="mono-sm">[14:08:10] CONN   opened 4 parallel HTTPS/2 streams to objects.githubusercontent.com</div>
+          <div class="text-accent-yellow" data-design-text-token="mono-sm">[14:08:11] FETCH  bin/myapp-worker.exe.delta (298 KB) [2 conns, 2.9 MB/s]</div>
+          <div class="text-accent-periwinkle" data-design-text-token="mono-sm">[14:08:11] FETCH  resources/ca-bundle.crt.delta (122 KB) [2 conns, 1.9 MB/s]</div>
+          <div class="text-accent-mint" data-design-text-token="mono-sm">[14:08:12] VERIFY streaming SHA-256 chunks... 311 KB / 420 KB (74%)</div>
+        </div>
+      </section>
+
+      <!-- Bottom Application Preview Carousel -->
+      <section aria-label="Application preview carousel" class="bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-4">
+        <div class="flex items-center justify-between gap-space-4">
+          <div class="flex items-center gap-space-3">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">What's New in v1.3.0</h2>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-surface text-text-secondary font-mono text-mono-sm" data-design-text-token="mono-sm">MyApp Preview</span>
+          </div>
+          <div class="flex items-center gap-space-3">
+            <span id="carousel-counter" class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">01 / 03</span>
+            <div class="flex items-center gap-space-2">
+              <button type="button" id="carousel-prev" aria-label="Previous slide" class="w-9 h-9 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-primary flex items-center justify-center transition-colors duration-press">
+                <i data-lucide="chevron-left" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+              <button type="button" id="carousel-next" aria-label="Next slide" class="w-9 h-9 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-primary flex items-center justify-center transition-colors duration-press">
+                <i data-lucide="chevron-right" class="w-4 h-4" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-space-4">
+          <button type="button" data-slide="0" class="carousel-card text-left bg-bg-surface rounded-md p-space-3 border-2 border-accent-yellow flex flex-col gap-space-3 transition-colors duration-press">
+            <div class="w-full aspect-video rounded-md overflow-hidden bg-bg-canvas">
+              <img src="../../images/myapp_preview_workspace.jpg" alt="MyApp unified developer workspace with code editor and file tree" class="w-full h-full object-cover">
+            </div>
+            <div class="flex items-center justify-between gap-space-2 px-space-1">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Unified Workspace</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Core</span>
+            </div>
+          </button>
+
+          <button type="button" data-slide="1" class="carousel-card text-left bg-bg-surface rounded-md p-space-3 border border-border-subtle hover:border-text-secondary flex flex-col gap-space-3 transition-colors duration-press">
+            <div class="w-full aspect-video rounded-md overflow-hidden bg-bg-canvas">
+              <img src="../../images/myapp_preview_telemetry.jpg" alt="MyApp real-time build analytics and telemetry dashboard" class="w-full h-full object-cover">
+            </div>
+            <div class="flex items-center justify-between gap-space-2 px-space-1">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Live Telemetry</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Analytics</span>
+            </div>
+          </button>
+
+          <button type="button" data-slide="2" class="carousel-card text-left bg-bg-surface rounded-md p-space-3 border border-border-subtle hover:border-text-secondary flex flex-col gap-space-3 transition-colors duration-press">
+            <div class="w-full aspect-video rounded-md overflow-hidden bg-bg-canvas">
+              <img src="../../images/myapp_preview_extensions.jpg" alt="MyApp modular plugin and extension manager grid" class="w-full h-full object-cover">
+            </div>
+            <div class="flex items-center justify-between gap-space-2 px-space-1">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Plugin Ecosystem</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Add-ons</span>
+            </div>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between gap-space-4 pt-space-1">
+          <p id="carousel-caption" class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">18% lower cold-start memory in background worker with faster project indexing.</p>
+          <div class="flex items-center gap-space-2 shrink-0" role="tablist" aria-label="Carousel slides">
+            <button type="button" data-dot="0" aria-label="Slide 1" class="carousel-dot w-6 h-2 rounded-pill bg-accent-yellow transition-all duration-press"></button>
+            <button type="button" data-dot="1" aria-label="Slide 2" class="carousel-dot w-2 h-2 rounded-pill bg-bg-elevated transition-all duration-press"></button>
+            <button type="button" data-dot="2" aria-label="Slide 3" class="carousel-dot w-2 h-2 rounded-pill bg-bg-elevated transition-all duration-press"></button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+  <script>
+    (function () {
+      const captions = [
+        '18% lower cold-start memory in background worker with faster project indexing.',
+        'Real-time CPU, memory, and build pipeline telemetry with zero overhead.',
+        'Updated TLS certificate store and signed plugin marketplace with hot reload.'
+      ];
+      let active = 0;
+      const cards = document.querySelectorAll('.carousel-card');
+      const dots = document.querySelectorAll('.carousel-dot');
+      const counter = document.getElementById('carousel-counter');
+      const caption = document.getElementById('carousel-caption');
+
+      function render(index) {
+        active = (index + cards.length) % cards.length;
+        cards.forEach((card, i) => {
+          const isCurrent = i === active;
+          card.classList.toggle('border-2', isCurrent);
+          card.classList.toggle('border-accent-yellow', isCurrent);
+          card.classList.toggle('border', !isCurrent);
+          card.classList.toggle('border-border-subtle', !isCurrent);
+        });
+        dots.forEach((dot, i) => {
+          const isCurrent = i === active;
+          dot.classList.toggle('w-6', isCurrent);
+          dot.classList.toggle('bg-accent-yellow', isCurrent);
+          dot.classList.toggle('w-2', !isCurrent);
+          dot.classList.toggle('bg-bg-elevated', !isCurrent);
+        });
+        counter.textContent = '0' + (active + 1) + ' / 0' + cards.length;
+        caption.textContent = captions[active];
+      }
+
+      document.getElementById('carousel-prev').addEventListener('click', () => render(active - 1));
+      document.getElementById('carousel-next').addEventListener('click', () => render(active + 1));
+      cards.forEach((c) => c.addEventListener('click', () => render(Number(c.dataset.slide))));
+      dots.forEach((d) => d.addEventListener('click', () => render(Number(d.dataset.dot))));
+    })();
+  </script>
+</body>
+</html>

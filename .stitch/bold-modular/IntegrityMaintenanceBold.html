@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Integrity &amp; Maintenance (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-4 flex gap-space-4">
+
+    <!-- Left Navigation Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-6">
+      <div class="flex flex-col gap-space-6">
+        <div class="flex items-center gap-space-3 px-space-2">
+          <div class="w-10 h-10 rounded-pill bg-accent-blue flex items-center justify-center shrink-0">
+            <i data-lucide="box" class="w-5 h-5 text-text-primary" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">rInstaller</span>
+            <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Control Utility</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-space-2">
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Install</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center justify-between gap-space-3 transition-colors duration-press">
+            <span class="flex items-center gap-space-3">
+              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Updates</span>
+            </span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </a>
+          <a href="#" aria-current="page" class="h-11 px-space-4 rounded-pill bg-text-primary text-text-on-light flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Integrity &amp; Repair</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">About</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-space-3">
+        <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+          <div class="flex items-center gap-space-2">
+            <i data-lucide="lock" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Verified</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+        </div>
+        <div class="px-space-2 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
+          <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Stable</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-space-4 p-space-2">
+      <header class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-display-lg uppercase text-text-primary" data-design-text-token="display-lg">Integrity &amp; Maintenance</h1>
+          <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Audit installed checksums against install-receipt.json or repair assets.</p>
+        </div>
+      </header>
+
+      <!-- Integrity Status Bento Row -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+
+        <!-- Healthy Status Metric Module (4 cols, Mint) -->
+        <article class="col-span-4 bg-accent-mint text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">Healthy</span>
+            <i data-lucide="shield-check" class="w-5 h-5 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="font-hero text-hero-metric text-text-on-light tabular-nums block" data-design-text-token="hero-metric">16 / 16</span>
+            <span class="font-body text-body-md text-text-on-light" data-design-text-token="body-md">Files verified</span>
+          </div>
+        </article>
+
+        <!-- Integrity Actions Module (8 cols) -->
+        <article class="col-span-8 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex flex-col gap-space-1">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Receipt Audit</h2>
+            <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">16 of 16 files verified against <span class="font-mono text-mono-sm text-text-primary">install-receipt.json</span></p>
+            <span class="font-meta text-meta-sm text-text-muted tabular-nums" data-design-text-token="meta-sm">Last verified: Dec 30, 2026 at 22:45 UTC</span>
+          </div>
+          <div class="flex items-center gap-space-3">
+            <button type="button" class="inline-flex items-center gap-space-2 h-10 px-space-5 rounded-pill bg-text-primary text-text-on-light hover:bg-accent-mint font-label text-utility-label uppercase cursor-pointer transition-colors duration-press">
+              <i data-lucide="scan-search" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="utility-label">Verify Files</span>
+            </button>
+            <button type="button" class="inline-flex items-center gap-space-2 h-10 px-space-5 rounded-pill bg-bg-surface text-text-primary hover:bg-bg-elevated font-label text-utility-label uppercase cursor-pointer transition-colors duration-press">
+              <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
+              <span data-design-text-token="utility-label">Repair Corrupted Files</span>
+            </button>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- Application Details Metadata Card -->
+      <article class="bg-bg-base rounded-xl p-space-6 flex flex-col gap-space-4">
+        <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Application Details</h2>
+        <div class="grid grid-cols-2 gap-space-3">
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">App ID</span>
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">com.exampledev.myapp</span>
+          </div>
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Scope</span>
+            <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Per-User (No Admin)</span>
+          </div>
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Install Path</span>
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">C:\Users\Developer\AppData\Local\Programs\MyApp</span>
+          </div>
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Entrypoint</span>
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">myapp.exe</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Uninstall Application Card -->
+      <article class="bg-bg-base rounded-xl p-space-6 flex items-center justify-between gap-space-6">
+        <div class="flex flex-col gap-space-1 max-w-prose">
+          <h2 class="font-display text-section-title uppercase text-accent-coral" data-design-text-token="section-title">Uninstall Application</h2>
+          <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Removes all 16 installed program files, shortcuts, and receipt records. Personal configuration data in AppData is preserved.</p>
+        </div>
+        <button type="button" class="inline-flex items-center gap-space-2 h-11 px-space-6 rounded-pill bg-accent-coral text-text-on-light hover:bg-accent-red font-label text-utility-label uppercase cursor-pointer shrink-0 transition-colors duration-press">
+          <i data-lucide="trash-2" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="utility-label">Uninstall</span>
+        </button>
+      </article>
+
+    </main>
+  </div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Uninstall Progress (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-5 flex flex-col gap-space-4">
+
+    <!-- Main Content (Full Width, No Sidebar) -->
+    <main class="w-full flex flex-col gap-space-4">
+      <header class="flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-4">
+          <div class="w-12 h-12 rounded-xl bg-accent-coral flex items-center justify-center shrink-0">
+            <i data-lucide="trash-2" class="w-6 h-6 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h1 class="font-display text-display-lg uppercase text-text-primary leading-none" data-design-text-token="display-lg">Uninstalling MyApp</h1>
+            <p class="font-mono text-mono-sm text-text-secondary mt-1" data-design-text-token="mono-sm">Removing v1.2.0 from C:\Users\Developer\AppData\Local\Programs\MyApp</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-3 shrink-0">
+          <button type="button" id="open-feedback" class="px-space-4 py-space-2 rounded-pill bg-bg-base hover:bg-bg-surface text-text-primary font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Give Feedback</button>
+          <span class="px-space-4 py-space-2 rounded-pill bg-accent-coral text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Removing</span>
+        </div>
+      </header>
+
+      <!-- Top Bento Row: Overall Uninstall Progress + Current Task -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <section class="col-span-8 bg-accent-coral text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Overall Uninstallation Progress</span>
+            <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none" data-design-text-token="hero-metric">62%</span>
+          </div>
+          <div class="w-full h-4 rounded-pill bg-bg-base overflow-hidden">
+            <div class="w-3/5 h-full bg-accent-yellow rounded-pill"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">10 of 16 artifacts removed • 11.4 MB freed</span>
+            <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">~2s remaining</span>
+          </div>
+        </section>
+
+        <article class="col-span-4 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Current Task</span>
+            <i data-lucide="hard-drive" class="w-4 h-4 text-accent-coral" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-space-1">
+            <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Deleting runtime/core.dll</span>
+            <span class="font-mono text-mono-sm text-accent-mint tabular-nums" data-design-text-token="mono-sm">11.4 MB reclaimed • Per-User Scope</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Removal Pipeline Stages -->
+      <article class="bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Uninstallation Stages</h2>
+          <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">Step 2 of 4</span>
+        </div>
+
+        <div class="grid grid-cols-4 gap-space-3">
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col justify-between gap-space-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Stop Services</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Done</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Worker process halted</span>
+          </div>
+
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col justify-between gap-space-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Remove Files</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Active</span>
+            </div>
+            <span class="font-mono text-mono-sm text-accent-yellow tabular-nums" data-design-text-token="mono-sm">10 / 16 deleted</span>
+          </div>
+
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col justify-between gap-space-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Clean Shortcuts</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase" data-design-text-token="utility-label">Queued</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Start menu &amp; desktop</span>
+          </div>
+
+          <div class="bg-bg-surface rounded-md p-space-4 flex flex-col justify-between gap-space-2">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Purge Receipt</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase" data-design-text-token="utility-label">Queued</span>
+            </div>
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Registry &amp; manifest</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Uninstaller Terminal -->
+      <section aria-label="Uninstaller logs" class="bg-bg-base rounded-xl overflow-hidden border border-border-subtle">
+        <div class="bg-bg-surface px-space-4 py-space-2 flex items-center justify-between border-b border-border-subtle">
+          <div class="flex items-center gap-space-3">
+            <div class="flex items-center gap-space-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-coral"></span>
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-yellow"></span>
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-mint"></span>
+            </div>
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Uninstaller Terminal</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">rinstaller-uninstall.log</span>
+        </div>
+        <div class="p-space-4 font-mono text-mono-sm flex flex-col gap-space-1 tabular-nums">
+          <div class="text-text-secondary" data-design-text-token="mono-sm">[14:20:01] STOP   myapp-worker.exe terminated cleanly (pid 8412)</div>
+          <div class="text-accent-mint" data-design-text-token="mono-sm">[14:20:02] UNLINK myapp.exe (6.2 MB) removed</div>
+          <div class="text-accent-mint" data-design-text-token="mono-sm">[14:20:02] UNLINK assets/resources.pak (5.2 MB) removed</div>
+          <div class="text-accent-yellow" data-design-text-token="mono-sm">[14:20:03] UNLINK runtime/core.dll (4.8 MB) removing... 62%</div>
+          <div class="text-text-primary" data-design-text-token="mono-sm">[14:20:03] QUEUE  desktop-shortcut, start-menu-entry, install-receipt.json</div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+
+</body>
+</html>

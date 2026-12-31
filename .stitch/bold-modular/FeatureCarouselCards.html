@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Feature Carousel Cards</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased p-space-5">
+  <div class="grid grid-cols-2 gap-space-4 w-full">
+
+    <!-- COMPONENT: feature-card-metric -->
+    <article data-component-id="feature-card-metric" data-component-type="card" data-component-variant="metric-accent" class="bg-accent-blue text-text-primary rounded-xl p-space-5 flex flex-col justify-between gap-space-4 min-h-60">
+      <div class="flex items-center justify-between gap-space-3">
+        <div class="w-10 h-10 rounded-pill bg-bg-base flex items-center justify-center shrink-0">
+          <i data-lucide="zap" class="w-5 h-5 text-accent-yellow" aria-hidden="true"></i>
+        </div>
+        <span class="px-space-3 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Performance</span>
+      </div>
+      <div class="flex flex-col gap-space-1">
+        <span class="font-hero text-hero-metric text-text-primary tabular-nums leading-none" data-design-text-token="hero-metric">18% Faster</span>
+        <h3 class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Cold-Start Worker Launch</h3>
+        <p class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Pre-indexed workspace cache cuts startup memory and opens projects immediately.</p>
+      </div>
+    </article>
+
+    <!-- COMPONENT: feature-card-checklist -->
+    <article data-component-id="feature-card-checklist" data-component-type="card" data-component-variant="checklist-dark" class="bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-4 min-h-60 border border-border-subtle">
+      <div class="flex items-center justify-between gap-space-3">
+        <div class="flex items-center gap-space-3">
+          <div class="w-10 h-10 rounded-pill bg-bg-surface flex items-center justify-center shrink-0">
+            <i data-lucide="layers" class="w-5 h-5 text-accent-mint" aria-hidden="true"></i>
+          </div>
+          <h3 class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Zero-Downtime Patching</h3>
+        </div>
+        <span class="px-space-3 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Core</span>
+      </div>
+      <ul class="flex flex-col gap-space-2">
+        <li class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center gap-space-2">
+          <i data-lucide="check" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
+          <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Binary delta downloads skip unchanged files</span>
+        </li>
+        <li class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center gap-space-2">
+          <i data-lucide="check" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
+          <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Atomic swap with instant snapshot rollback</span>
+        </li>
+      </ul>
+    </article>
+
+    <!-- COMPONENT: feature-card-security -->
+    <article data-component-id="feature-card-security" data-component-type="card" data-component-variant="security-periwinkle" class="bg-accent-periwinkle text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-4 min-h-60">
+      <div class="flex items-center justify-between gap-space-3">
+        <div class="w-10 h-10 rounded-pill bg-bg-base flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 text-accent-mint" aria-hidden="true"></i>
+        </div>
+        <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">Security</span>
+      </div>
+      <div class="flex flex-col gap-space-2">
+        <h3 class="font-display text-section-title uppercase text-text-on-light" data-design-text-token="section-title">Sandboxed Plugin Runtime</h3>
+        <p class="font-body text-body-md text-text-on-light" data-design-text-token="body-md">Every extension runs in an isolated process with capability-scoped permissions.</p>
+      </div>
+      <div class="flex items-center justify-between pt-space-2 border-t border-text-on-light/20">
+        <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">Ed25519 + SHA-256</span>
+        <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Verified</span>
+      </div>
+    </article>
+
+    <!-- COMPONENT: feature-card-workflow -->
+    <article data-component-id="feature-card-workflow" data-component-type="card" data-component-variant="shortcut-dark" class="bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-4 min-h-60 border border-border-subtle">
+      <div class="flex items-center justify-between gap-space-3">
+        <div class="w-10 h-10 rounded-pill bg-accent-coral flex items-center justify-center shrink-0">
+          <i data-lucide="terminal" class="w-5 h-5 text-text-on-light" aria-hidden="true"></i>
+        </div>
+        <span class="px-space-3 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Workflow</span>
+      </div>
+      <div class="flex flex-col gap-space-2">
+        <h3 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Instant Command Palette</h3>
+        <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Jump between files, run build tasks, and inspect live telemetry without leaving the keyboard.</p>
+      </div>
+      <div class="flex items-center gap-space-2">
+        <span class="px-space-3 py-1 rounded-md bg-bg-surface font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">Ctrl</span>
+        <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">+</span>
+        <span class="px-space-3 py-1 rounded-md bg-bg-surface font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">K</span>
+        <span class="font-meta text-meta-sm text-text-secondary ml-space-2" data-design-text-token="meta-sm">Global shortcut</span>
+      </div>
+    </article>
+
+  </div>
+</body>
+</html>

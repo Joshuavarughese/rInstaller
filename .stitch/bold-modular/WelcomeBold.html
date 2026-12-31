@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MyApp Setup — Welcome (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-6 flex flex-col justify-between gap-space-6">
+
+    <!-- Compact Top Bar -->
+    <header class="w-full max-w-6xl mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-space-3">
+        <div class="w-9 h-9 rounded-pill bg-bg-base flex items-center justify-center">
+          <i data-lucide="box" class="w-4 h-4 text-accent-yellow" aria-hidden="true"></i>
+        </div>
+        <span class="font-display text-section-title uppercase text-text-primary tracking-wide" data-design-text-token="section-title">rInstaller</span>
+      </div>
+      <div class="flex items-center gap-space-2">
+        <span class="px-space-3 py-space-1 rounded-pill bg-bg-base font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+        <button type="button" aria-label="Close window" class="w-9 h-9 rounded-pill bg-bg-base text-text-secondary hover:bg-bg-hover hover:text-text-primary inline-flex items-center justify-center transition-colors duration-press">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Bento Welcome Composition for MyApp -->
+    <main class="w-full max-w-6xl mx-auto flex-1 flex flex-col justify-center gap-space-4">
+      <!-- Top Bento Row -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+
+        <!-- Hero Color-Blocked Module (8 cols) -->
+        <section class="col-span-8 bg-accent-yellow text-text-on-light rounded-xl p-space-8 flex flex-col justify-between gap-space-6">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-space-2 px-space-3 py-space-1 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">
+              <i data-lucide="package-check" class="w-3.5 h-3.5 text-accent-yellow" aria-hidden="true"></i>
+              MyApp v1.2.0 • Ready to Install
+            </span>
+            <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">Example Dev</span>
+          </div>
+
+          <div class="flex flex-col gap-space-3">
+            <h1 class="font-display text-display-lg uppercase text-text-on-light text-balance" data-design-text-token="display-lg">Welcome to MyApp Setup</h1>
+            <p class="font-body text-body-md text-text-on-light max-w-xl text-pretty" data-design-text-token="body-md">Configure your installation scope, destination path, and desktop integration for MyApp. Every artifact is cryptographically verified before deployment.</p>
+          </div>
+
+          <div class="flex items-center gap-space-3 pt-space-2">
+            <button type="button" class="inline-flex items-center gap-space-2 h-11 px-space-6 rounded-pill bg-bg-base text-text-primary hover:bg-bg-elevated transition-colors duration-press cursor-pointer">
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Continue to Setup</span>
+              <i data-lucide="arrow-right" class="w-4 h-4" aria-hidden="true"></i>
+            </button>
+            <button type="button" class="inline-flex items-center gap-space-2 h-11 px-space-5 rounded-pill bg-bg-surface text-text-primary hover:bg-bg-elevated transition-colors duration-press cursor-pointer">
+              <i data-lucide="package" class="w-4 h-4 text-accent-yellow" aria-hidden="true"></i>
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">View Package Details</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Right Metric Stack (4 cols) -->
+        <div class="col-span-4 flex flex-col gap-space-4">
+          <article class="flex-1 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-3">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Bundle Payload</span>
+              <i data-lucide="hard-drive" class="w-5 h-5 text-accent-periwinkle" aria-hidden="true"></i>
+            </div>
+            <div class="flex items-baseline gap-space-2">
+              <span class="font-hero text-hero-metric text-text-primary tabular-nums" data-design-text-token="hero-metric">18.4 MB</span>
+              <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">16 files</span>
+            </div>
+          </article>
+
+          <article class="flex-1 bg-accent-mint text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-3">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Trust &amp; Updates</span>
+              <i data-lucide="shield-check" class="w-5 h-5 text-text-on-light" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <span class="font-display text-secondary-metric uppercase text-text-on-light" data-design-text-token="secondary-metric">Signed &amp; Delta-Ready</span>
+              <span class="font-meta text-meta-sm text-text-on-light" data-design-text-token="meta-sm">GitHub Releases binary delta channel</span>
+            </div>
+          </article>
+        </div>
+
+      </div>
+
+      <!-- Bottom Bento Row -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+
+        <!-- Setup Highlights (4 cols) -->
+        <article class="col-span-4 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Setup Options</span>
+            <i data-lucide="sliders-horizontal" class="w-4 h-4 text-accent-yellow" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-space-2">
+            <div class="flex items-center justify-between px-space-3 py-space-2 rounded-md bg-bg-surface">
+              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Install Scope</span>
+              <span class="font-mono text-mono-sm text-accent-mint" data-design-text-token="mono-sm">Per-User / System</span>
+            </div>
+            <div class="flex items-center justify-between px-space-3 py-space-2 rounded-md bg-bg-surface">
+              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Shell Integration</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Shortcuts &amp; PATH</span>
+            </div>
+            <div class="flex items-center justify-between px-space-3 py-space-2 rounded-md bg-bg-surface">
+              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Install Receipt</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">install-receipt.json</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- Cryptographic Verification Module (4 cols) -->
+        <article class="col-span-4 bg-accent-periwinkle text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Verified Publisher</span>
+            <i data-lucide="key-round" class="w-4 h-4 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-space-2">
+            <span class="font-display text-secondary-metric uppercase text-text-on-light" data-design-text-token="secondary-metric">SHA-256 + Ed25519</span>
+            <p class="font-body text-body-md text-text-on-light text-pretty" data-design-text-token="body-md">Every staged binary and manifest is checked against Example Dev's signing key before extraction.</p>
+          </div>
+          <div class="flex items-center gap-space-2">
+            <span class="px-space-3 py-space-1 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm" data-design-text-token="mono-sm">ed25519:9f4a…c21e</span>
+          </div>
+        </article>
+
+        <!-- Release & Maintenance Ready (4 cols) -->
+        <article class="col-span-4 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">What's Included</span>
+            <i data-lucide="sparkles" class="w-4 h-4 text-accent-coral" aria-hidden="true"></i>
+          </div>
+          <ul class="flex flex-col gap-space-3">
+            <li class="flex items-start gap-space-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-accent-mint shrink-0 mt-0.5" aria-hidden="true"></i>
+              <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Zero-admin installation in user space by default</span>
+            </li>
+            <li class="flex items-start gap-space-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-accent-mint shrink-0 mt-0.5" aria-hidden="true"></i>
+              <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">97% smaller incremental binary delta updates</span>
+            </li>
+            <li class="flex items-start gap-space-2">
+              <i data-lucide="check-circle-2" class="w-4 h-4 text-accent-mint shrink-0 mt-0.5" aria-hidden="true"></i>
+              <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">One-click integrity verification &amp; clean uninstall</span>
+            </li>
+          </ul>
+        </article>
+
+      </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full max-w-6xl mx-auto flex items-center justify-between pt-space-3">
+      <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">Powered by rInstaller v0.1.0</span>
+      <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">com.exampledev.myapp • MIT License</span>
+    </footer>
+
+  </div>
+</body>
+</html>

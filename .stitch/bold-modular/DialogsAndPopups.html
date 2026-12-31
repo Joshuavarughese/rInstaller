@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dialogs, Confirmations &amp; Update Popups</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased p-space-5">
+  <div class="grid grid-cols-2 gap-space-5 w-full items-start">
+
+    <!-- 1. New Version Available Dialog -->
+    <section data-component-id="dialog-new-version" data-component-type="modal" data-component-variant="update-available" role="dialog" aria-label="New version available" class="bg-bg-base rounded-xl border border-border-subtle overflow-hidden flex flex-col">
+      <div class="bg-accent-yellow text-text-on-light p-space-5 flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-3">
+          <div class="w-10 h-10 rounded-pill bg-bg-base flex items-center justify-center shrink-0">
+            <i data-lucide="sparkles" class="w-5 h-5 text-accent-yellow" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Update Ready</span>
+            <h2 class="font-display text-section-title uppercase text-text-on-light leading-none" data-design-text-token="section-title">MyApp v1.3.0 Available</h2>
+          </div>
+        </div>
+        <span class="px-space-3 py-1 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">420 KB delta</span>
+      </div>
+
+      <div class="p-space-5 flex flex-col gap-space-4">
+        <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">Installed: v1.2.0 → Target: v1.3.0</span>
+          <span class="font-meta text-meta-sm text-accent-mint" data-design-text-token="meta-sm">Ed25519 Signed</span>
+        </div>
+
+        <ul class="flex flex-col gap-space-2">
+          <li class="flex items-start gap-space-3">
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-periwinkle text-text-on-light font-label text-utility-label uppercase shrink-0 mt-0.5" data-design-text-token="utility-label">Perf</span>
+            <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">18% lower cold-start memory footprint in background worker.</span>
+          </li>
+          <li class="flex items-start gap-space-3">
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0 mt-0.5" data-design-text-token="utility-label">Security</span>
+            <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Updated bundled TLS certificate store and proxy fallback.</span>
+          </li>
+        </ul>
+
+        <div class="pt-space-2 border-t border-border-subtle flex items-center justify-end gap-space-3">
+          <button type="button" class="h-10 px-space-4 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Remind Later</button>
+          <button type="button" class="h-10 px-space-5 rounded-pill bg-accent-yellow hover:bg-accent-amber text-text-on-light font-label text-utility-label uppercase inline-flex items-center gap-space-2 transition-colors duration-press">
+            <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+            <span data-design-text-token="utility-label">Update Now</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Version Rollback Confirmation Dialog -->
+    <section data-component-id="dialog-rollback-confirm" data-component-type="modal" data-component-variant="confirmation" role="dialog" aria-label="Confirm version rollback" class="bg-bg-base rounded-xl border border-border-subtle p-space-5 flex flex-col gap-space-4">
+      <div class="flex items-start justify-between gap-space-3">
+        <div class="flex items-center gap-space-3">
+          <div class="w-10 h-10 rounded-pill bg-accent-coral flex items-center justify-center shrink-0">
+            <i data-lucide="rotate-ccw" class="w-5 h-5 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">Revert to v1.1.4?</h2>
+            <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Atomic snapshot rollback</span>
+          </div>
+        </div>
+        <button type="button" aria-label="Close dialog" class="w-8 h-8 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-secondary flex items-center justify-center">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Restoring snapshot from Dec 04, 2026 (17.9 MB). Your current v1.2.0 binaries and receipt will be preserved before swapping.</p>
+
+      <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between">
+        <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">v1.2.0 → v1.1.4</span>
+        <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Snapshot Verified</span>
+      </div>
+
+      <div class="pt-space-2 border-t border-border-subtle flex items-center justify-end gap-space-3">
+        <button type="button" class="h-10 px-space-4 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Cancel</button>
+        <button type="button" class="h-10 px-space-5 rounded-pill bg-accent-coral hover:bg-accent-red text-text-on-light font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Confirm Revert</button>
+      </div>
+    </section>
+
+    <!-- 3. Integrity Mismatch Alert Dialog -->
+    <section data-component-id="dialog-integrity-mismatch" data-component-type="modal" data-component-variant="alert" role="alertdialog" aria-label="Integrity mismatch detected" class="bg-bg-base rounded-xl border border-accent-coral p-space-5 flex flex-col gap-space-4">
+      <div class="flex items-center justify-between gap-space-3">
+        <div class="flex items-center gap-space-3">
+          <div class="w-10 h-10 rounded-pill bg-accent-red flex items-center justify-center shrink-0">
+            <i data-lucide="alert-triangle" class="w-5 h-5 text-text-primary" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h2 class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">Checksum Mismatch</h2>
+            <span class="font-meta text-meta-sm text-accent-coral" data-design-text-token="meta-sm">1 file failed SHA-256 verification</span>
+          </div>
+        </div>
+        <span class="px-space-3 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Action Needed</span>
+      </div>
+
+      <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+        <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">runtime/core.dll (4.8 MB)</span>
+        <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">Expected: sha256:7d12…88af</span>
+        <span class="font-mono text-mono-sm text-accent-coral tabular-nums" data-design-text-token="mono-sm">Actual:   sha256:4a01…19bc</span>
+      </div>
+
+      <div class="pt-space-2 border-t border-border-subtle flex items-center justify-end gap-space-3">
+        <button type="button" class="h-10 px-space-4 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase transition-colors duration-press" data-design-text-token="utility-label">Ignore</button>
+        <button type="button" class="h-10 px-space-5 rounded-pill bg-accent-blue hover:bg-accent-periwinkle text-text-primary font-label text-utility-label uppercase inline-flex items-center gap-space-2 transition-colors duration-press">
+          <i data-lucide="wrench" class="w-4 h-4" aria-hidden="true"></i>
+          <span data-design-text-token="utility-label">Repair File</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 4. Confirmation & Notification Popups Stack -->
+    <div class="flex flex-col gap-space-4">
+
+      <!-- Cancel Install Confirmation -->
+      <section data-component-id="dialog-cancel-install" data-component-type="modal" data-component-variant="warning" role="dialog" aria-label="Stop installation confirmation" class="bg-bg-base rounded-xl border border-border-subtle p-space-5 flex flex-col gap-space-3">
+        <div class="flex items-center justify-between gap-space-3">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Stop Installing MyApp?</h2>
+          <span class="font-mono text-mono-sm text-accent-yellow tabular-nums" data-design-text-token="mono-sm">68% complete</span>
+        </div>
+        <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Aborting now will remove staged artifacts and restore the target directory.</p>
+        <div class="flex items-center justify-end gap-space-3 pt-space-1">
+          <button type="button" class="h-9 px-space-4 rounded-pill bg-bg-surface hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">Resume</button>
+          <button type="button" class="h-9 px-space-4 rounded-pill bg-accent-coral text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Abort &amp; Clean</button>
+        </div>
+      </section>
+
+      <!-- Toast: Verification Passed -->
+      <div data-component-id="toast-verified" data-component-type="toast" data-component-variant="success" role="status" class="bg-accent-mint text-text-on-light rounded-xl px-space-5 py-space-4 flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-3">
+          <i data-lucide="check-circle-2" class="w-5 h-5 text-text-on-light shrink-0" aria-hidden="true"></i>
+          <div>
+            <span class="font-card text-card-heading text-text-on-light block leading-tight" data-design-text-token="card-heading">All 16 Files Verified</span>
+            <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">SHA-256 + Ed25519 • 0 mismatches (2.1s)</span>
+          </div>
+        </div>
+        <span class="px-space-3 py-1 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Done</span>
+      </div>
+
+      <!-- Toast: Channel Switched -->
+      <div data-component-id="toast-channel-switched" data-component-type="toast" data-component-variant="info" role="status" class="bg-bg-base rounded-xl border border-border-subtle px-space-5 py-space-4 flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-3">
+          <div class="w-8 h-8 rounded-pill bg-accent-periwinkle flex items-center justify-center shrink-0">
+            <i data-lucide="git-branch" class="w-4 h-4 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="font-card text-card-heading text-text-primary block leading-tight" data-design-text-token="card-heading">Switched to Beta Channel</span>
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Next update check will fetch v1.4.0-rc.2</span>
+          </div>
+        </div>
+        <button type="button" class="font-label text-utility-label uppercase text-accent-periwinkle hover:underline shrink-0" data-design-text-token="utility-label">Undo</button>
+      </div>
+
+    </div>
+
+  </div>
+</body>
+</html>

@@ -1,0 +1,289 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Incremental Updates (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-4 flex gap-space-4">
+
+    <!-- Left Navigation Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-6">
+      <div class="flex flex-col gap-space-6">
+        <div class="flex items-center gap-space-3 px-space-2">
+          <div class="w-10 h-10 rounded-pill bg-accent-blue flex items-center justify-center shrink-0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="box" class="lucide lucide-box w-5 h-5 text-text-primary" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">rInstaller</span>
+            <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Control Utility</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-space-2">
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4 shrink-0" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Install</span>
+          </a>
+          <a href="#" aria-current="page" class="h-11 px-space-4 rounded-pill bg-text-primary text-text-on-light flex items-center justify-between gap-space-3 transition-colors duration-press">
+            <span class="flex items-center gap-space-3">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="refresh-cw" class="lucide lucide-refresh-cw w-4 h-4 shrink-0" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"></path><path d="M21 3v5h-5"></path><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"></path><path d="M8 16H3v5"></path></svg>
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Updates</span>
+            </span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="shield-check" class="lucide lucide-shield-check w-4 h-4 shrink-0" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Integrity &amp; Repair</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="info" class="lucide lucide-info w-4 h-4 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 16v-4"></path><path d="M12 8h.01"></path></svg>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">About</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-space-3">
+        <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+          <div class="flex items-center gap-space-2">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="lock" class="lucide lucide-lock w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Verified</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+        </div>
+        <div class="px-space-2 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
+          <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Stable</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-space-4 p-space-2">
+      <div class="flex flex-col gap-space-4">
+        <header class="flex items-center justify-between">
+          <div>
+            <h1 class="font-display text-display-lg uppercase text-text-primary" data-design-text-token="display-lg">Incremental Updates</h1>
+            <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Binary delta patching from verified release channels.</p>
+          </div>
+          <span class="px-space-4 py-space-2 rounded-pill bg-accent-mint text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v1.2.0 → v1.3.0</span>
+        </header>
+
+        <!-- Highlight Status Banner (Yellow Color-Blocked Module) -->
+        <section class="bg-accent-yellow text-text-on-light rounded-xl p-space-5 flex items-center justify-between gap-space-6">
+          <div class="flex flex-col gap-space-1">
+            <div class="flex items-center gap-space-3">
+              <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">GitHub Releases</span>
+              <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">MyApp • Example Dev • 420 KB delta (14 skipped, 2 queued)</span>
+            </div>
+            <h2 class="font-display text-secondary-metric uppercase text-text-on-light tabular-nums" data-design-text-token="secondary-metric">Update Available — v1.2.0 → v1.3.0</h2>
+          </div>
+
+          <button type="button" class="inline-flex items-center gap-space-2 h-11 px-space-6 rounded-pill bg-bg-base text-text-primary hover:bg-bg-elevated font-label text-utility-label uppercase tracking-wide cursor-pointer shrink-0 transition-colors duration-press">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4 text-accent-yellow" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
+            <span data-design-text-token="utility-label">Update Now</span>
+          </button>
+        </section>
+
+        <!-- Bento Grid: Files to Update + Changelog & Release Notes -->
+        <div class="grid grid-cols-12 gap-space-4 items-stretch">
+
+          <!-- Files to Update (6 cols) -->
+          <article class="col-span-6 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Files to Update</h2>
+              <span class="font-mono text-mono-sm text-accent-yellow tabular-nums" data-design-text-token="mono-sm">2 queued • 14 skipped</span>
+            </div>
+
+            <div class="flex flex-col gap-space-2">
+              <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-3">
+                <div class="flex flex-col">
+                  <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">bin/myapp-worker.exe</span>
+                  <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:8c1f…4a90 • binary delta</span>
+                </div>
+                <div class="flex items-center gap-space-2 shrink-0">
+                  <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">298 KB</span>
+                  <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Patch</span>
+                </div>
+              </div>
+
+              <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-3">
+                <div class="flex flex-col">
+                  <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">resources/ca-bundle.crt</span>
+                  <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:3e02…9b14 • binary delta</span>
+                </div>
+                <div class="flex items-center gap-space-2 shrink-0">
+                  <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">122 KB</span>
+                  <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Patch</span>
+                </div>
+              </div>
+
+              <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-3">
+                <div class="flex flex-col">
+                  <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">14 unchanged artifacts</span>
+                  <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Receipt hash verified • no download needed</span>
+                </div>
+                <div class="flex items-center gap-space-2 shrink-0">
+                  <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">0 B</span>
+                  <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase" data-design-text-token="utility-label">Skipped</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Changelog & Release Notes (6 cols) -->
+          <article class="col-span-6 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Changelog &amp; Release Notes</h2>
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">v1.3.0 • Dec 29, 2026</span>
+            </div>
+
+            <ul class="flex flex-col gap-space-3">
+              <li class="flex items-start gap-space-3">
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-periwinkle text-text-on-light font-label text-utility-label uppercase shrink-0 mt-0.5" data-design-text-token="utility-label">Perf</span>
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Reduced cold-start memory footprint by 18% in the background worker service.</span>
+              </li>
+              <li class="flex items-start gap-space-3">
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0 mt-0.5" data-design-text-token="utility-label">Security</span>
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Updated bundled TLS certificate store and improved proxy fallback handling.</span>
+              </li>
+              <li class="flex items-start gap-space-3">
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-label text-utility-label uppercase shrink-0 mt-0.5" data-design-text-token="utility-label">Fix</span>
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Resolved file-locking race condition when applying patches on Windows 11 24H2.</span>
+              </li>
+            </ul>
+
+            <div class="pt-space-2 border-t border-border-subtle flex items-center justify-between">
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Verification: SHA-256 + Ed25519</span>
+              <span class="font-meta text-meta-sm text-accent-mint" data-design-text-token="meta-sm">Signature Valid</span>
+            </div>
+          </article>
+
+        </div>
+      </div>
+
+      <!-- Bottom Row: Release Channel + Version Rollback -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+
+        <!-- Release Channel Selector (5 cols) -->
+        <article class="col-span-5 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between gap-space-3">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Release Channel</h2>
+            <span id="active-channel-badge" class="px-space-3 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Stable</span>
+          </div>
+
+          <div class="flex flex-col gap-space-2" role="radiogroup" aria-label="Release channel">
+            <button type="button" data-channel="Stable" class="channel-opt text-left bg-bg-surface rounded-md px-space-4 py-space-3 border-2 border-accent-mint flex items-center justify-between gap-space-3 transition-colors duration-press">
+              <div class="flex flex-col">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Stable</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Verified production releases • v1.3.0</span>
+              </div>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Active</span>
+            </button>
+
+            <button type="button" data-channel="Beta" class="channel-opt text-left bg-bg-surface rounded-md px-space-4 py-space-3 border border-border-subtle hover:border-text-secondary flex items-center justify-between gap-space-3 transition-colors duration-press">
+              <div class="flex flex-col">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Beta</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Release candidates • v1.4.0-rc.2</span>
+              </div>
+              <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Switch</span>
+            </button>
+
+            <button type="button" data-channel="Nightly" class="channel-opt text-left bg-bg-surface rounded-md px-space-4 py-space-3 border border-border-subtle hover:border-text-secondary flex items-center justify-between gap-space-3 transition-colors duration-press">
+              <div class="flex flex-col">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Nightly</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Daily automated builds • v1.4.0-dev.84</span>
+              </div>
+              <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Switch</span>
+            </button>
+          </div>
+
+          <div class="pt-space-2 border-t border-border-subtle flex items-center justify-between">
+            <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Auto-check on launch</span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-blue text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">Enabled</span>
+          </div>
+        </article>
+
+        <!-- Version Rollback & Snapshots (7 cols) -->
+        <article class="col-span-7 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between gap-space-3">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Version Rollback</h2>
+            <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">2 snapshots cached • 35.1 MB</span>
+          </div>
+
+          <div class="flex flex-col gap-space-2">
+            <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-3">
+              <div class="flex flex-col">
+                <div class="flex items-center gap-space-2">
+                  <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">v1.2.0</span>
+                  <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Current</span>
+                </div>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">Installed Dec 18, 2026 • 18.4 MB • sha256:9f4a…c21e</span>
+              </div>
+              <span class="font-label text-utility-label uppercase text-text-secondary shrink-0" data-design-text-token="utility-label">Active Build</span>
+            </div>
+
+            <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-3">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">v1.1.4</span>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">Snapshot Dec 04, 2026 • 17.9 MB • Verified</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-space-2 h-9 px-space-4 rounded-pill bg-bg-elevated hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase shrink-0 transition-colors duration-press">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-accent-coral" aria-hidden="true"></i>
+                <span data-design-text-token="utility-label">Revert</span>
+              </button>
+            </div>
+
+            <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-3">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">v1.1.0</span>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">Snapshot Nov 15, 2026 • 17.2 MB • Verified</span>
+              </div>
+              <button type="button" class="inline-flex items-center gap-space-2 h-9 px-space-4 rounded-pill bg-bg-elevated hover:bg-bg-hover text-text-primary font-label text-utility-label uppercase shrink-0 transition-colors duration-press">
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-accent-coral" aria-hidden="true"></i>
+                <span data-design-text-token="utility-label">Revert</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="pt-space-2 border-t border-border-subtle flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Atomic rollback restores binaries &amp; receipt in &lt; 3s</span>
+            <button type="button" class="font-label text-utility-label uppercase text-accent-coral hover:underline" data-design-text-token="utility-label">Prune Old Snapshots</button>
+          </div>
+        </article>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const badge = document.getElementById('active-channel-badge');
+      const opts = document.querySelectorAll('.channel-opt');
+      opts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const name = opt.dataset.channel;
+          badge.textContent = name;
+          opts.forEach((btn) => {
+            const isActive = btn === opt;
+            const pill = btn.querySelector('span:last-child');
+            btn.classList.toggle('border-2', isActive);
+            btn.classList.toggle('border-accent-mint', isActive);
+            btn.classList.toggle('border', !isActive);
+            btn.classList.toggle('border-border-subtle', !isActive);
+            pill.textContent = isActive ? 'Active' : 'Switch';
+            pill.classList.toggle('bg-accent-mint', isActive);
+            pill.classList.toggle('text-text-on-light', isActive);
+            pill.classList.toggle('bg-bg-elevated', !isActive);
+            pill.classList.toggle('text-text-secondary', !isActive);
+          });
+        });
+      });
+    })();
+  </script>
+</body></html>

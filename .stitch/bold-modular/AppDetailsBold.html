@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Installation App Details (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-4 flex gap-space-4">
+
+    <!-- Left Navigation Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-6">
+      <div class="flex flex-col gap-space-6">
+        <div class="flex items-center gap-space-3 px-space-2">
+          <div class="w-10 h-10 rounded-pill bg-accent-blue flex items-center justify-center shrink-0">
+            <i data-lucide="box" class="w-5 h-5 text-text-primary" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">rInstaller</span>
+            <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Control Utility</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-space-2">
+          <a href="#" aria-current="page" class="h-11 px-space-4 rounded-pill bg-text-primary text-text-on-light flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Install</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center justify-between gap-space-3 transition-colors duration-press">
+            <span class="flex items-center gap-space-3">
+              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Updates</span>
+            </span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Integrity &amp; Repair</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">About</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-space-3">
+        <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+          <div class="flex items-center gap-space-2">
+            <i data-lucide="lock" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Verified</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+        </div>
+        <div class="px-space-2 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
+          <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Stable</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-space-4 p-space-2">
+
+      <!-- Contextual Back Header -->
+      <header class="flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-3">
+          <button type="button" aria-label="Back to Install Setup" class="w-10 h-10 rounded-pill bg-bg-base text-text-primary hover:bg-bg-surface inline-flex items-center justify-center cursor-pointer transition-colors duration-press">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i>
+          </button>
+          <div>
+            <h1 class="font-display text-display-lg uppercase text-text-primary" data-design-text-token="display-lg">Installation App Details</h1>
+            <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Package manifest, cryptographic trust &amp; staged payload.</p>
+          </div>
+        </div>
+
+        <button type="button" class="inline-flex items-center gap-space-2 h-11 px-space-6 rounded-pill bg-accent-blue text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase tracking-wide cursor-pointer shrink-0 transition-colors duration-press">
+          <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="tabular-nums" data-design-text-token="utility-label">Install v1.2.0</span>
+        </button>
+      </header>
+
+      <!-- App Hero Identity + Developer Card Row -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <!-- App Identity Hero (8 cols) -->
+        <section class="col-span-8 bg-accent-yellow text-text-on-light rounded-xl p-space-5 flex items-center justify-between gap-space-5">
+          <div class="flex items-center gap-space-4">
+            <div class="w-16 h-16 rounded-md bg-bg-base flex items-center justify-center shrink-0">
+              <i data-lucide="layers" class="w-8 h-8 text-accent-yellow" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col gap-space-1">
+              <div class="flex items-center gap-space-2 flex-wrap">
+                <h2 class="font-display text-secondary-metric uppercase text-text-on-light leading-none" data-design-text-token="secondary-metric">MyApp</h2>
+                <span class="px-space-2 py-0.5 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v1.2.0</span>
+                <span class="px-space-2 py-0.5 rounded-pill bg-bg-base/15 text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">MIT License</span>
+              </div>
+              <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">com.exampledev.myapp</span>
+              <p class="font-body text-body-md text-text-on-light text-pretty" data-design-text-token="body-md">Cross-platform desktop workspace &amp; developer utility with verified delta sync.</p>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Bundle</span>
+            <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none" data-design-text-token="hero-metric">18.4 MB</span>
+          </div>
+        </section>
+
+        <!-- Developer Card (4 cols) -->
+        <article class="col-span-4 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Developer</span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Verified</span>
+          </div>
+          <div class="flex items-center gap-space-3">
+            <div class="w-10 h-10 rounded-pill bg-bg-surface flex items-center justify-center shrink-0">
+              <i data-lucide="code-2" class="w-5 h-5 text-accent-periwinkle" aria-hidden="true"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Example Dev</span>
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">github.com/exampledev</span>
+            </div>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">Key: ed25519:9f4a…c21e</span>
+        </article>
+      </div>
+
+      <!-- Three-Column Bento: Manifest, Signature & Trust, System Requirements -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <article class="col-span-4 bg-accent-periwinkle text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-section-title uppercase text-text-on-light" data-design-text-token="section-title">Manifest</h2>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">16 Files</span>
+          </div>
+          <div class="grid grid-cols-2 gap-space-3">
+            <div>
+              <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Release</span>
+              <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">Dec 18, 2026</span>
+            </div>
+            <div>
+              <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Arch</span>
+              <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">x86_64 / arm64</span>
+            </div>
+            <div class="col-span-2">
+              <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Default Scope</span>
+              <span class="font-body text-body-md text-text-on-light" data-design-text-token="body-md">Per-User (No Admin)</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="col-span-4 bg-accent-mint text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-section-title uppercase text-text-on-light" data-design-text-token="section-title">Trust</h2>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-label text-utility-label uppercase" data-design-text-token="utility-label">Ed25519</span>
+          </div>
+          <div class="grid grid-cols-2 gap-space-3">
+            <div>
+              <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Source</span>
+              <span class="font-body text-body-md text-text-on-light" data-design-text-token="body-md">GitHub</span>
+            </div>
+            <div>
+              <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Receipt</span>
+              <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">receipt.json</span>
+            </div>
+            <div class="col-span-2">
+              <span class="font-label text-utility-label uppercase text-text-on-light block" data-design-text-token="utility-label">Manifest SHA-256</span>
+              <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">9f84c2b1...48e17a</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="col-span-4 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Requirements</h2>
+            <i data-lucide="cpu" class="w-4 h-4 text-accent-periwinkle" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-space-2">
+            <div>
+              <span class="font-label text-utility-label uppercase text-text-secondary block" data-design-text-token="utility-label">Supported OS</span>
+              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Win 10/11 • macOS 13+ • Linux</span>
+            </div>
+            <div>
+              <span class="font-label text-utility-label uppercase text-text-secondary block" data-design-text-token="utility-label">Disk Space</span>
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">42 MB free space required</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Staged Payload Artifacts -->
+      <article class="bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Staged Payload Artifacts</h2>
+          <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">Showing 4 of 16 • 18.4 MB total</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-space-3">
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-2">
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">myapp.exe</span>
+            <div class="flex items-center gap-space-3 shrink-0">
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">6.2 MB</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">SHA-256 OK</span>
+            </div>
+          </div>
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-2">
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">runtime/core.dll</span>
+            <div class="flex items-center gap-space-3 shrink-0">
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">4.8 MB</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">SHA-256 OK</span>
+            </div>
+          </div>
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-2">
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">assets/resources.pak</span>
+            <div class="flex items-center gap-space-3 shrink-0">
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">7.1 MB</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">SHA-256 OK</span>
+            </div>
+          </div>
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-2">
+            <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">install-receipt.json</span>
+            <div class="flex items-center gap-space-3 shrink-0">
+              <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">4.2 KB</span>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Ed25519 Signed</span>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </main>
+  </div>
+</body>
+</html>

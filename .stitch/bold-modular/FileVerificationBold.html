@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — File Verification (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-4 flex gap-space-4">
+
+    <!-- Left Navigation Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-6">
+      <div class="flex flex-col gap-space-6">
+        <div class="flex items-center gap-space-3 px-space-2">
+          <div class="w-10 h-10 rounded-pill bg-accent-blue flex items-center justify-center shrink-0">
+            <i data-lucide="box" class="w-5 h-5 text-text-primary" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">rInstaller</span>
+            <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Control Utility</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-space-2">
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Install</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center justify-between gap-space-3 transition-colors duration-press">
+            <span class="flex items-center gap-space-3">
+              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Updates</span>
+            </span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </a>
+          <a href="#" aria-current="page" class="h-11 px-space-4 rounded-pill bg-text-primary text-text-on-light flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Integrity &amp; Repair</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">About</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-space-3">
+        <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+          <div class="flex items-center gap-space-2">
+            <i data-lucide="lock" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Verified</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+        </div>
+        <div class="px-space-2 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
+          <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Stable</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-space-4 p-space-2">
+      <header class="flex items-center justify-between gap-space-4">
+        <div>
+          <h1 class="font-display text-display-lg uppercase text-text-primary leading-none" data-design-text-token="display-lg">File Verification</h1>
+          <p class="font-mono text-mono-sm text-text-secondary mt-1" data-design-text-token="mono-sm">Real-time SHA-256 &amp; Ed25519 audit • install-receipt.json (MyApp v1.2.0)</p>
+        </div>
+        <div class="flex items-center gap-space-3 shrink-0">
+          <span class="px-space-4 py-space-2 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Scanning</span>
+          <button type="button" class="inline-flex items-center gap-space-2 h-10 px-space-4 rounded-pill bg-bg-base hover:bg-bg-surface text-text-primary font-label text-utility-label uppercase transition-colors duration-press">
+            <i data-lucide="pause" class="w-4 h-4 text-accent-coral" aria-hidden="true"></i>
+            <span data-design-text-token="utility-label">Pause</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Top Bento Row: Global Progress + Throughput + Audit Summary -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <section class="col-span-6 bg-accent-blue text-text-primary rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Overall Verification</span>
+            <span class="font-hero text-hero-metric text-text-primary tabular-nums leading-none" data-design-text-token="hero-metric">81%</span>
+          </div>
+          <div class="w-full h-4 rounded-pill bg-bg-base overflow-hidden">
+            <div class="w-4/5 h-full bg-accent-yellow rounded-pill"></div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">13 of 16 files verified • 0 mismatches</span>
+            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">~1.8s left</span>
+          </div>
+        </section>
+
+        <article class="col-span-3 bg-accent-mint text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Throughput</span>
+            <i data-lucide="zap" class="w-4 h-4 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none block" data-design-text-token="hero-metric">412 MB/s</span>
+            <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">SHA-256 AVX2</span>
+          </div>
+        </article>
+
+        <article class="col-span-3 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-2">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Audit Count</span>
+            <i data-lucide="file-check" class="w-4 h-4 text-accent-mint" aria-hidden="true"></i>
+          </div>
+          <div>
+            <span class="font-hero text-hero-metric text-accent-mint tabular-nums leading-none block" data-design-text-token="hero-metric">13 / 16</span>
+            <span class="font-mono text-mono-sm text-text-secondary tabular-nums" data-design-text-token="mono-sm">2 hashing • 1 queued</span>
+          </div>
+        </article>
+      </div>
+
+      <!-- Real-Time File Verification Stream -->
+      <article class="bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-3">
+        <div class="flex items-center justify-between gap-space-4">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">File Verification Stream</h2>
+          <div class="flex items-center gap-space-2">
+            <span class="px-space-3 py-0.5 rounded-pill bg-text-primary text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">All (16)</span>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-surface text-text-secondary font-label text-utility-label uppercase" data-design-text-token="utility-label">Active (2)</span>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-surface text-text-secondary font-label text-utility-label uppercase" data-design-text-token="utility-label">Verified (13)</span>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-surface text-text-secondary font-label text-utility-label uppercase" data-design-text-token="utility-label">Flagged (0)</span>
+          </div>
+        </div>
+
+        <div class="flex flex-col gap-space-2">
+          <!-- Active File 1 -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex flex-col gap-space-2">
+            <div class="flex items-center justify-between gap-space-4">
+              <div class="flex items-center gap-space-3">
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">runtime/core.dll</span>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:7d12…88af • 4.8 MB</span>
+              </div>
+              <div class="flex items-center gap-space-3 shrink-0">
+                <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">3.1 / 4.8 MB (64%)</span>
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-yellow text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Hashing</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-pill bg-bg-base overflow-hidden">
+              <div class="w-2/3 h-full bg-accent-yellow rounded-pill"></div>
+            </div>
+          </div>
+
+          <!-- Active File 2 -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex flex-col gap-space-2">
+            <div class="flex items-center justify-between gap-space-4">
+              <div class="flex items-center gap-space-3">
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">assets/resources.pak</span>
+                <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:2a91…4e02 • 6.1 MB</span>
+              </div>
+              <div class="flex items-center gap-space-3 shrink-0">
+                <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">2.3 / 6.1 MB (38%)</span>
+                <span class="px-space-2 py-0.5 rounded-pill bg-accent-periwinkle text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Hashing</span>
+              </div>
+            </div>
+            <div class="w-full h-2 rounded-pill bg-bg-base overflow-hidden">
+              <div class="w-2/5 h-full bg-accent-periwinkle rounded-pill"></div>
+            </div>
+          </div>
+
+          <!-- Verified File 1 -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-4">
+            <div class="flex items-center gap-space-3">
+              <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">bin/myapp-worker.exe</span>
+              <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:8c1f…4a90 • 2.4 MB • 12ms</span>
+            </div>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Verified</span>
+          </div>
+
+          <!-- Verified File 2 -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-4">
+            <div class="flex items-center gap-space-3">
+              <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">myapp.exe</span>
+              <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:9f4a…c21e • 6.2 MB • 19ms</span>
+            </div>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Verified</span>
+          </div>
+
+          <!-- Queued File -->
+          <div class="bg-bg-surface rounded-md px-space-4 py-space-3 flex items-center justify-between gap-space-4">
+            <div class="flex items-center gap-space-3">
+              <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">resources/ca-bundle.crt</span>
+              <span class="font-meta text-meta-sm text-text-secondary tabular-nums" data-design-text-token="meta-sm">sha256:3e02…9b14 • 284 KB</span>
+            </div>
+            <span class="px-space-2 py-0.5 rounded-pill bg-bg-elevated text-text-secondary font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">Queued</span>
+          </div>
+        </div>
+      </article>
+
+      <!-- Bottom Verification Terminal -->
+      <section aria-label="Verification logs" class="bg-bg-base rounded-xl overflow-hidden border border-border-subtle">
+        <div class="bg-bg-surface px-space-4 py-space-2 flex items-center justify-between border-b border-border-subtle">
+          <div class="flex items-center gap-space-3">
+            <div class="flex items-center gap-space-1.5" aria-hidden="true">
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-coral"></span>
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-yellow"></span>
+              <span class="w-2.5 h-2.5 rounded-pill bg-accent-mint"></span>
+            </div>
+            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Verification Terminal</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">rinstaller-verify.log</span>
+        </div>
+        <div class="p-space-4 font-mono text-mono-sm flex flex-col gap-space-1 tabular-nums">
+          <div class="text-text-secondary" data-design-text-token="mono-sm">[14:12:01] LOAD   install-receipt.json Ed25519 signature valid (16 entries)</div>
+          <div class="text-accent-mint" data-design-text-token="mono-sm">[14:12:02] OK     myapp.exe (6.2 MB) matched sha256:9f4a…c21e in 19ms</div>
+          <div class="text-accent-mint" data-design-text-token="mono-sm">[14:12:02] OK     bin/myapp-worker.exe (2.4 MB) matched sha256:8c1f…4a90 in 12ms</div>
+          <div class="text-accent-yellow" data-design-text-token="mono-sm">[14:12:03] HASH   runtime/core.dll (64%) • assets/resources.pak (38%) @ 412 MB/s</div>
+        </div>
+      </section>
+    </main>
+
+  </div>
+</body>
+</html>

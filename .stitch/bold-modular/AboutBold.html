@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — About (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-4 flex gap-space-4">
+
+    <!-- Left Navigation Sidebar (240px) -->
+    <aside class="w-60 shrink-0 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-6">
+      <div class="flex flex-col gap-space-6">
+        <div class="flex items-center gap-space-3 px-space-2">
+          <div class="w-10 h-10 rounded-pill bg-accent-blue flex items-center justify-center shrink-0">
+            <i data-lucide="box" class="w-5 h-5 text-text-primary" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">rInstaller</span>
+            <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Control Utility</span>
+          </div>
+        </div>
+
+        <nav aria-label="Primary" class="flex flex-col gap-space-2">
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Install</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center justify-between gap-space-3 transition-colors duration-press">
+            <span class="flex items-center gap-space-3">
+              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Updates</span>
+            </span>
+            <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
+          </a>
+          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Integrity &amp; Repair</span>
+          </a>
+          <a href="#" aria-current="page" class="h-11 px-space-4 rounded-pill bg-text-primary text-text-on-light flex items-center gap-space-3 transition-colors duration-press">
+            <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">About</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="flex flex-col gap-space-3">
+        <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
+          <div class="flex items-center gap-space-2">
+            <i data-lucide="lock" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
+            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Verified</span>
+          </div>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+        </div>
+        <div class="px-space-2 flex items-center justify-between">
+          <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
+          <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Stable</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 flex flex-col gap-space-4 p-space-2">
+      <header class="flex items-center justify-between">
+        <div>
+          <h1 class="font-display text-display-lg uppercase text-text-primary" data-design-text-token="display-lg">About rInstaller</h1>
+          <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Cross-platform installation, incremental update, and integrity framework.</p>
+        </div>
+        <span class="px-space-4 py-space-2 rounded-pill bg-accent-mint text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.1.0 • MIT</span>
+      </header>
+
+      <!-- Row 1: Framework Hero + App Integration Callout -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <section class="col-span-7 bg-accent-blue text-text-primary rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-space-3">
+              <div class="w-11 h-11 rounded-pill bg-bg-base flex items-center justify-center shrink-0">
+                <i data-lucide="box" class="w-5 h-5 text-accent-yellow" aria-hidden="true"></i>
+              </div>
+              <h2 class="font-display text-secondary-metric uppercase text-text-primary leading-none" data-design-text-token="secondary-metric">rInstaller Framework</h2>
+            </div>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
+          </div>
+          <p class="font-body text-body-md text-text-primary text-pretty" data-design-text-token="body-md">Cross-language deployment engine for atomic installs, binary delta patching, and Ed25519-signed receipt verification.</p>
+        </section>
+
+        <article class="col-span-5 bg-accent-yellow text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Used by This App</span>
+            <i data-lucide="layers" class="w-4 h-4 text-text-on-light" aria-hidden="true"></i>
+          </div>
+          <div class="flex flex-col gap-space-1">
+            <span class="font-display text-section-title uppercase text-text-on-light leading-none" data-design-text-token="section-title">MyApp v1.2.0</span>
+            <p class="font-meta text-meta-sm text-text-on-light text-pretty" data-design-text-token="meta-sm">This app uses rInstaller for initial installation, GitHub Releases delta updates, and receipt-backed repair.</p>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: Framework Features + Runtime & Build -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <article class="col-span-7 bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-3">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Framework Features</h2>
+          <div class="grid grid-cols-2 gap-space-3">
+            <div class="bg-bg-surface rounded-md p-space-3 flex items-start gap-space-3">
+              <i data-lucide="layers" class="w-4 h-4 text-accent-yellow shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Delta Patching</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Skips unchanged files; downloads modified blocks only.</span>
+              </div>
+            </div>
+            <div class="bg-bg-surface rounded-md p-space-3 flex items-start gap-space-3">
+              <i data-lucide="shield-check" class="w-4 h-4 text-accent-mint shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Signed Receipts</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Audits every file against install-receipt.json.</span>
+              </div>
+            </div>
+            <div class="bg-bg-surface rounded-md p-space-3 flex items-start gap-space-3">
+              <i data-lucide="terminal" class="w-4 h-4 text-accent-periwinkle shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Cross-Language</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Supports native, Rust, Python, and Qt runtimes.</span>
+              </div>
+            </div>
+            <div class="bg-bg-surface rounded-md p-space-3 flex items-start gap-space-3">
+              <i data-lucide="rotate-ccw" class="w-4 h-4 text-accent-coral shrink-0 mt-0.5" aria-hidden="true"></i>
+              <div class="flex flex-col gap-0.5">
+                <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Atomic Rollback</span>
+                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Safe staging with one-click repair &amp; uninstall.</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="col-span-5 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Runtime &amp; Build</h2>
+          <div class="flex flex-col gap-space-2">
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Engine</span>
+              <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">rInstaller v0.1.0</span>
+            </div>
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Cryptography</span>
+              <span class="font-mono text-mono-sm text-accent-mint" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+            </div>
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Channel</span>
+              <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">GitHub Releases API</span>
+            </div>
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">License</span>
+              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">MIT Open Source</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 3: Developers & Contributors Card -->
+      <article class="bg-bg-base rounded-xl p-space-5 flex flex-col gap-space-3">
+        <div class="flex items-center justify-between">
+          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Developers &amp; Contributors</h2>
+          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">github.com/rinstaller/core</span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-space-3">
+          <div class="bg-bg-surface rounded-md p-space-3 flex items-center gap-space-3">
+            <div class="w-10 h-10 rounded-pill bg-accent-periwinkle text-text-on-light flex items-center justify-center font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">ED</div>
+            <div class="flex flex-col">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Example Dev</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Lead Maintainer • Core</span>
+            </div>
+          </div>
+          <div class="bg-bg-surface rounded-md p-space-3 flex items-center gap-space-3">
+            <div class="w-10 h-10 rounded-pill bg-accent-mint text-text-on-light flex items-center justify-center font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">AR</div>
+            <div class="flex flex-col">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Alex Rivera</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Contributor • Delta Engine</span>
+            </div>
+          </div>
+          <div class="bg-bg-surface rounded-md p-space-3 flex items-center gap-space-3">
+            <div class="w-10 h-10 rounded-pill bg-accent-yellow text-text-on-light flex items-center justify-center font-label text-utility-label uppercase shrink-0" data-design-text-token="utility-label">SC</div>
+            <div class="flex flex-col">
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Sam Chen</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Contributor • Ed25519 Trust</span>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+  </div>
+</body>
+</html>
