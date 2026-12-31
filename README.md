@@ -19,7 +19,10 @@
 
 ## Overview
 
-**rInstaller** turns any compiled or interpreted application (Rust, C/C++, Go, Python, Node.js, Qt, etc.) into:
+> [!NOTE]
+> **Status: Active Development** — `rInstaller` is currently in the development stage and has so far only been tested with **compiled-language binaries** (such as Rust, C/C++, and Go). Interpreted runtime bundles (such as Python, Node.js, etc.) have not yet been tested.
+
+**rInstaller** is designed to package applications into:
 
 1. **A self-extracting Installer (`-setup` / `-setup.exe`)** — guides end users through Welcome, Terms & Privacy gates, Scope & Location selection, and atomic installation.
 2. **A standalone Control Utility (`rinstaller-agent`)** — installed alongside your app for GitHub Releases incremental delta updates, SHA-256 integrity verification & repair, local snapshot rollback, and clean uninstall.
