@@ -80,7 +80,11 @@ pub struct InstallReceipt {
     #[serde(default)]
     pub highlights: Vec<HighlightCard>,
     #[serde(default)]
+    pub feedback_enabled: bool,
+    #[serde(default)]
     pub feedback_reasons: Vec<String>,
+    #[serde(default)]
+    pub feedback_submit_url: Option<String>,
 }
 
 fn default_channel() -> String {

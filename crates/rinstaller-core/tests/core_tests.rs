@@ -298,7 +298,9 @@ fn encoded_receipt_roundtrip_and_tamper_detection() {
         path_entries: Vec::new(),
         updater: None,
         highlights: Vec::new(),
+        feedback_enabled: false,
         feedback_reasons: Vec::new(),
+        feedback_submit_url: None,
     };
 
     receipt.save(&path).unwrap();

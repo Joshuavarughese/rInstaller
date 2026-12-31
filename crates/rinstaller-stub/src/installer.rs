@@ -229,11 +229,21 @@ pub fn install_from_sfx_with_options(
         .unwrap_or_default()
         .as_secs();
 
+    let feedback_enabled = app_manifest
+        .uninstall_feedback
+        .as_ref()
+        .is_some_and(|f| f.enabled);
     let feedback_reasons = app_manifest
         .uninstall_feedback
         .as_ref()
         .map(|f| f.reasons.clone())
         .unwrap_or_default();
+    let feedback_submit_url = app_manifest
+        .uninstall_feedback
+        .as_ref()
+        .filter(|f| f.enabled)
+        .and_then(|f| f.submit_url.clone())
+        .filter(|u| u.starts_with("https://"));
 
     let receipt = InstallReceipt {
         schema_version: RECEIPT_SCHEMA_VERSION,
@@ -262,7 +272,9 @@ pub fn install_from_sfx_with_options(
         path_entries: artifacts.path_entries,
         updater: app_manifest.updater,
         highlights: app_manifest.highlights,
+        feedback_enabled,
         feedback_reasons,
+        feedback_submit_url,
     };
     receipt.save(&receipt_path(&paths.install_dir))?;
 
@@ -368,6 +380,89 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
     ui.on_stage(UiStage::Complete, "");
     ui.on_complete(&format!("{} has been uninstalled", receipt.app_name));
     Ok(())
+}
+
+fn percent_encode(input: &str) -> String {
+    let mut out = String::with_capacity(input.len());
+    for b in input.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char);
+            }
+            b' ' => out.push('+'),
+            _ => out.push_str(&format!("%{b:02X}")),
+        }
+    }
+    out
+}
+
+/// Best-effort, HTTPS-only submission of optional uninstall feedback (no PII, 3s timeout).
+pub fn submit_uninstall_feedback(install_dir: &Path, reason: Option<&str>, note: &str) {
+    let reason_clean = reason.map(str::trim).filter(|s| !s.is_empty());
+    let note_clean = note.trim();
+    if reason_clean.is_none() && note_clean.is_empty() {
+        return;
+    }
+
+    let Ok(receipt) = InstallReceipt::load(&receipt_path(install_dir)) else {
+        return;
+    };
+    let Some(url) = receipt.feedback_submit_url.as_deref() else {
+        return;
+    };
+    if !url.starts_with("https://") {
+        return;
+    }
+
+    let reason_bounded: String = reason_clean.unwrap_or("").chars().take(120).collect();
+    let note_bounded: String = note_clean.chars().take(1000).collect();
+    let version_str = receipt.version.to_string();
+
+    let agent = ureq::AgentBuilder::new()
+        .timeout(std::time::Duration::from_secs(3))
+        .build();
+
+    if url.contains("docs.google.com/forms") {
+        // Supports template placeholders like ?entry.111={reason}&entry.222={note}
+        let filled = url
+            .replace("{reason}", &percent_encode(&reason_bounded))
+            .replace("{note}", &percent_encode(&note_bounded))
+            .replace("{version}", &percent_encode(&version_str))
+            .replace("{os}", std::env::consts::OS);
+        let (base, query) = filled.split_once('?').unwrap_or((&filled, ""));
+        if query.is_empty() {
+            let _ = agent
+                .post(base)
+                .set("User-Agent", "rInstaller/0.1")
+                .send_form(&[
+                    ("reason", reason_bounded.as_str()),
+                    ("note", note_bounded.as_str()),
+                    ("version", version_str.as_str()),
+                    ("os", std::env::consts::OS),
+                ]);
+        } else {
+            let _ = agent
+                .post(base)
+                .set("User-Agent", "rInstaller/0.1")
+                .set("Content-Type", "application/x-www-form-urlencoded")
+                .send_string(query);
+        }
+    } else {
+        let payload = serde_json::json!({
+            "app_id": receipt.app_id,
+            "app_name": receipt.app_name,
+            "version": version_str,
+            "os": std::env::consts::OS,
+            "arch": std::env::consts::ARCH,
+            "reason": reason_bounded,
+            "note": note_bounded,
+        });
+        let _ = agent
+            .post(url)
+            .set("User-Agent", "rInstaller/0.1")
+            .set("Content-Type", "application/json")
+            .send_string(&payload.to_string());
+    }
 }
 
 #[derive(Debug)]

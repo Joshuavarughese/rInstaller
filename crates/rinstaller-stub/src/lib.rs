@@ -23,7 +23,8 @@ pub mod gui_bridge {
     use rinstaller_ui::{FileTransferState, UiBackend, UiLogLine, UiProgressDetail, UiStage};
 
     use crate::installer::{
-        InstallOptions, install_from_sfx_with_options, receipt_path, uninstall, verify_installation,
+        InstallOptions, install_from_sfx_with_options, receipt_path, submit_uninstall_feedback,
+        uninstall, verify_installation,
     };
     use crate::updater::{apply_update, check_update, repair_installation, rollback_installation};
 
@@ -161,18 +162,22 @@ pub mod gui_bridge {
         });
 
         let legal = m.legal.unwrap_or_default();
-        let feedback_reasons = m
-            .uninstall_feedback
-            .map(|f| f.reasons)
-            .filter(|r| !r.is_empty())
-            .unwrap_or_else(|| {
-                vec![
-                    "Switching to another tool".into(),
-                    "Performance or stability".into(),
-                    "Disk or memory usage".into(),
-                    "Temporary or test install".into(),
-                ]
-            });
+        let feedback_enabled = m.uninstall_feedback.as_ref().is_some_and(|f| f.enabled);
+        let feedback_reasons = if feedback_enabled {
+            m.uninstall_feedback
+                .map(|f| f.reasons)
+                .filter(|r| !r.is_empty())
+                .unwrap_or_else(|| {
+                    vec![
+                        "Switching to another tool".into(),
+                        "Performance or stability".into(),
+                        "Disk or memory usage".into(),
+                        "Temporary or test install".into(),
+                    ]
+                })
+        } else {
+            Vec::new()
+        };
 
         Ok(GuiAppContext {
             app_name: m.app.name,
@@ -215,6 +220,7 @@ pub mod gui_bridge {
             release_notes: Vec::new(),
             highlights: m.highlights,
             files,
+            feedback_enabled,
             feedback_reasons,
             initial_tab: None,
             open_uninstall_on_start: false,
@@ -277,15 +283,20 @@ pub mod gui_bridge {
             None => "Not yet verified".into(),
         };
 
-        let feedback_reasons = if receipt.feedback_reasons.is_empty() {
-            vec![
-                "Switching to another tool".into(),
-                "Performance or stability".into(),
-                "Disk or memory usage".into(),
-                "Temporary or test install".into(),
-            ]
+        let feedback_enabled = receipt.feedback_enabled;
+        let feedback_reasons = if feedback_enabled {
+            if receipt.feedback_reasons.is_empty() {
+                vec![
+                    "Switching to another tool".into(),
+                    "Performance or stability".into(),
+                    "Disk or memory usage".into(),
+                    "Temporary or test install".into(),
+                ]
+            } else {
+                receipt.feedback_reasons.clone()
+            }
         } else {
-            receipt.feedback_reasons.clone()
+            Vec::new()
         };
 
         Ok(GuiAppContext {
@@ -330,6 +341,7 @@ pub mod gui_bridge {
             release_notes: Vec::new(),
             highlights: receipt.highlights,
             files,
+            feedback_enabled,
             feedback_reasons,
             initial_tab: None,
             open_uninstall_on_start: false,
@@ -578,7 +590,15 @@ pub mod gui_bridge {
                             rollback_installation(&install_dir, &backend)
                         }
                     }
-                    GuiAction::Uninstall { .. } => {
+                    GuiAction::Uninstall {
+                        feedback_reason,
+                        feedback_note,
+                    } => {
+                        submit_uninstall_feedback(
+                            &install_dir,
+                            feedback_reason.as_deref(),
+                            &feedback_note,
+                        );
                         if needs_uac() {
                             run_elevated_subcmd("uninstall", "Uninstall completed")
                         } else {

@@ -400,88 +400,154 @@ pub fn view_uninstall_modal<'a, M: Clone + 'a>(
         reasons_grid = reasons_grid.push(r);
     }
 
-    let dialog = container(
-        column![
-            row![
-                container(Icon::Info.render(20.0, TEXT_ON_LIGHT))
-                    .width(40)
-                    .height(40)
-                    .center_x(40)
-                    .center_y(40)
-                    .style(|_| card_style(ACCENT_YELLOW, RADIUS_PILL)),
-                column![
+    let mut content = column![].spacing(16);
+    if ctx.feedback_enabled {
+        content =
+            content
+                .push(
                     row![
-                        text("WHY ARE YOU UNINSTALLING?")
+                        container(Icon::Info.render(20.0, TEXT_ON_LIGHT))
+                            .width(40)
+                            .height(40)
+                            .center_x(40)
+                            .center_y(40)
+                            .style(|_| card_style(ACCENT_YELLOW, RADIUS_PILL)),
+                        column![
+                        row![
+                            text("WHY ARE YOU UNINSTALLING?")
+                                .font(FONT_DISPLAY)
+                                .size(22)
+                                .color(TEXT_PRIMARY),
+                            pill_badge(None, "OPTIONAL", BG_SURFACE, TEXT_SECONDARY),
+                        ]
+                        .spacing(8)
+                        .align_y(Alignment::Center),
+                        text("Uninstallation continues in the background while you share feedback.")
+                            .font(FONT_BODY)
+                            .size(12)
+                            .color(TEXT_SECONDARY),
+                    ]
+                        .spacing(4),
+                        Space::with_width(Length::Fill),
+                        icon_pill_button(
+                            Icon::X,
+                            TEXT_SECONDARY,
+                            BG_SURFACE,
+                            BG_HOVER,
+                            on_skip.clone()
+                        ),
+                    ]
+                    .spacing(12)
+                    .align_y(Alignment::Start),
+                )
+                .push(reasons_grid)
+                .push(
+                    column![
+                        text("ADDITIONAL FEEDBACK (OPTIONAL)")
+                            .font(FONT_LABEL)
+                            .size(11)
+                            .color(TEXT_SECONDARY),
+                        text_input(
+                            &format!(
+                                "Tell us what didn't work or what we could improve in {}...",
+                                ctx.app_name
+                            ),
+                            note
+                        )
+                        .on_input(on_note)
+                        .font(FONT_BODY)
+                        .size(13)
+                        .padding([12, 14])
+                        .style(text_input_style()),
+                    ]
+                    .spacing(8),
+                )
+                .push(
+                    row![
+                        Space::with_width(Length::Fill),
+                        pill_button(
+                            None,
+                            "CANCEL",
+                            BG_SURFACE,
+                            TEXT_PRIMARY,
+                            BG_HOVER,
+                            Some(on_skip)
+                        ),
+                        pill_button(
+                            Some((Icon::Trash2, TEXT_ON_LIGHT)),
+                            "SUBMIT & UNINSTALL",
+                            ACCENT_YELLOW,
+                            TEXT_ON_LIGHT,
+                            ACCENT_AMBER,
+                            Some(on_submit),
+                        ),
+                    ]
+                    .spacing(12),
+                );
+    } else {
+        content = content
+            .push(
+                row![
+                    container(Icon::Trash2.render(20.0, TEXT_ON_LIGHT))
+                        .width(40)
+                        .height(40)
+                        .center_x(40)
+                        .center_y(40)
+                        .style(|_| card_style(ACCENT_CORAL, RADIUS_PILL)),
+                    column![
+                        text(format!("UNINSTALL {}?", ctx.app_name.to_uppercase()))
                             .font(FONT_DISPLAY)
                             .size(22)
                             .color(TEXT_PRIMARY),
-                        pill_badge(None, "OPTIONAL", BG_SURFACE, TEXT_SECONDARY),
-                    ]
-                    .spacing(8)
-                    .align_y(Alignment::Center),
-                    text("Uninstallation continues in the background while you share feedback.")
+                        text(format!(
+                            "Removes {} v{}, shortcuts, and OS entries without deleting unrelated files.",
+                            ctx.app_name, ctx.version
+                        ))
                         .font(FONT_BODY)
                         .size(12)
                         .color(TEXT_SECONDARY),
-                ]
-                .spacing(4),
-                Space::with_width(Length::Fill),
-                icon_pill_button(
-                    Icon::X,
-                    TEXT_SECONDARY,
-                    BG_SURFACE,
-                    BG_HOVER,
-                    on_skip.clone()
-                ),
-            ]
-            .spacing(12)
-            .align_y(Alignment::Start),
-            reasons_grid,
-            column![
-                text("ADDITIONAL FEEDBACK (OPTIONAL)")
-                    .font(FONT_LABEL)
-                    .size(11)
-                    .color(TEXT_SECONDARY),
-                text_input(
-                    &format!(
-                        "Tell us what didn't work or what we could improve in {}...",
-                        ctx.app_name
+                    ]
+                    .spacing(4),
+                    Space::with_width(Length::Fill),
+                    icon_pill_button(
+                        Icon::X,
+                        TEXT_SECONDARY,
+                        BG_SURFACE,
+                        BG_HOVER,
+                        on_skip.clone()
                     ),
-                    note
-                )
-                .on_input(on_note)
-                .font(FONT_BODY)
-                .size(13)
-                .padding([12, 14])
-                .style(text_input_style()),
-            ]
-            .spacing(8),
-            row![
-                Space::with_width(Length::Fill),
-                pill_button(
-                    None,
-                    "SKIP",
-                    BG_SURFACE,
-                    TEXT_PRIMARY,
-                    BG_HOVER,
-                    Some(on_skip)
-                ),
-                pill_button(
-                    Some((Icon::Trash2, TEXT_ON_LIGHT)),
-                    "SUBMIT & UNINSTALL",
-                    ACCENT_YELLOW,
-                    TEXT_ON_LIGHT,
-                    ACCENT_AMBER,
-                    Some(on_submit),
-                ),
-            ]
-            .spacing(12),
-        ]
-        .spacing(16),
-    )
-    .width(Length::Fixed(560.0))
-    .padding(24)
-    .style(|_| card_bordered_style(BG_BASE, BORDER_SUBTLE, 1.0, RADIUS_XL));
+                ]
+                .spacing(12)
+                .align_y(Alignment::Start),
+            )
+            .push(
+                row![
+                    Space::with_width(Length::Fill),
+                    pill_button(
+                        None,
+                        "CANCEL",
+                        BG_SURFACE,
+                        TEXT_PRIMARY,
+                        BG_HOVER,
+                        Some(on_skip)
+                    ),
+                    pill_button(
+                        Some((Icon::Trash2, TEXT_ON_LIGHT)),
+                        "UNINSTALL",
+                        ACCENT_CORAL,
+                        TEXT_ON_LIGHT,
+                        ACCENT_AMBER,
+                        Some(on_submit),
+                    ),
+                ]
+                .spacing(12),
+            );
+    }
+
+    let dialog = container(content)
+        .width(Length::Fixed(560.0))
+        .padding(24)
+        .style(|_| card_bordered_style(BG_BASE, BORDER_SUBTLE, 1.0, RADIUS_XL));
 
     modal_backdrop(dialog.into())
 }

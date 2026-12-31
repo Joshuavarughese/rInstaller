@@ -115,6 +115,7 @@ pub struct GuiAppContext {
     pub release_notes: Vec<ReleaseNoteItem>,
     pub highlights: Vec<HighlightCard>,
     pub files: Vec<FilePreviewItem>,
+    pub feedback_enabled: bool,
     pub feedback_reasons: Vec<String>,
     pub initial_tab: Option<ScreenTab>,
     pub open_uninstall_on_start: bool,

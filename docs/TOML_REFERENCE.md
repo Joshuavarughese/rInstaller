@@ -181,9 +181,9 @@ reasons = [
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
-| `enabled` | `bool` | No | `false` | Enables feedback reason selection in the Uninstall confirmation dialog. |
+| `enabled` | `bool` | No | `false` | Enables feedback collection in the Uninstall dialog and `submit_url` submission. Set to `false` (or omit `[uninstall_feedback]`) to turn off feedback completely. |
 | `reasons` | `string[]` | No | `[]` | List of selectable reason chips shown in the Uninstall modal. If empty, rInstaller provides 4 built-in default reasons. |
-| `submit_url` | `string` | No | `None` | Reserved optional endpoint URL for submitting uninstall feedback. |
+| `submit_url` | `string` | No | `None` | Optional **HTTPS-only** webhook/form endpoint for best-effort uninstall feedback (3s timeout, no PII). Sends JSON (`app_id`, `app_name`, `version`, `os`, `arch`, `reason`, `note`) to any webhook/form platform, or form-encoded `POST` to Google Forms `/formResponse` (supports `{reason}`, `{note}`, `{version}`, `{os}` query placeholders for `entry.<id>` fields). |
 
 ---
 
