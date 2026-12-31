@@ -17,9 +17,13 @@ Instead of running the build and `rpack` commands manually, you can use the incl
   ```bash
   ./scripts/package.sh /path/to/rinstaller.toml /path/to/dist-rinstaller
   ```
-- **PowerShell** (Windows):
+- **Windows (CMD or PowerShell)**:
+  ```bat
+  .\scripts\package.cmd -Manifest C:\path\to\rinstaller.toml -OutDir C:\path\to\dist-rinstaller
+  ```
+  Or directly via PowerShell (bypasses `Restricted` execution policy):
   ```powershell
-  .\scripts\package.ps1 -Manifest C:\path\to\rinstaller.toml -OutDir C:\path\to\dist-rinstaller
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package.ps1 -Manifest C:\path\to\rinstaller.toml -OutDir C:\path\to\dist-rinstaller
   ```
 
 ---

@@ -96,10 +96,11 @@ Run the packaging script or `Makefile` from the `rInstaller` directory (or invok
   ```bash
   ./scripts/package.sh /path/to/rinstaller.toml /path/to/dist-rinstaller
   ```
-- **Windows (PowerShell)**:
-  ```powershell
-  .\scripts\package.ps1 -Manifest C:\path\to\rinstaller.toml -OutDir C:\path\to\dist-rinstaller
+- **Windows (CMD / PowerShell)**:
+  ```bat
+  .\scripts\package.cmd -Manifest C:\path\to\rinstaller.toml -OutDir C:\path\to\dist-rinstaller
   ```
+  *(Or `powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\package.ps1 ...`)*
 - **Make**:
   ```bash
   make package MANIFEST=/path/to/rinstaller.toml OUT_DIR=/path/to/dist-rinstaller
