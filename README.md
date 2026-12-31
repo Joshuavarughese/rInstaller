@@ -18,7 +18,7 @@ rInstaller splits the end-user experience into two standalone applications backe
 
 ## Quick Start
 
-See the full step-by-step guide in [docs/PACKAGING.md](docs/PACKAGING.md).
+See the full step-by-step guide in [docs/PACKAGING.md](docs/PACKAGING.md) and the complete line-by-line manifest reference in [docs/TOML_REFERENCE.md](docs/TOML_REFERENCE.md).
 
 ```bash
 # 1. Build the packager, installer stub, and control utility

@@ -72,7 +72,7 @@ Generate a starter manifest in your project root:
 rpack init
 ```
 
-Edit `rinstaller.toml` to match your application:
+Edit `rinstaller.toml` to match your application (for a line-by-line explanation of every section and field, see [docs/TOML_REFERENCE.md](TOML_REFERENCE.md)):
 
 ```toml
 [app]
