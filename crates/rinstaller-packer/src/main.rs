@@ -114,24 +114,56 @@ version = "0.1.0"
 publisher = "Your Name"
 description = "Cross-language application packaged with rInstaller"
 license = "MIT"
+homepage = "https://github.com/owner/repo"
+release_channel = "stable"
 
 [package]
 source_dir = "./dist"
 entrypoint = "myapp"
-lib_dirs = ["lib"]
+# icon = "assets/icon.png"         # Optional in-app & shortcut icon (PNG/SVG); defaults to rInstaller logo
+# setup_icon = "assets/setup.ico"  # Optional Windows -setup.exe icon (.ico); defaults to rInstaller icon
+lib_dirs = ["lib"]                 # Use [] if all .dll/.so files are in source_dir root
 compression_level = 6
 
 [install]
-default_scope = "user"
+default_scope = "user"             # "user" or "machine"
 add_to_path = true
 create_desktop_shortcut = true
 create_menu_shortcut = true
+preserve_user_data_on_uninstall = true
+keep_rollback_snapshot = true
 
 [updater]
 provider = "github"
 repo = "owner/repo"
+channels = ["stable"]              # Add "beta", "nightly", etc. if publishing multi-channel releases
 include_prereleases = false
 # public_key = "<hex-ed25519-public-key>"
+# changelog_file = "CHANGELOG.md"
+
+# [legal]
+# require_acceptance = true
+# terms_file = "TERMS.md"
+# terms_effective_date = "Effective 2027-01-01"
+# privacy_file = "PRIVACY.md"
+# privacy_updated_date = "Last Updated 2027-01-01"
+# privacy_contact = "privacy@example.com"
+
+[[highlights]]
+category = "Deployment"
+badge = "Verified"
+title = "Atomic Installs & Delta Updates"
+description = "Per-file SHA-256 verification and incremental byte-range updates via GitHub Releases."
+meta_tag = "rInstaller"
+
+[uninstall_feedback]
+enabled = true
+reasons = [
+  "Switching to another tool",
+  "Performance or stability",
+  "Disk or memory usage",
+  "Temporary or test install",
+]
 
 [ui]
 theme = "dark"
