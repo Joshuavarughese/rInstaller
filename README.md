@@ -107,4 +107,4 @@ Any repository can automatically package and publish `.rpkg`, `-setup(.exe)`, an
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`). Tagging `v*.*.*` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build and publish `rpack`, `rinstaller-stub`, and `rinstaller-control` for Windows and Linux.
 
-Dual-licensed under **MIT** or **Apache-2.0**. See [`Cargo.toml`](Cargo.toml).
+Dual-licensed under **[MIT](LICENSE-MIT)** or **[Apache-2.0](LICENSE-APACHE)**. See [`Cargo.toml`](Cargo.toml).
