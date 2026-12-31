@@ -246,3 +246,64 @@ Do not redistribute modified payloads.
     assert!(sections[0].body.contains("revocable license"));
     assert_eq!(sections[1].title, "2. Restrictions");
 }
+
+#[test]
+fn encoded_receipt_roundtrip_and_tamper_detection() {
+    use rinstaller_core::manifest::InstallScope;
+    use rinstaller_core::receipt::{InstallReceipt, InstalledFile, RECEIPT_SCHEMA_VERSION};
+
+    let tmp = std::env::temp_dir().join(format!("rinst_receipt_test_{}", std::process::id()));
+    let path = tmp.join("install-receipt.rdat");
+    let receipt = InstallReceipt {
+        schema_version: RECEIPT_SCHEMA_VERSION,
+        app_id: "com.example.secretapp".into(),
+        app_name: "SecretApp".into(),
+        version: semver::Version::parse("1.2.3").unwrap(),
+        publisher: Some("Example Corp".into()),
+        license: Some("MIT".into()),
+        homepage: Some("https://example.com".into()),
+        bundle_size_bytes: Some(1024),
+        scope: InstallScope::User,
+        install_dir: "/tmp/secretapp".into(),
+        entrypoint: "bin/secretapp".into(),
+        installed_at: 1700000000,
+        channel: "stable".into(),
+        last_verified_at: Some(1700000000),
+        last_verify_ok: Some(true),
+        rollback: None,
+        legal_accepted_at: None,
+        terms_sha256: None,
+        privacy_sha256: None,
+        files: vec![InstalledFile {
+            path: "bin/secretapp".into(),
+            sha256: "abc123".into(),
+            size: 512,
+            executable: true,
+            kind: FileKind::Binary,
+        }],
+        shortcuts: Vec::new(),
+        symlinks: Vec::new(),
+        registry_keys: Vec::new(),
+        path_entries: Vec::new(),
+        updater: None,
+        highlights: Vec::new(),
+        feedback_reasons: Vec::new(),
+    };
+
+    receipt.save(&path).unwrap();
+    let raw = fs::read(&path).unwrap();
+    assert!(raw.starts_with(b"RINST01\0"));
+    assert!(!String::from_utf8_lossy(&raw).contains("SecretApp"));
+
+    let loaded = InstallReceipt::load(&path).unwrap();
+    assert_eq!(loaded.app_id, "com.example.secretapp");
+    assert_eq!(loaded.files.len(), 1);
+
+    // Tamper with 1 byte in the middle -> must fail integrity check
+    let mut tampered = raw;
+    tampered[32] ^= 0xFF;
+    fs::write(&path, tampered).unwrap();
+    assert!(InstallReceipt::load(&path).is_err());
+
+    let _ = fs::remove_dir_all(&tmp);
+}
