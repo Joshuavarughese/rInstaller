@@ -1,43 +1,110 @@
+<div align="center">
+
+<img src="assets/rInstaller_Logo.png" alt="rInstaller Logo" width="112" />
+
 # rInstaller
 
-An open-source, cross-platform, cross-language application packaging, installation, uninstallation, and incremental update framework written in Rust (targeting **Windows** and **Linux**).
+**Open-source, cross-platform, cross-language application packaging, installer, uninstaller, and incremental updater framework written in Rust.**
+
+[![CI](https://github.com/joshuavarughese/rInstaller/actions/workflows/ci.yml/badge.svg)](.github/workflows/ci.yml)
+[![Release](https://github.com/joshuavarughese/rInstaller/actions/workflows/release.yml/badge.svg)](.github/workflows/release.yml)
+[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](Cargo.toml)
+[![Platforms: Windows & Linux](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-informational.svg)](docs/PACKAGING.md)
+
+[Packaging Guide](docs/PACKAGING.md) • [`rinstaller.toml` Reference](docs/TOML_REFERENCE.md) • [AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)
+
+</div>
+
+---
+
+## Overview
+
+**rInstaller** turns any compiled or interpreted application (Rust, C/C++, Go, Python, Node.js, Qt, etc.) into:
+
+1. **A self-extracting Installer (`-setup` / `-setup.exe`)** — guides end users through Welcome, Terms & Privacy gates, Scope & Location selection, and atomic installation.
+2. **A standalone Control Utility (`rinstaller-agent`)** — installed alongside your app for GitHub Releases incremental delta updates, SHA-256 integrity verification & repair, local snapshot rollback, and clean uninstall.
+
+---
+
+## Key Features
+
+- **Cross-Language & Declarative**: Package any build directory using a single [`rinstaller.toml`](docs/TOML_REFERENCE.md) manifest.
+- **Byte-Range Incremental Updates**: Diffs local SHA-256 checksums against `rinstaller-release.json` and downloads only changed `.rpkg` chunks via parallel HTTP `Range` requests.
+- **Dynamic-Link Friendly**: Skips unchanged `.dll` / `.so` / `.dylib` libraries and assets during updates.
+- **Cryptographic Integrity**: Per-file SHA-256 verification, optional Ed25519 release signing, and Zstd-compressed, salted `RINST01` binary install receipts (`install-receipt.rdat`) with tamper detection.
+- **Native OS Integration**:
+  - **Windows**: Explorer `.exe` icons, `.lnk` shortcuts, `PATH` updates, UAC elevation for system-wide installs, and Add/Remove Programs **Uninstall** & **Modify/Repair** hooks.
+  - **Linux**: XDG `.desktop` entries with `Repair` and `Uninstall` desktop actions, `Control Utility` menu entry, `~/.local/bin` / `/usr/local/bin` symlinks, `zenity`/`kdialog` folder picker, and Polkit (`pkexec`) elevation.
+- **Bold Modular GUI + Silent CLI**: Built with `iced` (`wgpu` / `tiny-skia`) for interactive desktop workflows, plus `--silent` CLI support for automated deployments.
+
+---
 
 ## Architecture
-rInstaller splits the end-user experience into two standalone applications backed by `rinstaller-core`:
-- **Installer (`rinstaller-stub`)**: Self-extracting GUI/CLI setup wizard (`Welcome` → `Terms` → `Privacy` → `Install Setup` → `Install Progress` → `Install Complete`) with native OS folder browsing.
-- **Control Utility (`rinstaller-control`, installed as `rinstaller-agent`)**: Standalone post-install utility located in the app root folder for **Current Installation**, **Incremental Updates**, **Integrity & Repair**, **Rollback**, **About**, and **Uninstall** (also linked to Windows Settings Uninstall & Modify/Repair).
-- **Packager (`rpack`)**: Developer CLI to package apps into `.rpkg` containers, `rinstaller-release.json`, and self-extracting installers.
 
-## Features
-- **Cross-Language**: Packages any compiled or interpreted app via a declarative `rinstaller.toml` manifest.
-- **Self-Extracting Installer (SFX)**: Single-binary installer using an indexed `.rpkg` per-file `zstd` container.
-- **Intelligent Incremental Updates (GitHub Releases)**: Diffs local encoded `install-receipt.rdat` SHA-256 hashes against `rinstaller-release.json`, downloads only changed/added byte ranges via HTTP `Range` requests, and supports TOML-configured release channels (`channels = ["stable", ...]`).
-- **Atomic Rollback & Repair**: Preserves local rollback snapshots during updates and repairs missing/corrupted files individually.
-- **Integrity & Security**: Per-file SHA-256 checksum verification, Ed25519 release signing, and Zstd-compressed, salted `SHA-256` keystream-encoded `.rdat` install receipts with tamper detection.
-- **UI**: CLI/`--silent` mode by default, with an optional `iced` (`wgpu` / `tiny-skia`) Bold Modular GUI (`--features gui`).
+| Crate / Component | Role |
+|---|---|
+| [`rinstaller-core`](crates/rinstaller-core) | Manifest schema, `.rpkg` Zstd chunk container, SFX builder, SHA-256/Ed25519 crypto, diff planner, and encoded `.rdat` receipt |
+| [`rinstaller-platform`](crates/rinstaller-platform) | Windows & Linux paths, shortcuts, registry/XDG registration, native folder picker, and UAC/`pkexec` elevation |
+| [`rinstaller-ui`](crates/rinstaller-ui) | Bold Modular `iced` GUI separated into **Installer** and **Control Utility** modes + CLI fallback |
+| [`rinstaller-stub`](crates/rinstaller-stub) | Self-extracting **Installer** executable (`rinstaller-stub`) & shared runtime library |
+| [`rinstaller-control`](crates/rinstaller-control) | Standalone **Control Utility** executable (`rinstaller-control`, packed as `rinstaller-agent`) |
+| [`rinstaller-packer`](crates/rinstaller-packer) | Developer CLI (`rpack`) for `init`, `keygen`, and `build` (with pure-Rust Windows PE icon injection) |
+
+---
 
 ## Quick Start
 
-See the full step-by-step guide in [docs/PACKAGING.md](docs/PACKAGING.md) and the complete line-by-line manifest reference in [docs/TOML_REFERENCE.md](docs/TOML_REFERENCE.md).
+### 1. Build the Toolchain
 
 ```bash
-# 1. Build the packager, installer stub, and control utility
+# Linux / macOS
+make build
+
+# Or directly with Cargo (Windows / Linux / macOS)
 cargo build --release -p rinstaller-packer
 cargo build --release -p rinstaller-stub -p rinstaller-control --features gui
-
-# 2. Initialize rinstaller.toml in your app repository
-./target/release/rpack init
-
-# 3. (Optional) Generate an Ed25519 signing keypair
-./target/release/rpack keygen
-
-# 4. Package your app's dist/ directory into .rpkg + SFX installer
-./target/release/rpack build \
-  --manifest rinstaller.toml \
-  --stub target/release/rinstaller-stub \
-  --control target/release/rinstaller-control
 ```
 
-## Versioning & Releases
-This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`).
-Pushing a tag matching `v*.*.*` (e.g., `v0.1.0`) triggers [release.yml](.github/workflows/release.yml) to build and publish `rpack`, `rinstaller-stub`, and `rinstaller-control` binaries for Linux and Windows.
+### 2. Initialize & Package Your Application
+
+```bash
+# Generate rinstaller.toml in your project root
+./target/release/rpack init
+
+# (Optional) Generate an Ed25519 signing keypair
+./target/release/rpack keygen
+
+# Package using the helper scripts
+./scripts/package.sh rinstaller.toml dist-rinstaller          # Linux / macOS
+.\scripts\package.cmd -Manifest rinstaller.toml -OutDir dist-rinstaller   # Windows
+```
+
+---
+
+## Automated GitHub Releases
+
+Any repository can automatically package and publish `.rpkg`, `-setup(.exe)`, and `rinstaller-release.json` on every `v*` tag using the included [GitHub Action](action.yml):
+
+```yaml
+- uses: joshuavarughese/rInstaller@main
+  with:
+    manifest: rinstaller.toml
+    signing-key: ${{ secrets.RINSTALLER_SIGNING_KEY }}
+    upload-release: true
+```
+
+---
+
+## Documentation
+
+- **[Packaging Guide](docs/PACKAGING.md)** — Full walkthrough for local packaging, multi-channel releases, Windows/Linux integration, and CI/CD.
+- **[`rinstaller.toml` Reference](docs/TOML_REFERENCE.md)** — Line-by-line documentation of every manifest section (`[app]`, `[package]`, `[install]`, `[updater]`, `[legal]`, `[[highlights]]`, `[uninstall_feedback]`, `[ui]`).
+- **[AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)** — Agent skill for integrating rInstaller into existing repositories.
+
+---
+
+## Versioning & License
+
+This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html) (`MAJOR.MINOR.PATCH`). Tagging `v*.*.*` triggers [`.github/workflows/release.yml`](.github/workflows/release.yml) to build and publish `rpack`, `rinstaller-stub`, and `rinstaller-control` for Windows and Linux.
+
+Dual-licensed under **MIT** or **Apache-2.0**. See [`Cargo.toml`](Cargo.toml).
