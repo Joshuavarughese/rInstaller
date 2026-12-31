@@ -87,6 +87,7 @@ pub fn pick_install_directory(default_dir: &Path) -> Option<PathBuf> {
 
     #[cfg(target_os = "windows")]
     {
+        use std::os::windows::process::CommandExt;
         let esc = start_str.replace('\'', "''");
         let ps = format!(
             "Add-Type -AssemblyName System.Windows.Forms; \
@@ -98,6 +99,7 @@ pub fn pick_install_directory(default_dir: &Path) -> Option<PathBuf> {
         );
         let out = std::process::Command::new("powershell")
             .args(["-NoProfile", "-STA", "-Command", &ps])
+            .creation_flags(0x0800_0000)
             .output()
             .ok()?;
         if out.status.success() {

@@ -26,7 +26,7 @@ pub const FONT_BODY: Font = Font {
 
 pub const FONT_LABEL: Font = Font {
     family: Family::Name("Inter"),
-    weight: Weight::Medium,
+    weight: Weight::Normal,
     ..Font::DEFAULT
 };
 

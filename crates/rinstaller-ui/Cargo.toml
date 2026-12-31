@@ -11,7 +11,7 @@ cli = []
 gui = ["dep:iced", "dep:png"]
 
 [dependencies]
-iced = { version = "0.13", default-features = false, features = ["tiny-skia", "wgpu", "tokio", "svg"], optional = true }
+iced = { version = "0.13", default-features = false, features = ["tiny-skia", "wgpu", "tokio", "svg", "fira-sans"], optional = true }
 png = { version = "0.17", optional = true }
 rinstaller-core.workspace = true
 thiserror.workspace = true

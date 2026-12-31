@@ -1,4 +1,4 @@
-use std::path::PathBuf;
+#![cfg_attr(all(not(debug_assertions), feature = "gui"), windows_subsystem = "windows")]
 
 use clap::{Parser, Subcommand};
 use rinstaller_core::manifest::InstallScope;

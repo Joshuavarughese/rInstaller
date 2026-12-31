@@ -81,10 +81,20 @@ fn escape_ps(input: &str) -> String {
     input.replace('\'', "''")
 }
 
+fn configure_hidden_window(cmd: &mut Command) {
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.creation_flags(0x0800_0000);
+    }
+    let _ = cmd;
+}
+
 fn run_powershell(script: &str) -> Result<()> {
-    let out = Command::new("powershell")
-        .args(["-NoProfile", "-NonInteractive", "-Command", script])
-        .output()?;
+    let mut cmd = Command::new("powershell");
+    cmd.args(["-NoProfile", "-NonInteractive", "-Command", script]);
+    configure_hidden_window(&mut cmd);
+    let out = cmd.output()?;
     if !out.status.success() {
         return Err(PlatformError::CommandFailed {
             command: "powershell".into(),
@@ -103,9 +113,10 @@ fn uninstall_reg_key(app_id: &str, scope: InstallScope) -> String {
 }
 
 fn reg_add(key: &str, value_name: &str, data: &str) -> Result<()> {
-    let out = Command::new("reg")
-        .args(["add", key, "/v", value_name, "/t", "REG_SZ", "/d", data, "/f"])
-        .output()?;
+    let mut cmd = Command::new("reg");
+    cmd.args(["add", key, "/v", value_name, "/t", "REG_SZ", "/d", data, "/f"]);
+    configure_hidden_window(&mut cmd);
+    let out = cmd.output()?;
     if !out.status.success() {
         return Err(PlatformError::CommandFailed {
             command: "reg add".into(),
@@ -117,9 +128,10 @@ fn reg_add(key: &str, value_name: &str, data: &str) -> Result<()> {
 
 fn reg_add_dword(key: &str, value_name: &str, data: u32) -> Result<()> {
     let val = data.to_string();
-    let out = Command::new("reg")
-        .args(["add", key, "/v", value_name, "/t", "REG_DWORD", "/d", &val, "/f"])
-        .output()?;
+    let mut cmd = Command::new("reg");
+    cmd.args(["add", key, "/v", value_name, "/t", "REG_DWORD", "/d", &val, "/f"]);
+    configure_hidden_window(&mut cmd);
+    let out = cmd.output()?;
     if !out.status.success() {
         return Err(PlatformError::CommandFailed {
             command: "reg add".into(),
@@ -217,7 +229,10 @@ pub fn unregister_app(artifacts: &RegistrationArtifacts, scope: InstallScope) ->
     }
 
     for key in &artifacts.registry_keys {
-        let _ = Command::new("reg").args(["delete", key, "/f"]).output();
+        let mut cmd = Command::new("reg");
+        cmd.args(["delete", key, "/f"]);
+        configure_hidden_window(&mut cmd);
+        let _ = cmd.output();
     }
 
     let target = match scope {
