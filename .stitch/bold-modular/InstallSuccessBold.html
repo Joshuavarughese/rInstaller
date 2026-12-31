@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>rInstaller — Install Success (Bold Modular)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
+</head>
+<body class="bg-bg-canvas text-text-primary font-body antialiased">
+  <div class="min-h-screen w-full bg-bg-canvas p-space-5 flex flex-col justify-between gap-space-4">
+
+    <!-- Main Content (Full Width) -->
+    <main class="w-full flex flex-col gap-space-4">
+      <!-- Header -->
+      <header class="flex items-center justify-between gap-space-4">
+        <div class="flex items-center gap-space-4">
+          <div class="w-12 h-12 rounded-xl bg-accent-mint text-text-on-light flex items-center justify-center shrink-0">
+            <i data-lucide="check-circle-2" class="w-6 h-6" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h1 class="font-display text-display-lg uppercase text-text-primary leading-none" data-design-text-token="display-lg">MyApp Installed</h1>
+            <p class="font-mono text-mono-sm text-text-secondary mt-1" data-design-text-token="mono-sm">v1.2.0 ready at C:\Users\Developer\AppData\Local\Programs\MyApp</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-space-3 shrink-0">
+          <span class="px-space-3 py-space-2 rounded-pill bg-bg-base text-accent-mint font-mono text-mono-sm flex items-center gap-space-2" data-design-text-token="mono-sm">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+            SHA-256 + Ed25519
+          </span>
+          <span class="px-space-4 py-space-2 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Complete</span>
+        </div>
+      </header>
+
+      <!-- Row 1: Success Hero + Post-Install Launch Options -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <!-- Success Banner (7 cols) -->
+        <section class="col-span-7 bg-accent-mint text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Installation Complete</span>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">3.8s elapsed</span>
+          </div>
+
+          <div class="flex items-baseline justify-between gap-space-4">
+            <div class="flex flex-col gap-space-1">
+              <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none" data-design-text-token="hero-metric">16 / 16</span>
+              <span class="font-body text-body-md text-text-on-light text-pretty" data-design-text-token="body-md">All package artifacts extracted, verified, and registered cleanly.</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-space-3 pt-space-2 border-t border-bg-base/15">
+            <div class="bg-bg-base/10 rounded-md px-space-3 py-space-2 flex flex-col">
+              <span class="font-meta text-meta-sm text-text-on-light" data-design-text-token="meta-sm">Disk Footprint</span>
+              <span class="font-mono text-mono-sm text-text-on-light tabular-nums" data-design-text-token="mono-sm">42.0 MB</span>
+            </div>
+            <div class="bg-bg-base/10 rounded-md px-space-3 py-space-2 flex flex-col">
+              <span class="font-meta text-meta-sm text-text-on-light" data-design-text-token="meta-sm">Shortcuts</span>
+              <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">Desktop + Start</span>
+            </div>
+            <div class="bg-bg-base/10 rounded-md px-space-3 py-space-2 flex flex-col">
+              <span class="font-meta text-meta-sm text-text-on-light" data-design-text-token="meta-sm">Receipt</span>
+              <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">Ed25519 Signed</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Launch & Post-Install Options (5 cols) -->
+        <article class="col-span-5 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex flex-col gap-space-3">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Next Steps</h2>
+
+            <fieldset class="flex flex-col gap-space-2">
+              <legend class="sr-only">Post-installation options</legend>
+              <label class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center gap-space-3 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-bg-base border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Launch MyApp v1.2.0 now</span>
+              </label>
+              <label class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center gap-space-3 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-bg-base border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Pin MyApp to Taskbar</span>
+              </label>
+              <label class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center gap-space-3 cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded-xs bg-bg-base border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Open Getting Started Guide</span>
+              </label>
+            </fieldset>
+          </div>
+
+          <div class="flex items-center gap-space-3">
+            <button type="button" class="flex-1 h-11 px-space-5 rounded-pill bg-accent-blue text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase tracking-wide inline-flex items-center justify-center gap-space-2 cursor-pointer transition-colors duration-press">
+              <i data-lucide="play" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="utility-label">Launch App</span>
+            </button>
+            <button type="button" class="h-11 px-space-4 rounded-pill bg-bg-surface text-text-primary hover:bg-bg-elevated font-label text-utility-label uppercase inline-flex items-center gap-space-2 cursor-pointer transition-colors duration-press">
+              <i data-lucide="folder-open" class="w-4 h-4 text-accent-yellow shrink-0" aria-hidden="true"></i>
+              <span data-design-text-token="utility-label">Open Folder</span>
+            </button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: Installation Details + rInstaller Credits -->
+      <div class="grid grid-cols-12 gap-space-4 items-stretch">
+        <!-- Installed Summary (5 cols) -->
+        <article class="col-span-5 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Installation Summary</h2>
+            <a href="../bm-app-details/AppDetailsBold.html" class="font-meta text-meta-sm text-accent-periwinkle hover:text-text-primary transition-colors duration-press" data-design-text-token="meta-sm">App Details</a>
+          </div>
+
+          <div class="flex flex-col gap-space-2">
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between gap-space-3">
+              <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Install Scope</span>
+              <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">Per-User (No Admin)</span>
+            </div>
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between gap-space-3">
+              <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Install Receipt</span>
+              <span class="font-mono text-mono-sm text-accent-mint" data-design-text-token="mono-sm">install-receipt.json</span>
+            </div>
+            <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between gap-space-3">
+              <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Release Channel</span>
+              <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">Stable • Auto-Check</span>
+            </div>
+          </div>
+        </article>
+
+        <!-- rInstaller Credits Section (7 cols) -->
+        <section class="col-span-7 bg-accent-yellow text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+          <div class="flex items-center justify-between gap-space-4">
+            <div class="flex items-center gap-space-3">
+              <div class="w-11 h-11 rounded-md bg-bg-base flex items-center justify-center shrink-0">
+                <i data-lucide="box" class="w-5 h-5 text-accent-yellow" aria-hidden="true"></i>
+              </div>
+              <div class="flex flex-col">
+                <h2 class="font-display text-section-title uppercase text-text-on-light leading-none" data-design-text-token="section-title">rInstaller Credits</h2>
+                <span class="font-meta text-meta-sm text-text-on-light mt-1" data-design-text-token="meta-sm">Powered by the cross-platform rInstaller deployment engine</span>
+              </div>
+            </div>
+            <span class="px-space-3 py-0.5 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums shrink-0" data-design-text-token="mono-sm">v0.1.0 • MIT</span>
+          </div>
+
+          <div class="grid grid-cols-3 gap-space-3">
+            <div class="bg-bg-base text-text-primary rounded-md p-space-3 flex flex-col gap-space-1">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Core Engine</span>
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">rInstaller Team</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Atomic staging &amp; deltas</span>
+            </div>
+            <div class="bg-bg-base text-text-primary rounded-md p-space-3 flex flex-col gap-space-1">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Verification</span>
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">Ed25519 + SHA-256</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Signed manifest audit</span>
+            </div>
+            <div class="bg-bg-base text-text-primary rounded-md p-space-3 flex flex-col gap-space-1">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Open Source</span>
+              <span class="font-card text-card-heading text-text-primary" data-design-text-token="card-heading">MIT Contributors</span>
+              <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">Cross-language runtimes</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-space-4 pt-space-2 border-t border-bg-base/15">
+            <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">github.com/rinstaller/rinstaller</span>
+            <div class="flex items-center gap-space-4">
+              <a href="../bm-about/AboutBold.html" class="font-label text-utility-label uppercase text-text-on-light hover:underline" data-design-text-token="utility-label">About rInstaller</a>
+              <a href="../bm-incremental-updates/IncrementalUpdatesBold.html" class="font-label text-utility-label uppercase text-text-on-light hover:underline" data-design-text-token="utility-label">Updates</a>
+              <a href="../bm-integrity-maintenance/IntegrityMaintenanceBold.html" class="font-label text-utility-label uppercase text-text-on-light hover:underline" data-design-text-token="utility-label">Repair</a>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Footer Action Bar -->
+    <footer class="bg-bg-base rounded-xl px-space-6 py-space-4 flex items-center justify-between gap-space-4">
+      <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">MyApp v1.2.0 • Installed via rInstaller v0.1.0</span>
+      <div class="flex items-center gap-space-3">
+        <a href="../bm-welcome/WelcomeBold.html" class="h-11 px-space-5 rounded-pill bg-bg-surface text-text-primary hover:bg-bg-elevated font-label text-utility-label uppercase inline-flex items-center gap-space-2 transition-colors duration-press" data-design-text-token="utility-label">
+          Finish
+        </a>
+        <button type="button" class="h-11 px-space-6 rounded-pill bg-accent-blue text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase tracking-wide inline-flex items-center gap-space-2 cursor-pointer transition-colors duration-press">
+          <i data-lucide="rocket" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+          <span data-design-text-token="utility-label">Launch &amp; Close</span>
+        </button>
+      </div>
+    </footer>
+
+  </div>
+</body>
+</html>

@@ -1,203 +1,203 @@
-<!DOCTYPE html>
-<html lang="en" class="dark">
-<head>
+<!DOCTYPE html><html lang="en" class="dark"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>rInstaller — Install Setup (Bold Modular)</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script id="tailwind-config" src="../../design-systems/bold-modular-ui/tailwind.config.js"></script>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600&amp;family=Inter:wght@400;500;600&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
   <script>document.addEventListener('DOMContentLoaded', () => lucide.createIcons());</script>
 </head>
 <body class="bg-bg-canvas text-text-primary font-body antialiased">
   <div class="min-h-screen w-full bg-bg-canvas p-space-4 flex gap-space-4">
 
-    <!-- Left Navigation Sidebar (240px) -->
-    <aside class="w-60 shrink-0 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-6">
-      <div class="flex flex-col gap-space-6">
-        <!-- Brand Header -->
-        <div class="flex items-center gap-space-3 px-space-2">
-          <div class="w-10 h-10 rounded-pill bg-accent-blue flex items-center justify-center shrink-0">
-            <i data-lucide="box" class="w-5 h-5 text-text-primary" aria-hidden="true"></i>
-          </div>
-          <div class="flex flex-col">
-            <span class="font-display text-section-title uppercase text-text-primary leading-none" data-design-text-token="section-title">rInstaller</span>
-            <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Control Utility</span>
-          </div>
-        </div>
-
-        <!-- Navigation Group -->
-        <nav aria-label="Primary" class="flex flex-col gap-space-2">
-          <a href="#" aria-current="page" class="h-11 px-space-4 rounded-pill bg-text-primary text-text-on-light flex items-center gap-space-3 transition-colors duration-press">
-            <i data-lucide="download" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Install</span>
-          </a>
-          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center justify-between gap-space-3 transition-colors duration-press">
-            <span class="flex items-center gap-space-3">
-              <i data-lucide="refresh-cw" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-              <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Updates</span>
-            </span>
-            <span class="px-space-2 py-0.5 rounded-pill bg-accent-coral text-text-on-light font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">1</span>
-          </a>
-          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
-            <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">Integrity &amp; Repair</span>
-          </a>
-          <a href="#" class="h-11 px-space-4 rounded-pill text-text-secondary hover:bg-bg-surface hover:text-text-primary flex items-center gap-space-3 transition-colors duration-press">
-            <i data-lucide="info" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
-            <span class="font-label text-utility-label uppercase tracking-wide" data-design-text-token="utility-label">About</span>
-          </a>
-        </nav>
-      </div>
-
-      <!-- Security Status + Version Footer -->
-      <div class="flex flex-col gap-space-3">
-        <div class="bg-bg-surface rounded-md p-space-4 flex flex-col gap-space-1">
-          <div class="flex items-center gap-space-2">
-            <i data-lucide="lock" class="w-4 h-4 text-accent-mint shrink-0" aria-hidden="true"></i>
-            <span class="font-label text-utility-label uppercase text-text-primary" data-design-text-token="utility-label">Verified</span>
-          </div>
-          <span class="font-mono text-mono-sm text-text-secondary" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
-        </div>
-        <div class="px-space-2 flex items-center justify-between">
-          <span class="font-mono text-mono-sm text-text-muted tabular-nums" data-design-text-token="mono-sm">v0.1.0</span>
-          <span class="font-meta text-meta-sm text-text-muted" data-design-text-token="meta-sm">Stable</span>
-        </div>
-      </div>
-    </aside>
-
-    <!-- Main Content -->
-    <main class="flex-1 flex flex-col justify-between gap-space-4 p-space-2">
+    <!-- Main Content (Full Width) -->
+    <main class="w-full flex flex-col justify-between gap-space-4 p-space-2">
       <div class="flex flex-col gap-space-4">
 
         <!-- Compact Header -->
-        <header class="flex items-center justify-between">
-          <div>
-            <h1 class="font-display text-display-lg uppercase text-text-primary" data-design-text-token="display-lg">Install Setup</h1>
-            <p class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Configure scope, target path, and integration for MyApp.</p>
+        <header class="flex items-center justify-between gap-space-4">
+          <div class="flex items-center gap-space-4">
+            <a href="../bm-welcome/WelcomeBold.html" aria-label="Back to welcome" class="w-11 h-11 rounded-pill bg-bg-base hover:bg-bg-surface text-text-primary flex items-center justify-center shrink-0 transition-colors duration-press">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="arrow-left" class="lucide lucide-arrow-left w-5 h-5" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>
+            </a>
+            <div>
+              <h1 class="font-display text-display-lg uppercase text-text-primary leading-none" data-design-text-token="display-lg">Install Setup</h1>
+              <p class="font-body text-body-md text-text-secondary mt-1" data-design-text-token="body-md">Configure scope, target path, and integration for MyApp v1.2.0.</p>
+            </div>
           </div>
-          <span class="px-space-4 py-space-2 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Ready to install</span>
+          <div class="flex items-center gap-space-3 shrink-0">
+            <a href="../bm-app-details/AppDetailsBold.html" class="h-10 px-space-4 rounded-pill bg-bg-base hover:bg-bg-surface text-text-primary font-label text-utility-label uppercase inline-flex items-center gap-space-2 transition-colors duration-press" data-design-text-token="utility-label">
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="package" class="lucide lucide-package w-4 h-4 text-accent-yellow" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg>
+              App Details
+            </a>
+            <span class="px-space-4 py-space-2 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Ready to install</span>
+          </div>
         </header>
 
-        <!-- Hero Product Bento Row -->
+        <!-- Hero Bento Row: Product + Bundle Size + Extract Size + System Requirements -->
         <div class="grid grid-cols-12 gap-space-4 items-stretch">
-          <!-- Product Identity Module (6 cols) -->
-          <section class="col-span-6 bg-accent-yellow text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
-            <div class="flex items-center justify-between gap-space-3">
-              <div class="flex items-center gap-space-3">
-                <div class="w-12 h-12 rounded-md bg-bg-base flex items-center justify-center shrink-0">
-                  <i data-lucide="package" class="w-6 h-6 text-accent-yellow" aria-hidden="true"></i>
+          <!-- Product Identity (4 cols) -->
+          <section class="col-span-4 bg-accent-yellow text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-4">
+            <div class="flex items-center gap-space-3">
+              <div class="w-12 h-12 rounded-md bg-bg-base flex items-center justify-center shrink-0">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="package" class="lucide lucide-package w-6 h-6 text-accent-yellow" aria-hidden="true"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"></path><path d="M12 22V12"></path><polyline points="3.29 7 12 12 20.71 7"></polyline><path d="m7.5 4.27 9 5.15"></path></svg>
+              </div>
+              <div class="flex flex-col">
+                <div class="flex items-center gap-space-2">
+                  <h2 class="font-display text-secondary-metric uppercase text-text-on-light leading-none" data-design-text-token="secondary-metric">MyApp</h2>
+                  <span class="px-space-2 py-0.5 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v1.2.0</span>
                 </div>
-                <div class="flex flex-col">
-                  <div class="flex items-center gap-space-2">
-                    <h2 class="font-display text-secondary-metric uppercase text-text-on-light leading-none" data-design-text-token="secondary-metric">MyApp</h2>
-                    <span class="px-space-2 py-0.5 rounded-pill bg-bg-base text-text-primary font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">v1.2.0</span>
-                  </div>
-                  <span class="font-body text-body-md text-text-on-light" data-design-text-token="body-md">Publisher: Example Dev</span>
-                </div>
+                <span class="font-body text-body-md text-text-on-light" data-design-text-token="body-md">Publisher: Example Dev</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-space-2 border-t border-bg-base/15">
               <span class="font-mono text-mono-sm text-text-on-light" data-design-text-token="mono-sm">com.exampledev.myapp</span>
-              <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Release Build</span>
+              <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Release</span>
             </div>
           </section>
 
-          <!-- Bundle Size Module (3 cols) -->
-          <article class="col-span-3 bg-accent-periwinkle text-text-on-light rounded-xl p-space-6 flex flex-col justify-between gap-space-3">
+          <!-- Bundle Size (2 cols) -->
+          <article class="col-span-2 bg-accent-periwinkle text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-2">
             <div class="flex items-center justify-between">
               <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Bundle Size</span>
-              <i data-lucide="hard-drive" class="w-4 h-4 text-text-on-light" aria-hidden="true"></i>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="archive" class="lucide lucide-archive w-4 h-4 text-text-on-light" aria-hidden="true"><rect width="20" height="5" x="2" y="3" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><path d="M10 12h4"></path></svg>
             </div>
-            <div class="flex flex-col">
-              <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none" data-design-text-token="hero-metric">18.4 MB</span>
-              <span class="font-meta text-meta-sm text-text-on-light pt-space-1 tabular-nums" data-design-text-token="meta-sm">16 staged files</span>
+            <div>
+              <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none block" data-design-text-token="hero-metric">18.4 MB</span>
+              <span class="font-meta text-meta-sm text-text-on-light mt-1 block tabular-nums" data-design-text-token="meta-sm">16 staged files</span>
             </div>
           </article>
 
-          <!-- Integrity Module (3 cols) -->
-          <article class="col-span-3 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-3">
+          <!-- Extract Size (2 cols) -->
+          <article class="col-span-2 bg-accent-mint text-text-on-light rounded-xl p-space-5 flex flex-col justify-between gap-space-2">
             <div class="flex items-center justify-between">
-              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Integrity</span>
-              <i data-lucide="shield-check" class="w-4 h-4 text-accent-mint" aria-hidden="true"></i>
+              <span class="font-label text-utility-label uppercase text-text-on-light" data-design-text-token="utility-label">Extract Size</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="hard-drive" class="lucide lucide-hard-drive w-4 h-4 text-text-on-light" aria-hidden="true"><line x1="22" x2="2" y1="12" y2="12"></line><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path><line x1="6" x2="6.01" y1="16" y2="16"></line><line x1="10" x2="10.01" y1="16" y2="16"></line></svg>
             </div>
-            <div class="flex flex-col">
-              <span class="font-display text-secondary-metric uppercase text-text-primary leading-none" data-design-text-token="secondary-metric">Signed</span>
-              <span class="font-mono text-mono-sm text-accent-mint pt-space-1" data-design-text-token="mono-sm">SHA-256 + Ed25519</span>
+            <div>
+              <span class="font-hero text-hero-metric text-text-on-light tabular-nums leading-none block" data-design-text-token="hero-metric">42.0 MB</span>
+              <span class="font-meta text-meta-sm text-text-on-light mt-1 block tabular-nums" data-design-text-token="meta-sm">Unpacked on disk</span>
+            </div>
+          </article>
+
+          <!-- System Requirements (4 cols) -->
+          <article class="col-span-4 bg-bg-base rounded-xl p-space-5 flex flex-col justify-between gap-space-3">
+            <div class="flex items-center justify-between">
+              <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">System Requirements</span>
+              <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="cpu" class="lucide lucide-cpu w-4 h-4 text-accent-yellow" aria-hidden="true"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg>
+            </div>
+            <div class="grid grid-cols-2 gap-space-2">
+              <div class="bg-bg-surface rounded-md px-space-3 py-space-2">
+                <span class="font-meta text-meta-sm text-text-secondary block" data-design-text-token="meta-sm">OS</span>
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">Win 10/11 • Linux</span>
+              </div>
+              <div class="bg-bg-surface rounded-md px-space-3 py-space-2">
+                <span class="font-meta text-meta-sm text-text-secondary block" data-design-text-token="meta-sm">Arch &amp; RAM</span>
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">x64 / arm64 • 512MB</span>
+              </div>
             </div>
           </article>
         </div>
 
-        <!-- Installation Options Bento Module -->
-        <section class="bg-bg-base rounded-xl p-space-6 flex flex-col gap-space-5">
-          <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Installation Options</h2>
+        <!-- Middle Bento Row: Installation Options + Preflight & Compatibility -->
+        <div class="grid grid-cols-12 gap-space-4 items-stretch">
+          <!-- Installation Options (8 cols) -->
+          <section class="col-span-8 bg-bg-base rounded-xl p-space-6 flex flex-col gap-space-5">
+            <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Installation Options</h2>
 
-          <!-- Install Scope Selector -->
-          <div class="grid grid-cols-2 gap-space-3">
-            <button type="button" class="bg-text-primary text-text-on-light rounded-md p-space-4 flex items-center justify-between text-left cursor-pointer">
-              <span class="flex flex-col gap-space-1">
-                <span class="font-card text-card-heading" data-design-text-token="card-heading">Per-User (No Admin)</span>
-                <span class="font-meta text-meta-sm text-text-on-light" data-design-text-token="meta-sm">Current user AppData • No UAC prompt</span>
-              </span>
-              <i data-lucide="check-circle-2" class="w-5 h-5 shrink-0" aria-hidden="true"></i>
-            </button>
+            <!-- Install Scope Selector -->
+            <div class="grid grid-cols-2 gap-space-3">
+              <button type="button" class="bg-text-primary text-text-on-light rounded-md p-space-4 flex items-center justify-between text-left cursor-pointer">
+                <span class="flex flex-col gap-space-1">
+                  <span class="font-card text-card-heading" data-design-text-token="card-heading">Per-User (No Admin)</span>
+                  <span class="font-meta text-meta-sm text-text-on-light" data-design-text-token="meta-sm">Current user AppData • No UAC prompt</span>
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="check-circle-2" class="lucide lucide-check-circle-2 w-5 h-5 shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="m9 12 2 2 4-4"></path></svg>
+              </button>
 
-            <button type="button" class="bg-bg-surface text-text-primary hover:bg-bg-elevated rounded-md p-space-4 flex items-center justify-between text-left cursor-pointer transition-colors duration-press">
-              <span class="flex flex-col gap-space-1">
-                <span class="font-card text-card-heading" data-design-text-token="card-heading">System-Wide</span>
-                <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">All users • Requires Administrator</span>
-              </span>
-              <i data-lucide="circle" class="w-5 h-5 text-text-secondary shrink-0" aria-hidden="true"></i>
-            </button>
-          </div>
-
-          <!-- Install Location -->
-          <div class="flex flex-col gap-space-2">
-            <label for="bm-path" class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Install Location</label>
-            <div class="flex items-center gap-space-3">
-              <input id="bm-path" type="text" value="C:\Users\Developer\AppData\Local\Programs\MyApp" class="flex-1 h-11 px-space-4 rounded-pill bg-bg-surface text-text-primary border-0 font-mono text-mono-sm focus:ring-2 focus:ring-accent-periwinkle">
-              <button type="button" class="h-11 px-space-5 rounded-pill bg-bg-elevated text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase cursor-pointer transition-colors duration-press">Browse</button>
+              <button type="button" class="bg-bg-surface text-text-primary hover:bg-bg-elevated rounded-md p-space-4 flex items-center justify-between text-left cursor-pointer transition-colors duration-press">
+                <span class="flex flex-col gap-space-1">
+                  <span class="font-card text-card-heading" data-design-text-token="card-heading">System-Wide</span>
+                  <span class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">All users • Requires Administrator</span>
+                </span>
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="circle" class="lucide lucide-circle w-5 h-5 text-text-secondary shrink-0" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle></svg>
+              </button>
             </div>
-          </div>
 
-          <!-- Checkboxes -->
-          <fieldset class="flex flex-wrap items-center gap-space-6 pt-space-1">
-            <legend class="sr-only">Integration Options</legend>
-            <label class="inline-flex items-center gap-space-2 cursor-pointer">
-              <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-bg-surface border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
-              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Desktop Shortcut</span>
-            </label>
-            <label class="inline-flex items-center gap-space-2 cursor-pointer">
-              <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-bg-surface border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
-              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Start Menu Shortcut</span>
-            </label>
-            <label class="inline-flex items-center gap-space-2 cursor-pointer">
-              <input type="checkbox" class="w-4 h-4 rounded-xs bg-bg-surface border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
-              <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Add to PATH</span>
-            </label>
-          </fieldset>
-        </section>
+            <!-- Install Location -->
+            <div class="flex flex-col gap-space-2">
+              <label for="bm-path" class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">Install Location</label>
+              <div class="flex items-center gap-space-3">
+                <input id="bm-path" type="text" value="C:\Users\Developer\AppData\Local\Programs\MyApp" class="flex-1 h-11 px-space-4 rounded-pill bg-bg-surface text-text-primary border-0 font-mono text-mono-sm focus:ring-2 focus:ring-accent-periwinkle">
+                <button type="button" class="h-11 px-space-5 rounded-pill bg-bg-elevated text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase cursor-pointer transition-colors duration-press">Browse</button>
+              </div>
+            </div>
+
+            <!-- Checkboxes -->
+            <fieldset class="flex flex-wrap items-center gap-space-6 pt-space-1">
+              <legend class="sr-only">Integration Options</legend>
+              <label class="inline-flex items-center gap-space-2 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-bg-surface border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Desktop Shortcut</span>
+              </label>
+              <label class="inline-flex items-center gap-space-2 cursor-pointer">
+                <input type="checkbox" checked class="w-4 h-4 rounded-xs bg-bg-surface border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Create Start Menu Shortcut</span>
+              </label>
+              <label class="inline-flex items-center gap-space-2 cursor-pointer">
+                <input type="checkbox" class="w-4 h-4 rounded-xs bg-bg-surface border-border-subtle text-accent-blue focus:ring-accent-periwinkle">
+                <span class="font-body text-body-md text-text-primary" data-design-text-token="body-md">Add to PATH</span>
+              </label>
+            </fieldset>
+          </section>
+
+          <!-- Preflight & Compatibility (4 cols) -->
+          <article class="col-span-4 bg-bg-base rounded-xl p-space-6 flex flex-col justify-between gap-space-4">
+            <div class="flex items-center justify-between">
+              <h2 class="font-display text-section-title uppercase text-text-primary" data-design-text-token="section-title">Preflight Check</h2>
+              <span class="px-space-2 py-0.5 rounded-pill bg-accent-mint text-text-on-light font-label text-utility-label uppercase" data-design-text-token="utility-label">Passed</span>
+            </div>
+
+            <div class="flex flex-col gap-space-2">
+              <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Free Disk Space</span>
+                <span class="font-mono text-mono-sm text-accent-mint tabular-nums" data-design-text-token="mono-sm">128.4 GB OK</span>
+              </div>
+              <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Target Architecture</span>
+                <span class="font-mono text-mono-sm text-text-primary" data-design-text-token="mono-sm">x86_64 Match</span>
+              </div>
+              <div class="bg-bg-surface rounded-md px-space-3 py-space-2 flex items-center justify-between">
+                <span class="font-body text-body-md text-text-secondary" data-design-text-token="body-md">Package Signature</span>
+                <span class="font-mono text-mono-sm text-accent-mint" data-design-text-token="mono-sm">Ed25519 Valid</span>
+              </div>
+            </div>
+
+            <div class="pt-space-2 border-t border-border-subtle flex items-center justify-between gap-space-2">
+              <a href="../bm-terms/TermsAndConditionsBold.html" class="font-meta text-meta-sm text-text-secondary hover:text-text-primary transition-colors duration-press" data-design-text-token="meta-sm">Terms &amp; Conditions</a>
+              <a href="../bm-privacy/PrivacyPolicyBold.html" class="font-meta text-meta-sm text-text-secondary hover:text-text-primary transition-colors duration-press" data-design-text-token="meta-sm">Privacy Policy</a>
+            </div>
+          </article>
+        </div>
       </div>
 
       <!-- Footer Action Bar -->
       <footer class="bg-bg-base rounded-xl px-space-6 py-space-4 flex items-center justify-between gap-space-6">
         <div class="flex-1 flex flex-col gap-space-2">
-          <div class="flex items-center justify-between">
-            <span class="font-label text-utility-label uppercase text-text-secondary" data-design-text-token="utility-label">16 files staged • Ready</span>
-            <span class="font-mono text-mono-sm text-text-primary tabular-nums" data-design-text-token="mono-sm">0%</span>
-          </div>
+          <p class="font-meta text-meta-sm text-text-secondary" data-design-text-token="meta-sm">By clicking <span class="text-text-primary font-medium">Install</span>, you will install MyApp v1.2.0 to the selected folder and apply your chosen integration options.</p>
           <div class="w-full h-2 rounded-pill bg-bg-surface overflow-hidden">
             <div class="w-0 h-full bg-accent-blue rounded-pill"></div>
           </div>
         </div>
-        <button type="button" class="inline-flex items-center gap-space-2 h-11 px-space-6 rounded-pill bg-accent-blue text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase tracking-wide cursor-pointer transition-colors duration-press shrink-0">
-          <i data-lucide="download" class="w-4 h-4" aria-hidden="true"></i>
+        <a href="../bm-install-progress/InstallProgressBold.html" class="inline-flex items-center gap-space-2 h-11 px-space-6 rounded-pill bg-accent-blue text-text-primary hover:bg-bg-hover font-label text-utility-label uppercase tracking-wide cursor-pointer transition-colors duration-press shrink-0">
+          <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="download" class="lucide lucide-download w-4 h-4" aria-hidden="true"><path d="M12 15V3"></path><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><path d="m7 10 5 5 5-5"></path></svg>
           <span data-design-text-token="utility-label">Install</span>
-        </button>
+        </a>
       </footer>
     </main>
 
   </div>
-</body>
-</html>
+
+
+</body></html>
