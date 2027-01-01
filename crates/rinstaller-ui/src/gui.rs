@@ -145,6 +145,7 @@ pub enum GuiEvent {
     },
     Log(String),
     InstallDirSelected(Option<String>),
+    Cancelled(String),
     Complete(String),
     Error(String),
 }
@@ -176,6 +177,7 @@ pub enum GuiAction {
     ResolveDefaultDir {
         scope: InstallScope,
     },
+    CancelInstall,
     LaunchApp,
 }
 
@@ -514,6 +516,15 @@ impl InstallerWizard {
                         self.install_dir = dir;
                     }
                 }
+                GuiEvent::Cancelled(msg) => {
+                    self.modal = None;
+                    self.busy = false;
+                    self.finished = false;
+                    self.failed = false;
+                    self.progress = 0.0;
+                    self.active_tab = ScreenTab::Install;
+                    self.logs.push(format!("[abort] {msg}"));
+                }
                 GuiEvent::Complete(msg) => {
                     self.stage_label = "Complete".into();
                     self.detail = msg.clone();
@@ -749,12 +760,9 @@ impl InstallerWizard {
             }
             Message::AbortInstall => {
                 self.modal = None;
-                self.busy = false;
-                self.finished = false;
-                self.progress = 0.0;
-                self.active_tab = ScreenTab::Install;
                 self.logs
-                    .push("[abort] Installation cancelled and staging cleaned".into());
+                    .push("[abort] Cancelling installation and cleaning up...".into());
+                (self.on_action)(GuiAction::CancelInstall, self.tx.clone());
             }
             Message::ToggleFeedbackReason(r) => {
                 if self.feedback_reason.as_deref() == Some(r.as_str()) {

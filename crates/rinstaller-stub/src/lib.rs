@@ -6,6 +6,7 @@ pub mod gui_bridge {
     use std::fs::File;
     use std::io::{BufReader, Read, Seek, SeekFrom};
     use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, Mutex, mpsc::Sender};
 
     use rinstaller_core::crypto::key_fingerprint;
@@ -367,6 +368,7 @@ pub mod gui_bridge {
         let app_name = ctx.app_name.clone();
         let entrypoint = ctx.entrypoint.clone();
         let chosen_dir = Arc::new(Mutex::new(PathBuf::from(&ctx.install_dir)));
+        let cancel_flag = Arc::new(AtomicBool::new(false));
 
         InstallerWizard::run(AppMode::Installer, ctx, move |action, tx| {
             if matches!(action, GuiAction::LaunchApp) {
@@ -375,11 +377,16 @@ pub mod gui_bridge {
                 }
                 return;
             }
+            if matches!(action, GuiAction::CancelInstall) {
+                cancel_flag.store(true, Ordering::SeqCst);
+                return;
+            }
             let exe = exe.clone();
             let footer = sfx_footer.clone();
             let app_id = app_id.clone();
             let app_name = app_name.clone();
             let chosen_dir = Arc::clone(&chosen_dir);
+            let cancel_flag = Arc::clone(&cancel_flag);
             std::thread::spawn(move || {
                 let backend = GuiUiBackend { tx: tx.clone() };
                 let res: Result<(), Box<dyn std::error::Error>> = (|| match action {
@@ -416,6 +423,7 @@ pub mod gui_bridge {
                         if let Ok(mut guard) = chosen_dir.lock() {
                             *guard = dir_path.clone();
                         }
+                        cancel_flag.store(false, Ordering::SeqCst);
                         if (cfg!(target_os = "windows") || cfg!(target_os = "linux"))
                             && scope == InstallScope::Machine
                             && !is_elevated()
@@ -465,6 +473,7 @@ pub mod gui_bridge {
                                     add_to_path: Some(add_to_path),
                                     accept_terms: true,
                                     silent: true,
+                                    cancel_flag: Some(Arc::clone(&cancel_flag)),
                                 },
                                 &backend,
                             )
@@ -475,7 +484,13 @@ pub mod gui_bridge {
                 })();
 
                 if let Err(err) = res {
-                    let _ = tx.send(GuiEvent::Error(err.to_string()));
+                    if cancel_flag.load(Ordering::SeqCst) {
+                        let _ = tx.send(GuiEvent::Cancelled(
+                            "Installation cancelled and partial files removed".into(),
+                        ));
+                    } else {
+                        let _ = tx.send(GuiEvent::Error(err.to_string()));
+                    }
                 }
             });
         })?;
@@ -614,7 +629,8 @@ pub mod gui_bridge {
                     GuiAction::LaunchApp => Ok(()),
                     GuiAction::Install { .. }
                     | GuiAction::BrowseInstallDir { .. }
-                    | GuiAction::ResolveDefaultDir { .. } => {
+                    | GuiAction::ResolveDefaultDir { .. }
+                    | GuiAction::CancelInstall => {
                         Err("install action not supported in control utility mode".into())
                     }
                 })();

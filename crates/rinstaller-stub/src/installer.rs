@@ -1,6 +1,8 @@
 use std::fs::{self, File};
 use std::io::{BufReader, Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
 use rinstaller_core::crypto::sha256_file;
@@ -42,6 +44,31 @@ pub struct InstallOptions {
     pub add_to_path: Option<bool>,
     pub accept_terms: bool,
     pub silent: bool,
+    pub cancel_flag: Option<Arc<AtomicBool>>,
+}
+
+fn is_cancelled(flag: &Option<Arc<AtomicBool>>) -> bool {
+    flag.as_ref().is_some_and(|f| f.load(Ordering::Relaxed))
+}
+
+fn cleanup_partial_install(install_dir: &Path, staging_dir: &Path, copied_paths: &[PathBuf]) {
+    for path in copied_paths.iter().rev() {
+        let _ = fs::remove_file(path);
+        let mut parent = path.parent();
+        while let Some(dir) = parent {
+            if dir == install_dir || !dir.starts_with(install_dir) {
+                break;
+            }
+            if fs::remove_dir(dir).is_err() {
+                break;
+            }
+            parent = dir.parent();
+        }
+    }
+    if staging_dir.exists() {
+        let _ = fs::remove_dir_all(staging_dir);
+    }
+    let _ = fs::remove_dir(install_dir);
 }
 
 pub fn install_from_sfx(
@@ -140,6 +167,9 @@ pub fn install_from_sfx_with_options(
     }
 
     let staging_dir = paths.install_dir.join(".staging");
+    if is_cancelled(&opts.cancel_flag) {
+        return Err("installation cancelled by user".into());
+    }
     if staging_dir.exists() {
         fs::remove_dir_all(&staging_dir)?;
     }
@@ -153,6 +183,10 @@ pub fn install_from_sfx_with_options(
         ),
     );
     let extracted = extract_rpkg_all(&mut sfx_file, footer.payload_offset, &staging_dir)?;
+    if is_cancelled(&opts.cancel_flag) {
+        cleanup_partial_install(&paths.install_dir, &staging_dir, &[]);
+        return Err("installation cancelled by user".into());
+    }
 
     ui.on_stage(
         UiStage::Installing,
@@ -160,12 +194,18 @@ pub fn install_from_sfx_with_options(
     );
     let total = extracted.len() as u64;
     let mut installed_files = Vec::with_capacity(extracted.len());
+    let mut copied_paths = Vec::with_capacity(extracted.len() + 1);
 
     for (idx, entry) in extracted.iter().enumerate() {
+        if is_cancelled(&opts.cancel_flag) {
+            cleanup_partial_install(&paths.install_dir, &staging_dir, &copied_paths);
+            return Err("installation cancelled by user".into());
+        }
         ui.on_progress((idx + 1) as u64, total, &entry.path);
         let src = staging_dir.join(&entry.path);
         let dst = paths.install_dir.join(&entry.path);
         replace_binary(&dst, &src)?;
+        copied_paths.push(dst);
         installed_files.push(InstalledFile {
             path: entry.path.clone(),
             sha256: entry.sha256.clone(),
@@ -180,6 +220,11 @@ pub fn install_from_sfx_with_options(
     let agent_path = paths.install_dir.join(agent_binary_name());
     if !agent_path.exists() {
         copy_stub_prefix(sfx_exe, footer.payload_offset, &agent_path)?;
+        copied_paths.push(agent_path.clone());
+    }
+    if is_cancelled(&opts.cancel_flag) {
+        cleanup_partial_install(&paths.install_dir, &staging_dir, &copied_paths);
+        return Err("installation cancelled by user".into());
     }
 
     ui.on_stage(UiStage::Registering, "Creating shortcuts and OS entries");

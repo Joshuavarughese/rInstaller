@@ -99,6 +99,7 @@ fn run(cli: Cli, ui: &dyn UiBackend) -> Result<(), Box<dyn std::error::Error>> {
                     add_to_path: path,
                     accept_terms: cli.accept_terms,
                     silent: cli.silent,
+                    cancel_flag: None,
                 },
                 ui,
             )?;
