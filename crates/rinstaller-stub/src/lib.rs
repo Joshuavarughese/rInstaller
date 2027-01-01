@@ -16,7 +16,7 @@ pub mod gui_bridge {
     use rinstaller_core::receipt::InstallReceipt;
     use rinstaller_core::rpkg::{SfxFooter, decompress_and_verify_chunk, read_rpkg_index};
     use rinstaller_platform::{
-        is_elevated, pick_install_directory, resolve_paths, run_elevated_and_wait,
+        PlatformError, is_elevated, pick_install_directory, resolve_paths, run_elevated_and_wait,
     };
     use rinstaller_ui::gui::{
         AppMode, FilePreviewItem, GuiAction, GuiAppContext, GuiEvent, InstallerWizard,
@@ -435,7 +435,8 @@ pub mod gui_bridge {
                             let desktop_s = desktop_shortcut.to_string();
                             let menu_s = menu_shortcut.to_string();
                             let path_s = add_to_path.to_string();
-                            run_elevated_and_wait(
+                            let _ = tx.send(GuiEvent::ElevationActive(true));
+                            let elev_res = run_elevated_and_wait(
                                 &exe,
                                 &[
                                     "--silent",
@@ -451,12 +452,15 @@ pub mod gui_bridge {
                                     "--path",
                                     &path_s,
                                 ],
-                            )?;
+                            );
+                            let _ = tx.send(GuiEvent::ElevationActive(false));
+                            elev_res?;
                             if !receipt_path(&dir_path).exists() {
-                                return Err(
+                                return Err(PlatformError::ElevationDenied(
                                     "Administrator permission (UAC) was denied or installation did not complete."
                                         .into(),
-                                );
+                                )
+                                .into());
                             }
                             backend.on_stage(UiStage::Complete, "");
                             backend.on_complete(&format!("{app_name} installed to {install_dir}"));
@@ -488,6 +492,11 @@ pub mod gui_bridge {
                         let _ = tx.send(GuiEvent::Cancelled(
                             "Installation cancelled and partial files removed".into(),
                         ));
+                    } else if matches!(
+                        err.downcast_ref::<PlatformError>(),
+                        Some(PlatformError::ElevationDenied(_))
+                    ) {
+                        let _ = tx.send(GuiEvent::ElevationDenied(err.to_string()));
                     } else {
                         let _ = tx.send(GuiEvent::Error(err.to_string()));
                     }

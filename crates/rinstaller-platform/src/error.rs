@@ -16,6 +16,9 @@ pub enum PlatformError {
 
     #[error("OS command '{command}' failed: {message}")]
     CommandFailed { command: String, message: String },
+
+    #[error("Administrator elevation denied or cancelled: {0}")]
+    ElevationDenied(String),
 }
 
 pub type Result<T> = std::result::Result<T, PlatformError>;

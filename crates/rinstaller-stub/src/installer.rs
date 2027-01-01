@@ -51,8 +51,19 @@ fn is_cancelled(flag: &Option<Arc<AtomicBool>>) -> bool {
     flag.as_ref().is_some_and(|f| f.load(Ordering::Relaxed))
 }
 
-fn cleanup_partial_install(install_dir: &Path, staging_dir: &Path, copied_paths: &[PathBuf]) {
-    for path in copied_paths.iter().rev() {
+fn cleanup_partial_install(
+    install_dir: &Path,
+    staging_dir: &Path,
+    copied_paths: &[(PathBuf, Option<PathBuf>)],
+) {
+    for (path, backup) in copied_paths.iter().rev() {
+        if let Some(bak) = backup {
+            if bak.exists() && replace_binary(path, bak).is_err() {
+                let _ = fs::copy(bak, path);
+                let _ = fs::remove_file(bak);
+            }
+            continue;
+        }
         let _ = fs::remove_file(path);
         let mut parent = path.parent();
         while let Some(dir) = parent {
@@ -194,7 +205,8 @@ pub fn install_from_sfx_with_options(
     );
     let total = extracted.len() as u64;
     let mut installed_files = Vec::with_capacity(extracted.len());
-    let mut copied_paths = Vec::with_capacity(extracted.len() + 1);
+    let mut copied_paths: Vec<(PathBuf, Option<PathBuf>)> = Vec::with_capacity(extracted.len() + 1);
+    let backup_dir = staging_dir.join(".backup");
 
     for (idx, entry) in extracted.iter().enumerate() {
         if is_cancelled(&opts.cancel_flag) {
@@ -204,8 +216,18 @@ pub fn install_from_sfx_with_options(
         ui.on_progress((idx + 1) as u64, total, &entry.path);
         let src = staging_dir.join(&entry.path);
         let dst = paths.install_dir.join(&entry.path);
+        let backup = if dst.exists() {
+            let bak = backup_dir.join(&entry.path);
+            if let Some(parent) = bak.parent() {
+                fs::create_dir_all(parent)?;
+            }
+            fs::copy(&dst, &bak)?;
+            Some(bak)
+        } else {
+            None
+        };
         replace_binary(&dst, &src)?;
-        copied_paths.push(dst);
+        copied_paths.push((dst, backup));
         installed_files.push(InstalledFile {
             path: entry.path.clone(),
             sha256: entry.sha256.clone(),
@@ -214,18 +236,18 @@ pub fn install_from_sfx_with_options(
             kind: entry.kind,
         });
     }
-    let _ = fs::remove_dir_all(&staging_dir);
 
     // Keep packed Control Utility exe in app root if present; fallback to stub prefix only if missing
     let agent_path = paths.install_dir.join(agent_binary_name());
     if !agent_path.exists() {
         copy_stub_prefix(sfx_exe, footer.payload_offset, &agent_path)?;
-        copied_paths.push(agent_path.clone());
+        copied_paths.push((agent_path.clone(), None));
     }
     if is_cancelled(&opts.cancel_flag) {
         cleanup_partial_install(&paths.install_dir, &staging_dir, &copied_paths);
         return Err("installation cancelled by user".into());
     }
+    let _ = fs::remove_dir_all(&staging_dir);
 
     ui.on_stage(UiStage::Registering, "Creating shortcuts and OS entries");
     let entrypoint_path = paths.install_dir.join(&app_manifest.package.entrypoint);
@@ -393,9 +415,11 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
         if target.exists() {
             let _ = fs::remove_file(&target);
         }
-        let old_sibling = target.with_extension("old");
-        if old_sibling.exists() {
-            let _ = fs::remove_file(&old_sibling);
+        if file.executable {
+            let old_sibling = target.with_extension("old");
+            if old_sibling.exists() {
+                let _ = fs::remove_file(&old_sibling);
+            }
         }
         let mut cur = target.parent();
         while let Some(dir) = cur {

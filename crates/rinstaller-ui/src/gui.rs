@@ -146,6 +146,8 @@ pub enum GuiEvent {
     Log(String),
     InstallDirSelected(Option<String>),
     Cancelled(String),
+    ElevationActive(bool),
+    ElevationDenied(String),
     Complete(String),
     Error(String),
 }
@@ -289,6 +291,7 @@ pub struct InstallerWizard {
     eta_label: String,
     logs: Vec<String>,
     busy: bool,
+    elevation_active: bool,
     browsing_dir: bool,
     finished: bool,
     failed: bool,
@@ -383,6 +386,7 @@ impl InstallerWizard {
                             "[crypto] SHA-256 + Ed25519 verification engine loaded".into(),
                         ],
                         busy: false,
+                        elevation_active: false,
                         browsing_dir: false,
                         finished: false,
                         failed: false,
@@ -519,17 +523,35 @@ impl InstallerWizard {
                 GuiEvent::Cancelled(msg) => {
                     self.modal = None;
                     self.busy = false;
+                    self.elevation_active = false;
                     self.finished = false;
                     self.failed = false;
                     self.progress = 0.0;
                     self.active_tab = ScreenTab::Install;
                     self.logs.push(format!("[abort] {msg}"));
                 }
+                GuiEvent::ElevationActive(active) => {
+                    self.elevation_active = active;
+                }
+                GuiEvent::ElevationDenied(err) => {
+                    let prev_stage = self.stage_label.clone();
+                    self.stage_label = "Elevation Denied".into();
+                    self.detail = err.clone();
+                    self.busy = false;
+                    self.elevation_active = false;
+                    self.finished = true;
+                    self.failed = true;
+                    self.logs.push(format!("[error] {err}"));
+                    let mut data = ErrorDialogData::from_error(prev_stage, err, &self.logs);
+                    data.close_on_dismiss = self.mode == AppMode::Installer;
+                    self.modal = Some(ModalKind::ErrorDialog(data));
+                }
                 GuiEvent::Complete(msg) => {
                     self.stage_label = "Complete".into();
                     self.detail = msg.clone();
                     self.progress = 1.0;
                     self.busy = false;
+                    self.elevation_active = false;
                     self.finished = true;
                     self.logs.push(format!("[done] {msg}"));
                     if self.active_tab == ScreenTab::InstallProgress {
@@ -538,20 +560,15 @@ impl InstallerWizard {
                 }
                 GuiEvent::Error(err) => {
                     let prev_stage = self.stage_label.clone();
-                    let lower = err.to_ascii_lowercase();
-                    let close_on_dismiss = self.mode == AppMode::Installer
-                        && (lower.contains("uac")
-                            || lower.contains("permission")
-                            || lower.contains("denied")
-                            || lower.contains("cancel"));
                     self.stage_label = "Failed".into();
                     self.detail = err.clone();
                     self.busy = false;
+                    self.elevation_active = false;
                     self.finished = true;
                     self.failed = true;
                     self.logs.push(format!("[error] {err}"));
                     let mut data = ErrorDialogData::from_error(prev_stage, err, &self.logs);
-                    data.close_on_dismiss = close_on_dismiss;
+                    data.close_on_dismiss = false;
                     self.modal = Some(ModalKind::ErrorDialog(data));
                 }
             }
@@ -750,7 +767,21 @@ impl InstallerWizard {
                 self.dispatch_action(GuiAction::Repair);
             }
             Message::OpenUninstallModal => self.modal = Some(ModalKind::UninstallConfirm),
-            Message::OpenStopModal => self.modal = Some(ModalKind::StopInstallingConfirm),
+            Message::OpenStopModal => {
+                if self.elevation_active {
+                    self.toast = Some(ToastState {
+                        title: "Elevated Install Active".into(),
+                        subtitle:
+                            "System-wide elevated installs cannot be cancelled from the non-admin UI."
+                                .into(),
+                        is_success: false,
+                        action_label: "DISMISS".into(),
+                        expires_at: Instant::now() + Duration::from_secs(5),
+                    });
+                } else {
+                    self.modal = Some(ModalKind::StopInstallingConfirm);
+                }
+            }
             Message::OpenUpdateDialog => self.modal = Some(ModalKind::UpdateAvailable),
             Message::OpenRollbackDialog => self.modal = Some(ModalKind::RollbackConfirm),
             Message::OpenMismatchDialog => self.modal = Some(ModalKind::MismatchAlert),
@@ -760,6 +791,9 @@ impl InstallerWizard {
             }
             Message::AbortInstall => {
                 self.modal = None;
+                if self.elevation_active {
+                    return Task::none();
+                }
                 self.logs
                     .push("[abort] Cancelling installation and cleaning up...".into());
                 (self.on_action)(GuiAction::CancelInstall, self.tx.clone());

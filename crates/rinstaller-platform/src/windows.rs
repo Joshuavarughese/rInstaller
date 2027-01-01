@@ -102,11 +102,11 @@ pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
             "$ErrorActionPreference = 'Stop'; \
              try {{ \
                $p = Start-Process -FilePath '{exe_esc}' -Verb RunAs -Wait -PassThru -ErrorAction Stop; \
-               if ($null -eq $p) {{ exit 1 }}; \
+               if ($null -eq $p) {{ exit 1223 }}; \
                exit $p.ExitCode \
              }} catch {{ \
                [Console]::Error.WriteLine($_.Exception.Message); \
-               exit 1 \
+               exit 1223 \
              }}"
         )
     } else {
@@ -114,11 +114,11 @@ pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
             "$ErrorActionPreference = 'Stop'; \
              try {{ \
                $p = Start-Process -FilePath '{exe_esc}' -ArgumentList @({arg_list}) -Verb RunAs -Wait -PassThru -ErrorAction Stop; \
-               if ($null -eq $p) {{ exit 1 }}; \
+               if ($null -eq $p) {{ exit 1223 }}; \
                exit $p.ExitCode \
              }} catch {{ \
                [Console]::Error.WriteLine($_.Exception.Message); \
-               exit 1 \
+               exit 1223 \
              }}"
         )
     };
@@ -128,10 +128,17 @@ pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
     let out = cmd.output()?;
     if !out.status.success() {
         let msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        if out.status.code() == Some(1223) {
+            return Err(PlatformError::ElevationDenied(if msg.is_empty() {
+                "Administrator permission (UAC) was denied or cancelled".into()
+            } else {
+                msg
+            }));
+        }
         return Err(PlatformError::CommandFailed {
             command: "UAC elevation".into(),
             message: if msg.is_empty() {
-                "Administrator permission was denied or cancelled".into()
+                "Elevated process failed".into()
             } else {
                 msg
             },
@@ -355,10 +362,8 @@ pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
     Ok(())
 }
 
-/// Spawns a detached `cmd` process that waits for the uninstaller to exit (retrying up to ~60s),
-/// deletes only the uninstaller executable (and any `.old` copy), and removes `.rinstaller` and
-/// `install_dir` **only if they are empty** (never wiping user data).
-pub fn schedule_self_delete(agent_exe: &Path, install_dir: &Path) -> Result<()> {
+/// Formats the raw `cmd.exe` argument string for `schedule_self_delete`.
+pub(crate) fn format_self_delete_raw_arg(agent_exe: &Path, install_dir: &Path) -> String {
     let exe_str = agent_exe.to_string_lossy().replace('"', "");
     let old_str = agent_exe
         .with_extension("old")
@@ -369,11 +374,26 @@ pub fn schedule_self_delete(agent_exe: &Path, install_dir: &Path) -> Result<()> 
         .to_string_lossy()
         .replace('"', "");
     let dir_str = install_dir.to_string_lossy().replace('"', "");
-    let cmd_arg = format!(
-        "for /L %i in (1,1,30) do (del /f /q \"{old_str}\" 2>nul & del /f /q \"{exe_str}\" 2>nul & if not exist \"{exe_str}\" (rmdir \"{rinst_dir}\" 2>nul & rmdir \"{dir_str}\" 2>nul & exit /b 0) & timeout /t 2 /nobreak > nul)"
-    );
+    format!(
+        "/C \"for /L %i in (1,1,30) do (del /f /q \"{old_str}\" 2>nul & del /f /q \"{exe_str}\" 2>nul & if not exist \"{exe_str}\" (rmdir \"{rinst_dir}\" 2>nul & rmdir \"{dir_str}\" 2>nul & exit /b 0) & ping -n 3 127.0.0.1 > nul)\""
+    )
+}
+
+/// Spawns a detached `cmd` process that waits for the uninstaller to exit (retrying up to ~60s),
+/// deletes only the uninstaller executable (and any `.old` copy), and removes `.rinstaller` and
+/// `install_dir` **only if they are empty** (never wiping user data).
+pub fn schedule_self_delete(agent_exe: &Path, install_dir: &Path) -> Result<()> {
+    let raw = format_self_delete_raw_arg(agent_exe, install_dir);
     let mut cmd = Command::new("cmd");
-    cmd.args(["/C", &cmd_arg]);
+    #[cfg(target_os = "windows")]
+    {
+        use std::os::windows::process::CommandExt;
+        cmd.raw_arg(&raw);
+    }
+    #[cfg(not(target_os = "windows"))]
+    {
+        cmd.arg(&raw);
+    }
     configure_hidden_window(&mut cmd);
     cmd.spawn()?;
     Ok(())

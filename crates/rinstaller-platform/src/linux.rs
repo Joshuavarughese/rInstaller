@@ -174,10 +174,17 @@ pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
         .output()?;
     if !out.status.success() {
         let msg = String::from_utf8_lossy(&out.stderr).trim().to_string();
+        if matches!(out.status.code(), Some(126 | 127)) {
+            return Err(PlatformError::ElevationDenied(if msg.is_empty() {
+                "Administrator authentication was cancelled or denied".into()
+            } else {
+                msg
+            }));
+        }
         return Err(PlatformError::CommandFailed {
             command: "pkexec".into(),
             message: if msg.is_empty() {
-                "Administrator authentication was cancelled or failed".into()
+                "Elevated process failed".into()
             } else {
                 msg
             },
