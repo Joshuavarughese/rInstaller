@@ -89,12 +89,43 @@ pub fn is_elevated() -> bool {
     cmd.output().is_ok_and(|o| o.status.success())
 }
 
+/// Quotes a single argument for Windows `CommandLineToArgvW` (used inside `Start-Process -ArgumentList`).
+pub(crate) fn quote_win_arg(arg: &str) -> String {
+    if !arg.is_empty() && !arg.contains([' ', '\t', '"']) {
+        return arg.to_string();
+    }
+    let mut out = String::from("\"");
+    let mut backslashes = 0usize;
+    for ch in arg.chars() {
+        match ch {
+            '\\' => backslashes += 1,
+            '"' => {
+                out.push_str(&"\\".repeat(backslashes * 2 + 1));
+                out.push('"');
+                backslashes = 0;
+            }
+            _ => {
+                if backslashes > 0 {
+                    out.push_str(&"\\".repeat(backslashes));
+                    backslashes = 0;
+                }
+                out.push(ch);
+            }
+        }
+    }
+    if backslashes > 0 {
+        out.push_str(&"\\".repeat(backslashes * 2));
+    }
+    out.push('"');
+    out
+}
+
 /// Relaunches `exe` with Windows UAC elevation (`RunAs`) and waits for completion.
 pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
     let exe_esc = escape_ps(&exe.to_string_lossy());
     let arg_list = args
         .iter()
-        .map(|a| format!("'{}'", escape_ps(a)))
+        .map(|a| format!("'{}'", escape_ps(&quote_win_arg(a))))
         .collect::<Vec<_>>()
         .join(", ");
     let ps = if arg_list.is_empty() {
@@ -340,22 +371,41 @@ pub fn unregister_app(artifacts: &RegistrationArtifacts, scope: InstallScope) ->
     Ok(())
 }
 
-/// Replaces a potentially running Windows executable by renaming the old file to `.old`
-/// before moving the replacement into place, then immediately removing `.old` if unlocked.
+/// Returns the unique rInstaller backup path (`<filename>.rinst-old`) so `app.exe` and
+/// `app.dll` never collide and user `*.old` files are never touched.
+pub fn rinst_old_path(path: &Path) -> PathBuf {
+    let mut os = path.as_os_str().to_os_string();
+    os.push(".rinst-old");
+    PathBuf::from(os)
+}
+
+/// Replaces a potentially running Windows executable by renaming the old file to `.rinst-old`
+/// before moving the replacement into place, then immediately removing `.rinst-old` if unlocked.
+/// If moving the replacement fails, the original file is restored from `.rinst-old`.
 pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
     let mut backup_path: Option<PathBuf> = None;
     if target.exists() {
-        let backup = target.with_extension("old");
+        let backup = rinst_old_path(target);
         if backup.exists() {
             let _ = std::fs::remove_file(&backup);
         }
         std::fs::rename(target, &backup)?;
         backup_path = Some(backup);
     }
-    if let Some(parent) = target.parent() {
-        std::fs::create_dir_all(parent)?;
+    if let Some(parent) = target.parent()
+        && let Err(err) = std::fs::create_dir_all(parent)
+    {
+        if let Some(ref backup) = backup_path {
+            let _ = std::fs::rename(backup, target);
+        }
+        return Err(err.into());
     }
-    std::fs::rename(replacement, target)?;
+    if let Err(err) = std::fs::rename(replacement, target) {
+        if let Some(ref backup) = backup_path {
+            let _ = std::fs::rename(backup, target);
+        }
+        return Err(err.into());
+    }
     if let Some(backup) = backup_path {
         let _ = std::fs::remove_file(backup);
     }
@@ -365,10 +415,7 @@ pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
 /// Formats the raw `cmd.exe` argument string for `schedule_self_delete`.
 pub(crate) fn format_self_delete_raw_arg(agent_exe: &Path, install_dir: &Path) -> String {
     let exe_str = agent_exe.to_string_lossy().replace('"', "");
-    let old_str = agent_exe
-        .with_extension("old")
-        .to_string_lossy()
-        .replace('"', "");
+    let old_str = rinst_old_path(agent_exe).to_string_lossy().replace('"', "");
     let rinst_dir = install_dir
         .join(".rinstaller")
         .to_string_lossy()

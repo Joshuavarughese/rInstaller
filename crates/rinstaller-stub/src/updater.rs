@@ -41,9 +41,7 @@ pub struct UpdateCheckResult {
     pub update_available: bool,
 }
 
-pub fn default_target() -> String {
-    format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)
-}
+pub use rinstaller_core::default_target;
 
 fn manifest_url(cfg: &UpdaterConfig, channel: &str) -> String {
     if channel.is_empty() || channel == "stable" {
@@ -156,15 +154,20 @@ pub fn check_update(
         .ok_or("no [updater] configuration recorded in install-receipt.json")?;
 
     let release = fetch_release_manifest_for_channel(updater, &receipt.channel)?;
+    if release.app_id != receipt.app_id {
+        return Err(format!(
+            "release app_id '{}' does not match installed app_id '{}'",
+            release.app_id, receipt.app_id
+        )
+        .into());
+    }
     let target_key = target_override
         .map(str::to_string)
         .unwrap_or_else(default_target);
 
-    let target = release
-        .targets
-        .get(&target_key)
-        .ok_or_else(|| format!("release does not contain target '{target_key}'"))?
-        .clone();
+    let (_, target_ref) = rinstaller_core::resolve_release_target(&release.targets, &target_key)
+        .ok_or_else(|| format!("release does not contain target '{target_key}'"))?;
+    let target = target_ref.clone();
     for f in &target.files {
         validate_relative_path(&f.path)?;
     }
@@ -433,12 +436,12 @@ pub fn apply_update(
                     fs::create_dir_all(parent)?;
                 }
                 fs::copy(&dst, &bak)?;
+                swapped.push(entry.path.clone());
             } else {
                 added.push(entry.path.clone());
             }
             let src = staging_dir.join(&entry.path);
             replace_binary(&dst, &src)?;
-            swapped.push(entry.path.clone());
         }
 
         for old_rel in &check.plan.remove {
@@ -665,51 +668,83 @@ pub fn repair_installation(
         .as_ref()
         .ok_or("cannot repair without [updater] configuration")?;
 
-    // Prefer the exact installed version's release manifest; fall back to the configured channel.
-    let release = fetch_manifest_for_version(updater, &receipt.version)
-        .or_else(|_| fetch_release_manifest_for_channel(updater, &receipt.channel))?;
+    // Require the exact installed version's release manifest so repair never mixes versions.
+    let release = fetch_manifest_for_version(updater, &receipt.version)?;
+    if release.app_id != receipt.app_id {
+        return Err(format!(
+            "release app_id '{}' does not match installed app_id '{}'",
+            release.app_id, receipt.app_id
+        )
+        .into());
+    }
+    if release.version != receipt.version {
+        return Err(format!(
+            "release version '{}' does not match installed version '{}'",
+            release.version, receipt.version
+        )
+        .into());
+    }
     let target_key = target_override
         .map(str::to_string)
         .unwrap_or_else(default_target);
-    let target = release
-        .targets
-        .get(&target_key)
+    let (_, target) = rinstaller_core::resolve_release_target(&release.targets, &target_key)
         .ok_or_else(|| format!("release does not contain target '{target_key}'"))?;
 
     let by_path: HashMap<&str, &FileEntry> =
         target.files.iter().map(|f| (f.path.as_str(), f)).collect();
     let mut to_repair = Vec::new();
+    let mut unrepaired = Vec::new();
     for bad in report.missing.iter().chain(report.corrupted.iter()) {
         if let Some(entry) = by_path.get(bad.path.as_str()) {
             validate_relative_path(&entry.path)?;
-            to_repair.push((*entry).clone());
+            if entry.sha256 == bad.sha256 {
+                to_repair.push((*entry).clone());
+            } else {
+                unrepaired.push(format!("{} (manifest hash mismatch)", bad.path));
+            }
+        } else {
+            unrepaired.push(format!(
+                "{} (not found in v{} manifest)",
+                bad.path, receipt.version
+            ));
         }
     }
 
-    let plan = UpdatePlan {
-        download: to_repair.clone(),
-        ..Default::default()
-    };
-    let ranges = plan.coalesced_ranges(64 * 1024);
-    // Always download from release.version so bundle offsets match target.files
-    let asset_url = asset_download_url(updater, &release.version, &target.bundle_asset);
+    if !to_repair.is_empty() {
+        let plan = UpdatePlan {
+            download: to_repair.clone(),
+            ..Default::default()
+        };
+        let ranges = plan.coalesced_ranges(64 * 1024);
+        let asset_url = asset_download_url(updater, &release.version, &target.bundle_asset);
 
-    let staging_dir = install_dir.join(".staging");
-    let _ = fs::remove_dir_all(&staging_dir);
-    fs::create_dir_all(&staging_dir)?;
+        let staging_dir = install_dir.join(".staging");
+        let _ = fs::remove_dir_all(&staging_dir);
+        fs::create_dir_all(&staging_dir)?;
 
-    ui.on_stage(
-        UiStage::Downloading,
-        &format!("Repairing {} files", to_repair.len()),
-    );
-    download_entries_incremental(&asset_url, &to_repair, &ranges, &staging_dir, ui)?;
+        ui.on_stage(
+            UiStage::Downloading,
+            &format!("Repairing {} files", to_repair.len()),
+        );
+        download_entries_incremental(&asset_url, &to_repair, &ranges, &staging_dir, ui)?;
 
-    for entry in &to_repair {
-        let src = staging_dir.join(&entry.path);
-        let dst = install_dir.join(&entry.path);
-        replace_binary(&dst, &src)?;
+        for entry in &to_repair {
+            let src = staging_dir.join(&entry.path);
+            let dst = install_dir.join(&entry.path);
+            replace_binary(&dst, &src)?;
+        }
+        let _ = fs::remove_dir_all(&staging_dir);
     }
-    let _ = fs::remove_dir_all(&staging_dir);
+
+    if !unrepaired.is_empty() {
+        return Err(format!(
+            "Repaired {} file(s), but {} file(s) could not be repaired: {}",
+            to_repair.len(),
+            unrepaired.len(),
+            unrepaired.join(", ")
+        )
+        .into());
+    }
 
     ui.on_complete(&format!("Repaired {} files", to_repair.len()));
     Ok(())

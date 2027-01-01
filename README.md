@@ -41,7 +41,7 @@
 - **Cross-Language & Declarative**: Package any build directory using a single [`rinstaller.toml`](docs/TOML_REFERENCE.md) manifest.
 - **Byte-Range Incremental Updates**: Diffs local SHA-256 checksums against `rinstaller-release.json` and downloads only changed `.rpkg` chunks via parallel HTTP `Range` requests.
 - **Dynamic-Link Friendly**: Skips unchanged `.dll` / `.so` / `.dylib` libraries and assets during updates.
-- **Cryptographic Integrity**: Per-file SHA-256 verification, recommended Ed25519 release signing, and Zstd-compressed `RINST01` binary install receipts (`install-receipt.rdat`) with SHA-256 corruption detection.
+- **Cryptographic Integrity & Safe Lifecycle**: Per-file SHA-256 verification, recommended Ed25519 release signing, exact-version repair, backup/restore on cancelled reinstalls, and Zstd-compressed `RINST01` binary install receipts (`install-receipt.rdat`).
 - **Native OS Integration**:
   - **Windows**: Explorer `.exe` icons, `.lnk` shortcuts, `PATH` updates, UAC elevation for system-wide installs, and Add/Remove Programs **Uninstall** & **Modify/Repair** hooks.
   - **Linux**: XDG `.desktop` entries with `Repair` and `Uninstall` desktop actions, `Control Utility` menu entry, `~/.local/bin` / `/usr/local/bin` symlinks, `zenity`/`kdialog` folder picker, and Polkit (`pkexec`) elevation.

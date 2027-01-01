@@ -42,7 +42,7 @@ enum Commands {
         #[arg(short, long, default_value = "rinstaller.toml")]
         manifest: PathBuf,
         /// Target triple label (e.g. x86_64-unknown-linux-gnu, x86_64-pc-windows-gnu).
-        #[arg(short, long, default_value_t = default_target())]
+        #[arg(short, long, default_value_t = rinstaller_core::default_target())]
         target: String,
         /// Output directory for packaged artifacts.
         #[arg(short, long, default_value = "dist-rinstaller")]
@@ -63,10 +63,6 @@ enum Commands {
         #[arg(long)]
         release_notes: Option<PathBuf>,
     },
-}
-
-fn default_target() -> String {
-    format!("{}-{}", std::env::consts::ARCH, std::env::consts::OS)
 }
 
 fn main() {

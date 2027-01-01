@@ -288,10 +288,20 @@ mod tests {
         let expected_rinst = format!("\"{}\"", install_dir.join(".rinstaller").display());
         assert!(raw.starts_with("/C \"for /L %i in (1,1,30) do ("));
         assert!(raw.contains(r#""C:\Program Files\My App\rinstaller-agent.exe""#));
-        assert!(raw.contains(r#""C:\Program Files\My App\rinstaller-agent.old""#));
+        assert!(raw.contains(r#""C:\Program Files\My App\rinstaller-agent.exe.rinst-old""#));
         assert!(raw.contains(&expected_rinst));
         assert!(raw.contains("ping -n 3 127.0.0.1 > nul"));
         assert!(!raw.contains(r#"\""#));
         assert!(!raw.contains("timeout"));
+    }
+
+    #[test]
+    fn windows_elevated_arg_quoting_handles_spaces() {
+        assert_eq!(windows::quote_win_arg("--dir"), "--dir");
+        assert_eq!(
+            windows::quote_win_arg(r"C:\Program Files\My App"),
+            r#""C:\Program Files\My App""#
+        );
+        assert_eq!(windows::quote_win_arg(r#"say "hi""#), r#""say \"hi\"""#);
     }
 }

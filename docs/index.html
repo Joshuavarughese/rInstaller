@@ -373,11 +373,17 @@ RINSTALLER_SIGNING_KEY="&lt;hex-private-key&gt;" \
         <li><span class="badge badge-mint">PATH SAFETY</span> Rejects <code>..</code>, leading <code>/</code> or
           <code>\</code>, drive prefixes (<code>C:</code>), and NUL bytes in all manifests and <code>.rpkg</code>
           entries.</li>
-        <li><span class="badge badge-mint">SAFE UNINSTALL</span> Deletes only files recorded in
-          <code>install-receipt.rdat</code> and removes directories only when empty — never wipes user data. Cancelling
-          mid-install also cleans up only files copied during that run.</li>
+        <li><span class="badge badge-mint">SAFE UNINSTALL &amp; CANCEL</span> Deletes only files recorded in
+          <code>install-receipt.rdat</code> (and unique <code>.rinst-old</code> executable backups) and removes
+          directories only when empty — never wipes user data or <code>*.old</code> files. Cancelling mid-install
+          restores any overwritten files from backup and removes only newly created files.</li>
         <li><span class="badge badge-blue">ED25519 + SHA-256</span> Verifies <code>rinstaller-release.json</code>
-          signatures (when <code>public_key</code> is set) and checks every file chunk's SHA-256 before staged swap.</li>
+          signatures (when <code>public_key</code> is set), validates <code>app_id</code>, resolves both
+          <code>&lt;arch&gt;-&lt;os&gt;</code> and full Rust target triples, and checks every chunk's SHA-256 before
+          staged swap (restoring <code>.rinst-old</code> if a Windows swap fails).</li>
+        <li><span class="badge badge-blue">EXACT-VERSION REPAIR</span> <code>repair</code> requires the exact installed
+          version's release manifest, verifies each file's SHA-256 against the receipt, and reports any unrepaired
+          files.</li>
         <li><span class="badge badge-coral">CORRUPTION CHECK</span> <code>install-receipt.rdat</code> uses Zstd +
           SHA-256 checksums for corruption detection.</li>
       </ul>

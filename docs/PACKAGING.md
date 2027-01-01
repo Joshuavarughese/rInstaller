@@ -168,7 +168,7 @@ rpack build \
   --out-dir dist-rinstaller
 ```
 
-> If `--control` is omitted, `rpack` automatically looks for `rinstaller-control` (or `rinstaller-control.exe` for Windows targets) next to `--stub` or `rpack`.
+> If `--control` is omitted, `rpack` automatically looks for `rinstaller-control` (or `rinstaller-control.exe` for Windows targets) next to `--stub` or `rpack`. Both short `<arch>-<os>` keys (e.g. `x86_64-linux`, `x86_64-windows`) and full Rust target triples (e.g. `x86_64-unknown-linux-gnu`, `x86_64-pc-windows-msvc`) are resolved by the updater and repair engine.
 
 ### Generated Output (`dist-rinstaller/`)
 1. **`MyApp-1.0.0-<target>.rpkg`** — Indexed, Zstd-compressed, SHA-256-verified archive containing your app files, `rinstaller-agent` (the Control Utility executable), and the embedded manifest.
