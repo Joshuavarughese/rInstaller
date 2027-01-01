@@ -421,7 +421,23 @@
       <div class="nav-label">Languages &amp; Guides</div>
       <a class="nav-link" href="#languages">Language Examples</a>
       <a class="nav-link" href="#toml-ref">TOML Reference</a>
-      <a class="nav-link" href="#ci-cd">GitHub Releases CI/CD</a>
+      <a class="nav-lThere are **7 steps** in the build pipeline from `rinstaller.toml` creation to the final `-setup(.exe)` executable (as implemented in `rpack build` in [crates/rinstaller-packer/src/main.rs](file:///Users/joshuavarughese/Development/rInstaller/crates/rinstaller-packer/src/main.rs)):
+
+1. **Create & Validate `rinstaller.toml`**:
+   - Generate or edit `rinstaller.toml` (via `rpack init` or the GUI Setup Configurator) and validate all fields and relative paths (`AppManifest::from_file`).
+2. **Parse Legal & Changelog Markdown**:
+   - Read `terms_file` and `privacy_file` (computing their SHA-256 hashes and splitting `##` sections), and parse `changelog_file` for `[app].version` release notes.
+3. **Walk `source_dir` & Classify Files**:
+   - Scan `source_dir`, normalize relative paths, detect executable flags, and classify every file as `Binary`, `Library` (`.dll`/`.so`/`.dylib` or `lib_dirs`), or `Resource`.
+4. **Add Control Utility & Embedded Manifest**:
+   - Include `rinstaller-control` in the package root as `rinstaller-agent(.exe)` and embed the serialized `AppManifest` at `.rinstaller/app-manifest.json`.
+5. **Build `.rpkg` Archive (`build_rpkg`)**:
+   - Compress each file individually with Zstd, record each chunk's byte offset, compressed size, and SHA-256 hash, and write `<App>-<ver>-<target>.rpkg`.
+6. **Assemble Self-Extracting Installer (`-setup(.exe)`)**:
+   - *(Windows targets)* Inject `--icon` / `package.setup_icon` / default `assets/rInstaller_Logo.ico` into a copy of `rinstaller-stub.exe` via `pe_icon::inject_ico_into_pe`.
+   - Concatenate `<stub>` + `<.rpkg>` + 32-byte `SfxFooter` (`assemble_sfx`) to produce `<App>-<ver>-<target>-setup(.exe)`.
+7. **Sign & Emit `rinstaller-release.json`**:
+   - Write `rinstaller-release.json` with target bundle metadata and optional Ed25519 signature (`--signing-key` or `RINSTALLER_SIGNING_KEY`).ink" href="#ci-cd">GitHub Releases CI/CD</a>
       <a class="nav-link" href="#runtime-layout">Installed Layout &amp; CLI</a>
       <a class="nav-link" href="#security">Security Model</a>
     </div>
