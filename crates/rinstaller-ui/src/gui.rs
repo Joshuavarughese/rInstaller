@@ -527,15 +527,21 @@ impl InstallerWizard {
                 }
                 GuiEvent::Error(err) => {
                     let prev_stage = self.stage_label.clone();
+                    let lower = err.to_ascii_lowercase();
+                    let close_on_dismiss = self.mode == AppMode::Installer
+                        && (lower.contains("uac")
+                            || lower.contains("permission")
+                            || lower.contains("denied")
+                            || lower.contains("cancel"));
                     self.stage_label = "Failed".into();
                     self.detail = err.clone();
                     self.busy = false;
                     self.finished = true;
                     self.failed = true;
                     self.logs.push(format!("[error] {err}"));
-                    self.modal = Some(ModalKind::ErrorDialog(ErrorDialogData::from_error(
-                        prev_stage, err, &self.logs,
-                    )));
+                    let mut data = ErrorDialogData::from_error(prev_stage, err, &self.logs);
+                    data.close_on_dismiss = close_on_dismiss;
+                    self.modal = Some(ModalKind::ErrorDialog(data));
                 }
             }
         }
@@ -792,7 +798,16 @@ impl InstallerWizard {
                 (self.on_action)(GuiAction::LaunchApp, self.tx.clone());
                 return iced::exit();
             }
-            Message::CloseModal => self.modal = None,
+            Message::CloseModal => {
+                let should_exit = matches!(
+                    &self.modal,
+                    Some(ModalKind::ErrorDialog(d)) if d.close_on_dismiss
+                );
+                self.modal = None;
+                if should_exit {
+                    return iced::exit();
+                }
+            }
             Message::CloseWindow => {
                 if self.mode == AppMode::Installer
                     && self.active_tab == ScreenTab::InstallSuccess

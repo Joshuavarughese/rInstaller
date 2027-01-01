@@ -99,11 +99,27 @@ pub fn run_elevated_and_wait(exe: &Path, args: &[&str]) -> Result<()> {
         .join(", ");
     let ps = if arg_list.is_empty() {
         format!(
-            "$p = Start-Process -FilePath '{exe_esc}' -Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+            "$ErrorActionPreference = 'Stop'; \
+             try {{ \
+               $p = Start-Process -FilePath '{exe_esc}' -Verb RunAs -Wait -PassThru -ErrorAction Stop; \
+               if ($null -eq $p) {{ exit 1 }}; \
+               exit $p.ExitCode \
+             }} catch {{ \
+               [Console]::Error.WriteLine($_.Exception.Message); \
+               exit 1 \
+             }}"
         )
     } else {
         format!(
-            "$p = Start-Process -FilePath '{exe_esc}' -ArgumentList @({arg_list}) -Verb RunAs -Wait -PassThru; exit $p.ExitCode"
+            "$ErrorActionPreference = 'Stop'; \
+             try {{ \
+               $p = Start-Process -FilePath '{exe_esc}' -ArgumentList @({arg_list}) -Verb RunAs -Wait -PassThru -ErrorAction Stop; \
+               if ($null -eq $p) {{ exit 1 }}; \
+               exit $p.ExitCode \
+             }} catch {{ \
+               [Console]::Error.WriteLine($_.Exception.Message); \
+               exit 1 \
+             }}"
         )
     };
     let mut cmd = Command::new("powershell");

@@ -782,6 +782,7 @@ pub struct ErrorDialogData {
     pub technical_details: String,
     pub show_details: bool,
     pub copied: bool,
+    pub close_on_dismiss: bool,
 }
 
 impl ErrorDialogData {
@@ -837,6 +838,7 @@ impl ErrorDialogData {
             technical_details,
             show_details: true,
             copied: false,
+            close_on_dismiss: false,
         }
     }
 

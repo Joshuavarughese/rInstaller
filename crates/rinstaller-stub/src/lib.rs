@@ -444,6 +444,12 @@ pub mod gui_bridge {
                                     &path_s,
                                 ],
                             )?;
+                            if !receipt_path(&dir_path).exists() {
+                                return Err(
+                                    "Administrator permission (UAC) was denied or installation did not complete."
+                                        .into(),
+                                );
+                            }
                             backend.on_stage(UiStage::Complete, "");
                             backend.on_complete(&format!("{app_name} installed to {install_dir}"));
                             Ok(())
