@@ -27,6 +27,84 @@ pub fn receipt_path(install_dir: &Path) -> PathBuf {
     install_dir.join(".rinstaller").join(RECEIPT_FILENAME)
 }
 
+pub fn journal_path(install_dir: &Path) -> PathBuf {
+    install_dir.join(".rinstaller").join("install.journal")
+}
+
+struct InstallJournal {
+    file: File,
+}
+
+impl InstallJournal {
+    fn create(install_dir: &Path) -> std::io::Result<Self> {
+        let path = journal_path(install_dir);
+        if let Some(parent) = path.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        let file = File::create(path)?;
+        Ok(Self { file })
+    }
+
+    fn append_pending(&mut self, rel_path: &str, existed_before: bool) -> std::io::Result<()> {
+        let flag = if existed_before { 1 } else { 0 };
+        writeln!(self.file, "PENDING\t{rel_path}\t{flag}")?;
+        self.file.flush()
+    }
+
+    fn append_done(&mut self, rel_path: &str) -> std::io::Result<()> {
+        writeln!(self.file, "DONE\t{rel_path}")?;
+        self.file.flush()
+    }
+}
+
+/// If a previous installation crashed or was killed mid-way, `.rinstaller/install.journal`
+/// records every touched file and whether a backup existed in `.staging/.backup/`.
+/// Restores any backed-up files, removes newly created files, and clears the journal.
+pub fn recover_interrupted_install(install_dir: &Path) -> Result<(), Box<dyn std::error::Error>> {
+    let j_path = journal_path(install_dir);
+    if !j_path.exists() {
+        return Ok(());
+    }
+    let content = fs::read_to_string(&j_path)?;
+    let staging_dir = install_dir.join(".staging");
+    let backup_dir = staging_dir.join(".backup");
+
+    let mut entries: Vec<(String, bool)> = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    for line in content.lines() {
+        let mut parts = line.split('\t');
+        if parts.next() != Some("PENDING") {
+            continue;
+        }
+        let Some(rel) = parts.next() else {
+            continue;
+        };
+        let existed = parts.next() == Some("1");
+        if validate_relative_path(rel).is_ok() && seen.insert(rel.to_string()) {
+            entries.push((rel.to_string(), existed));
+        }
+    }
+
+    let copied: Vec<(PathBuf, Option<PathBuf>)> = entries
+        .into_iter()
+        .map(|(rel, existed)| {
+            let dst = install_dir.join(&rel);
+            let bak = if existed {
+                Some(backup_dir.join(&rel))
+            } else {
+                None
+            };
+            (dst, bak)
+        })
+        .collect();
+
+    cleanup_partial_install(install_dir, &staging_dir, &copied);
+    let _ = fs::remove_file(&j_path);
+    let _ = fs::remove_dir(install_dir.join(".rinstaller"));
+    let _ = fs::remove_dir(install_dir);
+    Ok(())
+}
+
 pub fn agent_binary_name() -> &'static str {
     if cfg!(target_os = "windows") {
         "rinstaller-agent.exe"
@@ -177,6 +255,8 @@ pub fn install_from_sfx_with_options(
         return Err("installation cancelled by user".into());
     }
 
+    recover_interrupted_install(&paths.install_dir)?;
+
     let staging_dir = paths.install_dir.join(".staging");
     if is_cancelled(&opts.cancel_flag) {
         return Err("installation cancelled by user".into());
@@ -207,47 +287,61 @@ pub fn install_from_sfx_with_options(
     let mut installed_files = Vec::with_capacity(extracted.len());
     let mut copied_paths: Vec<(PathBuf, Option<PathBuf>)> = Vec::with_capacity(extracted.len() + 1);
     let backup_dir = staging_dir.join(".backup");
+    let mut journal = InstallJournal::create(&paths.install_dir)?;
 
-    for (idx, entry) in extracted.iter().enumerate() {
+    let agent_name = agent_binary_name();
+    let agent_path = paths.install_dir.join(agent_name);
+    let install_result: Result<(), Box<dyn std::error::Error>> = (|| {
+        for (idx, entry) in extracted.iter().enumerate() {
+            if is_cancelled(&opts.cancel_flag) {
+                return Err("installation cancelled by user".into());
+            }
+            ui.on_progress((idx + 1) as u64, total, &entry.path);
+            let src = staging_dir.join(&entry.path);
+            let dst = paths.install_dir.join(&entry.path);
+            let backup = if dst.exists() {
+                let bak = backup_dir.join(&entry.path);
+                if let Some(parent) = bak.parent() {
+                    fs::create_dir_all(parent)?;
+                }
+                fs::copy(&dst, &bak)?;
+                Some(bak)
+            } else {
+                None
+            };
+            journal.append_pending(&entry.path, backup.is_some())?;
+            copied_paths.push((dst.clone(), backup));
+            replace_binary(&dst, &src)?;
+            journal.append_done(&entry.path)?;
+            installed_files.push(InstalledFile {
+                path: entry.path.clone(),
+                sha256: entry.sha256.clone(),
+                size: entry.size,
+                executable: entry.executable,
+                kind: entry.kind,
+            });
+        }
+
+        // Keep packed Control Utility exe in app root if present; fallback to stub prefix only if missing
+        if !agent_path.exists() {
+            journal.append_pending(agent_name, false)?;
+            copied_paths.push((agent_path.clone(), None));
+            copy_stub_prefix(sfx_exe, footer.payload_offset, &agent_path)?;
+            journal.append_done(agent_name)?;
+        }
         if is_cancelled(&opts.cancel_flag) {
-            cleanup_partial_install(&paths.install_dir, &staging_dir, &copied_paths);
             return Err("installation cancelled by user".into());
         }
-        ui.on_progress((idx + 1) as u64, total, &entry.path);
-        let src = staging_dir.join(&entry.path);
-        let dst = paths.install_dir.join(&entry.path);
-        let backup = if dst.exists() {
-            let bak = backup_dir.join(&entry.path);
-            if let Some(parent) = bak.parent() {
-                fs::create_dir_all(parent)?;
-            }
-            fs::copy(&dst, &bak)?;
-            Some(bak)
-        } else {
-            None
-        };
-        replace_binary(&dst, &src)?;
-        copied_paths.push((dst, backup));
-        installed_files.push(InstalledFile {
-            path: entry.path.clone(),
-            sha256: entry.sha256.clone(),
-            size: entry.size,
-            executable: entry.executable,
-            kind: entry.kind,
-        });
-    }
+        Ok(())
+    })();
 
-    // Keep packed Control Utility exe in app root if present; fallback to stub prefix only if missing
-    let agent_path = paths.install_dir.join(agent_binary_name());
-    if !agent_path.exists() {
-        copy_stub_prefix(sfx_exe, footer.payload_offset, &agent_path)?;
-        copied_paths.push((agent_path.clone(), None));
-    }
-    if is_cancelled(&opts.cancel_flag) {
+    if let Err(err) = install_result {
+        drop(journal);
         cleanup_partial_install(&paths.install_dir, &staging_dir, &copied_paths);
-        return Err("installation cancelled by user".into());
+        let _ = fs::remove_file(journal_path(&paths.install_dir));
+        return Err(err);
     }
-    let _ = fs::remove_dir_all(&staging_dir);
+    drop(journal);
 
     ui.on_stage(UiStage::Registering, "Creating shortcuts and OS entries");
     let entrypoint_path = paths.install_dir.join(&app_manifest.package.entrypoint);
@@ -344,6 +438,8 @@ pub fn install_from_sfx_with_options(
         feedback_submit_url,
     };
     receipt.save(&receipt_path(&paths.install_dir))?;
+    let _ = fs::remove_file(journal_path(&paths.install_dir));
+    let _ = fs::remove_dir_all(&staging_dir);
 
     ui.on_stage(UiStage::Complete, "");
     ui.on_complete(&format!(
@@ -416,7 +512,7 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
             let _ = fs::remove_file(&target);
         }
         if file.executable {
-            let old_sibling = target.with_extension("old");
+            let old_sibling = rinstaller_platform::windows::rinst_old_path(&target);
             if old_sibling.exists() {
                 let _ = fs::remove_file(&old_sibling);
             }
@@ -448,7 +544,7 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
     }
 
     let agent_exe = install_dir.join(agent_binary_name());
-    let agent_old = agent_exe.with_extension("old");
+    let agent_old = rinstaller_platform::windows::rinst_old_path(&agent_exe);
     if agent_old.exists() {
         let _ = fs::remove_file(&agent_old);
     }
@@ -637,4 +733,47 @@ pub fn verify_installation(
     let _ = receipt.save(&r_path);
 
     Ok(report)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn journal_recovers_interrupted_reinstall_without_touching_user_files() {
+        let base = std::env::temp_dir().join(format!("rinst_journal_test_{}", std::process::id()));
+        let _ = fs::remove_dir_all(&base);
+        fs::create_dir_all(base.join(".staging/.backup")).unwrap();
+
+        // Pre-existing user file & old app file
+        fs::write(base.join("user_notes.txt"), "keep me").unwrap();
+        fs::write(base.join("app.exe"), "new-corrupted-partial").unwrap();
+        fs::write(base.join(".staging/.backup/app.exe"), "old-working-v1").unwrap();
+        // Newly added file during interrupted install
+        fs::create_dir_all(base.join("sub")).unwrap();
+        fs::write(base.join("sub/extra.dll"), "partial-new").unwrap();
+
+        let mut j = InstallJournal::create(&base).unwrap();
+        j.append_pending("app.exe", true).unwrap();
+        j.append_done("app.exe").unwrap();
+        j.append_pending("sub/extra.dll", false).unwrap();
+        drop(j);
+
+        recover_interrupted_install(&base).unwrap();
+
+        assert_eq!(
+            fs::read_to_string(base.join("app.exe")).unwrap(),
+            "old-working-v1"
+        );
+        assert_eq!(
+            fs::read_to_string(base.join("user_notes.txt")).unwrap(),
+            "keep me"
+        );
+        assert!(!base.join("sub/extra.dll").exists());
+        assert!(!base.join("sub").exists());
+        assert!(!journal_path(&base).exists());
+        assert!(!base.join(".staging").exists());
+
+        let _ = fs::remove_dir_all(&base);
+    }
 }
