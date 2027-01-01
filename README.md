@@ -27,6 +27,12 @@
 1. **A self-extracting Installer (`-setup` / `-setup.exe`)** — guides end users through Welcome, Terms & Privacy gates, Scope & Location selection, and atomic installation.
 2. **A standalone Control Utility (`rinstaller-agent`)** — installed alongside your app for GitHub Releases incremental delta updates, SHA-256 integrity verification & repair, local snapshot rollback, and clean uninstall.
 
+<div align="center">
+  <img src="docs/screenshots/01.%20welcome-screen.png" alt="rInstaller Welcome Screen on Windows 11" width="820" />
+  <br />
+  <sub>Live Windows 11 run — <a href="docs/screenshots.html">View all Installer &amp; Control Utility screenshots →</a></sub>
+</div>
+
 ---
 
 ## Key Features
