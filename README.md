@@ -61,6 +61,21 @@
 
 ---
 
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Core Language** | Rust (2024 Edition) |
+| **Desktop GUI** | [`iced`](https://iced.rs/) `0.13` (`wgpu` + `tiny-skia` software fallback, SVG & PNG icons) |
+| **Compression & Container** | `zstd` (per-file chunked `.rpkg` + `RINST01` `.rdat` receipt) |
+| **Cryptography** | `sha2` (SHA-256 verification), `ed25519-dalek` (release manifest signing) |
+| **HTTP & Incremental Updates** | `ureq` (parallel HTTP `Range` downloads & HTTPS feedback) |
+| **CLI & Serialization** | `clap` v4, `serde`, `serde_json`, `toml`, `semver` |
+| **OS Integration** | Windows (`reg`, PowerShell `.lnk`/UAC/FolderBrowserDialog) & Linux (XDG `.desktop`, `zenity`/`kdialog`, `pkexec`) |
+| **CI/CD & Docs** | GitHub Actions (`ci.yml`, `release.yml`, `pages.yml`, composite `action.yml`), Google Stitch (UI design) |
+
+---
+
 ## Quick Start
 
 ### 1. Build the Toolchain
