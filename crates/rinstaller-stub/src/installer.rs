@@ -348,6 +348,10 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
         if target.exists() {
             let _ = fs::remove_file(&target);
         }
+        let old_sibling = target.with_extension("old");
+        if old_sibling.exists() {
+            let _ = fs::remove_file(&old_sibling);
+        }
         let mut cur = target.parent();
         while let Some(dir) = cur {
             if dir == install_dir {
@@ -375,6 +379,10 @@ pub fn uninstall(install_dir: &Path, ui: &dyn UiBackend) -> Result<(), Box<dyn s
     }
 
     let agent_exe = install_dir.join(agent_binary_name());
+    let agent_old = agent_exe.with_extension("old");
+    if agent_old.exists() {
+        let _ = fs::remove_file(&agent_old);
+    }
     remove_install_dir(install_dir, &agent_exe)?;
 
     ui.on_stage(UiStage::Complete, "");

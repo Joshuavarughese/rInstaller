@@ -318,34 +318,43 @@ pub fn unregister_app(artifacts: &RegistrationArtifacts, scope: InstallScope) ->
 }
 
 /// Replaces a potentially running Windows executable by renaming the old file to `.old`
-/// before moving the replacement into place.
+/// before moving the replacement into place, then immediately removing `.old` if unlocked.
 pub fn replace_locked_binary(target: &Path, replacement: &Path) -> Result<()> {
+    let mut backup_path: Option<PathBuf> = None;
     if target.exists() {
         let backup = target.with_extension("old");
         if backup.exists() {
             let _ = std::fs::remove_file(&backup);
         }
         std::fs::rename(target, &backup)?;
+        backup_path = Some(backup);
     }
     if let Some(parent) = target.parent() {
         std::fs::create_dir_all(parent)?;
     }
     std::fs::rename(replacement, target)?;
+    if let Some(backup) = backup_path {
+        let _ = std::fs::remove_file(backup);
+    }
     Ok(())
 }
 
-/// Spawns a detached `cmd` process that waits briefly for the uninstaller to exit,
-/// deletes only the uninstaller executable, and removes `.rinstaller` and `install_dir`
-/// **only if they are empty** (never wiping user data).
+/// Spawns a detached `cmd` process that waits for the uninstaller to exit (retrying up to ~60s),
+/// deletes only the uninstaller executable (and any `.old` copy), and removes `.rinstaller` and
+/// `install_dir` **only if they are empty** (never wiping user data).
 pub fn schedule_self_delete(agent_exe: &Path, install_dir: &Path) -> Result<()> {
     let exe_str = agent_exe.to_string_lossy().replace('"', "");
+    let old_str = agent_exe
+        .with_extension("old")
+        .to_string_lossy()
+        .replace('"', "");
     let rinst_dir = install_dir
         .join(".rinstaller")
         .to_string_lossy()
         .replace('"', "");
     let dir_str = install_dir.to_string_lossy().replace('"', "");
     let cmd_arg = format!(
-        "timeout /t 2 /nobreak > nul & del /f /q \"{exe_str}\" 2>nul & rmdir \"{rinst_dir}\" 2>nul & rmdir \"{dir_str}\" 2>nul"
+        "for /L %i in (1,1,30) do (del /f /q \"{old_str}\" 2>nul & del /f /q \"{exe_str}\" 2>nul & if not exist \"{exe_str}\" (rmdir \"{rinst_dir}\" 2>nul & rmdir \"{dir_str}\" 2>nul & exit /b 0) & timeout /t 2 /nobreak > nul)"
     );
     let mut cmd = Command::new("cmd");
     cmd.args(["/C", &cmd_arg]);
