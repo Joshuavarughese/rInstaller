@@ -4,441 +4,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>rInstaller Documentation — Cross-Platform Installer &amp; Updater Framework</title>
-  <style>
-    :root {
-      --bg-canvas: #0D0E12;
-      --bg-base: #15171E;
-      --bg-surface: #1D202A;
-      --bg-elevated: #252936;
-      --border: #2B3040;
-      --text-primary: #F4F5F7;
-      --text-secondary: #A1A7B8;
-      --text-muted: #6C7388;
-      --accent-yellow: #F4C430;
-      --accent-blue: #3B82F6;
-      --accent-mint: #34D399;
-      --accent-coral: #F87171;
-      --accent-periwinkle: #818CF8;
-      --text-on-light: #121318;
-      --radius-md: 12px;
-      --radius-xl: 20px;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      --font-display: "Barlow Condensed", "Inter", system-ui, sans-serif;
-      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      margin: 0;
-      background: var(--bg-canvas);
-      color: var(--text-primary);
-      font-family: var(--font-sans);
-      line-height: 1.65;
-      display: flex;
-      min-height: 100vh;
-    }
-
-    /* Sidebar */
-    aside {
-      width: 270px;
-      flex-shrink: 0;
-      background: var(--bg-base);
-      border-right: 1px solid var(--border);
-      padding: 24px 18px;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      overflow-y: auto;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 24px;
-    }
-
-    .brand img {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-    }
-
-    .brand-title {
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      line-height: 1.1;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-    }
-
-    .nav-group {
-      margin-bottom: 18px;
-    }
-
-    .nav-label {
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-      padding: 0 10px 6px;
-    }
-
-    .nav-link {
-      display: block;
-      padding: 8px 12px;
-      border-radius: 999px;
-      color: var(--text-secondary);
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: 500;
-      transition: background 0.15s, color 0.15s;
-    }
-
-    .nav-link:hover {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-    }
-
-    /* Main content */
-    main {
-      flex: 1;
-      max-width: 980px;
-      margin: 0 auto;
-      padding: 40px 36px 80px;
-    }
-
-    section {
-      margin-bottom: 52px;
-      scroll-margin-top: 24px;
-    }
-
-    h1,
-    h2,
-    h3 {
-      font-family: var(--font-display);
-      letter-spacing: 0.02em;
-      margin-top: 0;
-    }
-
-    h1 {
-      font-size: 38px;
-      line-height: 1.1;
-      margin-bottom: 12px;
-    }
-
-    h2 {
-      font-size: 26px;
-      margin-bottom: 14px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    h3 {
-      font-size: 19px;
-      margin: 22px 0 8px;
-      color: var(--accent-yellow);
-    }
-
-    p {
-      color: var(--text-secondary);
-      margin: 0 0 14px;
-    }
-
-    ul,
-    ol {
-      color: var(--text-secondary);
-      padding-left: 22px;
-    }
-
-    li {
-      margin-bottom: 6px;
-    }
-
-    code {
-      font-family: var(--font-mono);
-      font-size: 0.88em;
-      background: var(--bg-surface);
-      padding: 2px 6px;
-      border-radius: 6px;
-      color: var(--text-primary);
-    }
-
-    /* Hero & Callouts */
-    .hero {
-      background: var(--accent-yellow);
-      color: var(--text-on-light);
-      border-radius: var(--radius-xl);
-      padding: 28px 30px;
-      margin-bottom: 36px;
-    }
-
-    .hero p {
-      color: #22242C;
-      margin-bottom: 14px;
-    }
-
-    .pill {
-      display: inline-block;
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-      text-transform: uppercase;
-      background: var(--bg-base);
-      color: var(--accent-yellow);
-      margin-bottom: 10px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 2px 9px;
-      border-radius: 999px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 600;
-    }
-
-    .badge-mint {
-      background: var(--accent-mint);
-      color: var(--text-on-light);
-    }
-
-    .badge-blue {
-      background: var(--accent-blue);
-      color: #fff;
-    }
-
-    .badge-coral {
-      background: var(--accent-coral);
-      color: var(--text-on-light);
-    }
-
-    .callout {
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      border-left: 4px solid var(--accent-blue);
-      border-radius: var(--radius-md);
-      padding: 14px 18px;
-      margin: 16px 0;
-    }
-
-    .callout.warn {
-      border-left-color: var(--accent-yellow);
-    }
-
-    .callout strong {
-      color: var(--text-primary);
-    }
-
-    /* Cards & Grid */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 16px;
-      margin: 16px 0;
-    }
-
-    .card {
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-    }
-
-    .card h4 {
-      margin: 0 0 8px;
-      font-size: 15px;
-      color: var(--text-primary);
-    }
-
-    /* Code blocks */
-    .code-wrap {
-      position: relative;
-      margin: 12px 0 18px;
-    }
-
-    pre {
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 16px 18px;
-      overflow-x: auto;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: #E2E8F0;
-      margin: 0;
-    }
-
-    .copy-btn {
-      position: absolute;
-      top: 10px;
-      right: 10px;
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-family: var(--font-mono);
-      cursor: pointer;
-    }
-
-    .copy-btn:hover {
-      background: var(--bg-elevated);
-      color: var(--text-primary);
-    }
-
-    /* Tables */
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 14px 0 22px;
-      background: var(--bg-base);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      overflow: hidden;
-      font-size: 13.5px;
-    }
-
-    th,
-    td {
-      text-align: left;
-      padding: 10px 14px;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    td {
-      color: var(--text-secondary);
-    }
-
-    /* Language Tabs */
-    .tabs {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin: 14px 0 10px;
-    }
-
-    .tab-btn {
-      background: var(--bg-surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12.5px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--accent-yellow);
-      color: var(--text-on-light);
-      border-color: var(--accent-yellow);
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    @media (max-width: 860px) {
-      body {
-        flex-direction: column;
-      }
-
-      aside {
-        width: 100%;
-        height: auto;
-        position: static;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-
-      main {
-        padding: 24px 18px 60px;
-      }
-    }
-  </style>
+  <title>rInstaller Documentation — Step-by-Step Guide</title>
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 
 <body>
 
   <aside>
-    <div class="brand">
-      <img src="logo.png" alt="rInstaller Logo" />
+    <a class="brand" href="index.html">
+      <img src="assets/logo.png" alt="rInstaller Logo" />
       <div>
         <div class="brand-title">rInstaller</div>
         <div class="brand-sub">Framework Docs v0.1</div>
       </div>
+    </a>
+
+    <div class="nav-group">
+      <div class="nav-label">Documentation Pages</div>
+      <a class="nav-link active" href="index.html">Overview &amp; Guide</a>
+      <a class="nav-link" href="pages/toml-reference.html">rinstaller.toml Reference</a>
+      <a class="nav-link" href="pages/examples.html">Examples &amp; Recipes</a>
+      <a class="nav-link" href="pages/screenshots.html">Screenshots Gallery ↗</a>
     </div>
 
     <div class="nav-group">
-      <div class="nav-label">Getting Started</div>
+      <div class="nav-label">On This Page</div>
       <a class="nav-link" href="#overview">Overview &amp; Status</a>
       <a class="nav-link" href="#architecture">Architecture</a>
       <a class="nav-link" href="#pipeline">7-Step Build Pipeline</a>
-      <a class="nav-link" href="screenshots.html">Screenshots Gallery ↗</a>
-    </div>
-
-    <div class="nav-group">
-      <div class="nav-label">Step-by-Step Setup</div>
-      <a class="nav-link" href="#step-build">1. Build Toolchain</a>
-      <a class="nav-link" href="#step-manifest">2. Configure rinstaller.toml</a>
-      <a class="nav-link" href="#step-sign">3. Ed25519 Signing</a>
-      <a class="nav-link" href="#step-package">4. Package &amp; Scripts</a>
-    </div>
-
-    <div class="nav-group">
-      <div class="nav-label">Languages &amp; Guides</div>
-      <a class="nav-link" href="#languages">Language Examples</a>
-      <a class="nav-link" href="#toml-ref">TOML Reference</a>
-      <a class="nav-lThere are **7 steps** in the build pipeline from `rinstaller.toml` creation to the final `-setup(.exe)` executable (as implemented in `rpack build` in [crates/rinstaller-packer/src/main.rs](file:///Users/joshuavarughese/Development/rInstaller/crates/rinstaller-packer/src/main.rs)):
-
-1. **Create & Validate `rinstaller.toml`**:
-   - Generate or edit `rinstaller.toml` (via `rpack init` or the GUI Setup Configurator) and validate all fields and relative paths (`AppManifest::from_file`).
-2. **Parse Legal & Changelog Markdown**:
-   - Read `terms_file` and `privacy_file` (computing their SHA-256 hashes and splitting `##` sections), and parse `changelog_file` for `[app].version` release notes.
-3. **Walk `source_dir` & Classify Files**:
-   - Scan `source_dir`, normalize relative paths, detect executable flags, and classify every file as `Binary`, `Library` (`.dll`/`.so`/`.dylib` or `lib_dirs`), or `Resource`.
-4. **Add Control Utility & Embedded Manifest**:
-   - Include `rinstaller-control` in the package root as `rinstaller-agent(.exe)` and embed the serialized `AppManifest` at `.rinstaller/app-manifest.json`.
-5. **Build `.rpkg` Archive (`build_rpkg`)**:
-   - Compress each file individually with Zstd, record each chunk's byte offset, compressed size, and SHA-256 hash, and write `<App>-<ver>-<target>.rpkg`.
-6. **Assemble Self-Extracting Installer (`-setup(.exe)`)**:
-   - *(Windows targets)* Inject `--icon` / `package.setup_icon` / default `assets/rInstaller_Logo.ico` into a copy of `rinstaller-stub.exe` via `pe_icon::inject_ico_into_pe`.
-   - Concatenate `<stub>` + `<.rpkg>` + 32-byte `SfxFooter` (`assemble_sfx`) to produce `<App>-<ver>-<target>-setup(.exe)`.
-7. **Sign & Emit `rinstaller-release.json`**:
-   - Write `rinstaller-release.json` with target bundle metadata and optional Ed25519 signature (`--signing-key` or `RINSTALLER_SIGNING_KEY`).ink" href="#ci-cd">GitHub Releases CI/CD</a>
+      <a class="nav-link" href="#step-1">1. Build Toolchain</a>
+      <a class="nav-link" href="#step-2">2. Prepare Output Folder</a>
+      <a class="nav-link" href="#step-3">3. Configure rinstaller.toml</a>
+      <a class="nav-link" href="#step-4">4. Legal &amp; Changelog</a>
+      <a class="nav-link" href="#step-5">5. Ed25519 Signing Keys</a>
+      <a class="nav-link" href="#step-6">6. Package Installer</a>
+      <a class="nav-link" href="#step-7">7. Test &amp; Publish</a>
       <a class="nav-link" href="#runtime-layout">Installed Layout &amp; CLI</a>
       <a class="nav-link" href="#security">Security Model</a>
     </div>
@@ -452,13 +52,18 @@
         Cross-platform, cross-language application packaging, self-extracting GUI/CLI installer,
         Control Utility, and GitHub Releases byte-range incremental updater written in Rust.
       </p>
-      <h1>DO NOT FOLLOW THIS, NOT VERIFIED OR TESTED DOC, IS A DRAFT</h1>
+      <div class="hero-actions">
+        <a class="hero-btn" href="#step-1">Start Step-by-Step Guide →</a>
+        <a class="hero-btn secondary" href="pages/toml-reference.html">rinstaller.toml Reference</a>
+        <a class="hero-btn secondary" href="pages/examples.html">Examples &amp; Recipes</a>
+        <a class="hero-btn secondary" href="pages/screenshots.html">Screenshots</a>
+      </div>
     </div>
 
     <div class="callout warn">
-      <strong>Development Status:</strong> <code>rInstaller</code> is currently in active development and has
-      so far only been tested with <strong>compiled-language binaries</strong> (such as Rust, C/C++, and Go).
-      Bundling interpreted runtimes (Python, Node.js) is documented below as planned/experimental.
+      <strong>Development Status:</strong> <code>rInstaller</code> is in active development (<code>v0.1.0</code>) and
+      has so far been tested with <strong>compiled-language binaries</strong> (such as Rust, C/C++, and Go) on Windows 11
+      and Linux. Bundling interpreted runtimes (Python, Node.js) is documented as experimental.
     </div>
 
     <!-- Architecture -->
@@ -473,14 +78,16 @@
           <p>
             Combined with your <code>.rpkg</code> archive into
             <code>&lt;App&gt;-&lt;ver&gt;-&lt;target&gt;-setup(.exe)</code>.
-            Guides users through Welcome, Terms &amp; Privacy gates, Scope &amp; Folder selection, and extraction.
+            Guides users through Welcome, Terms &amp; Privacy gates, Scope &amp; Folder selection, cancellation-safe
+            extraction, and OS registration.
           </p>
         </div>
         <div class="card">
           <h4>2. Control Utility (<code>rinstaller-control</code>)</h4>
           <p>
             Packed inside <code>.rpkg</code> as <code>rinstaller-agent(.exe)</code> in the app root folder.
-            Handles incremental delta updates, SHA-256 integrity repair, rollback snapshots, and safe uninstall.
+            Handles GitHub Releases byte-range delta updates, SHA-256 integrity repair, rollback snapshots, and
+            receipt-scoped uninstall.
           </p>
         </div>
         <div class="card">
@@ -494,9 +101,9 @@
         <div class="card">
           <h4>4. Core &amp; Platform Crates</h4>
           <p>
-            <code>rinstaller-core</code> handles manifests, <code>RPKG</code>, crypto, diffs, and encoded
-            <code>RINST01</code> receipts. <code>rinstaller-platform</code> handles Windows Registry/UAC and Linux
-            XDG/<code>pkexec</code>.
+            <code>rinstaller-core</code> handles manifests, <code>RPKG</code>, Ed25519/SHA-256 crypto, diffs, and
+            Zstd-compressed <code>RINST01</code> receipts. <code>rinstaller-platform</code> handles Windows Registry/UAC
+            and Linux XDG/<code>pkexec</code>.
           </p>
         </div>
       </div>
@@ -504,51 +111,93 @@
 
     <!-- 7-Step Pipeline -->
     <section id="pipeline">
-      <h2>7-Step Build Pipeline</h2>
+      <h2>How the 7-Step Build Pipeline Works</h2>
+      <p>When you run <code>rpack build</code>, the packager executes these 7 stages automatically:</p>
       <ol>
         <li><strong>Create &amp; Validate <code>rinstaller.toml</code></strong> — Validates required metadata and
           rejects unsafe paths (<code>..</code>, absolute paths, drive prefixes).</li>
-        <li><strong>Parse Legal &amp; Changelog Markdown</strong> — Hashes <code>TERMS.md</code> /
-          <code>PRIVACY.md</code> and extracts version notes from <code>CHANGELOG.md</code>.</li>
-        <li><strong>Walk <code>source_dir</code> &amp; Classify Files</strong> — Labels each file as
+        <li><strong>Parse Legal &amp; Changelog Markdown</strong> — SHA-256 hashes <code>TERMS.md</code> /
+          <code>PRIVACY.md</code> and extracts release notes for <code>[app].version</code> from
+          <code>CHANGELOG.md</code>.</li>
+        <li><strong>Walk <code>source_dir</code> &amp; Classify Files</strong> — Labels every file as
           <code>Binary</code>, <code>Library</code> (<code>.dll</code>/<code>.so</code>/<code>.dylib</code> or
           <code>lib_dirs</code>), or <code>Resource</code>.</li>
-        <li><strong>Add Control Utility &amp; Embedded Manifest</strong> — Packs <code>rinstaller-agent(.exe)</code> and
-          <code>.rinstaller/app-manifest.json</code> into the payload.</li>
+        <li><strong>Add Control Utility &amp; Embedded Manifest</strong> — Packs <code>rinstaller-agent(.exe)</code>
+          in the app root and embeds <code>.rinstaller/app-manifest.json</code>.</li>
         <li><strong>Build <code>.rpkg</code> Archive</strong> — Compresses each file individually with Zstd and records
-          byte offsets + SHA-256 hashes.</li>
-        <li><strong>Assemble SFX Installer</strong> — Injects Windows PE <code>.ico</code> (if targeting Windows) and
-          appends <code>.rpkg</code> + 32-byte <code>SfxFooter</code> to <code>rinstaller-stub</code>.</li>
+          byte offsets, sizes, and SHA-256 hashes.</li>
+        <li><strong>Assemble SFX Installer</strong> — Injects Windows PE <code>.ico</code> (when targeting Windows)
+          and appends <code>.rpkg</code> + 32-byte <code>SfxFooter</code> to <code>rinstaller-stub</code>.</li>
         <li><strong>Sign &amp; Emit <code>rinstaller-release.json</code></strong> — Signs the canonical release manifest
-          with Ed25519 (recommended) and writes the update index.</li>
+          with Ed25519 (recommended) and writes the GitHub Releases update index.</li>
       </ol>
     </section>
 
-    <!-- Step 1: Build Toolchain -->
-    <section id="step-build">
-      <h2>1. Build the rInstaller Toolchain</h2>
-      <p>Build <code>rpack</code>, <code>rinstaller-stub</code>, and <code>rinstaller-control</code> once (or download
-        prebuilt binaries from GitHub Releases):</p>
+    <!-- Step 1 -->
+    <section id="step-1">
+      <h2>Step 1: Build or Download the rInstaller Toolchain</h2>
+      <p>
+        You need three binaries: <code>rpack</code> (packager CLI), <code>rinstaller-stub</code> (installer GUI/CLI),
+        and <code>rinstaller-control</code> (Control Utility GUI/CLI). Either download prebuilt binaries from
+        <a href="https://github.com/joshuavarughese/rInstaller/releases">GitHub Releases</a> or build from source:
+      </p>
+
+      <h3>Linux System Dependencies (Required for GUI builds)</h3>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-        <pre># Build on Linux / macOS / Windows
+        <pre>sudo apt-get update
+sudo apt-get install -y pkg-config libxkbcommon-dev libwayland-dev libx11-dev libxcb1-dev</pre>
+      </div>
+
+      <h3>Build with Cargo or Make</h3>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># Windows / Linux / macOS
 cargo build --release -p rinstaller-packer
 cargo build --release -p rinstaller-stub -p rinstaller-control --features gui
 
-# Or on Linux / macOS with Make:
+# Or on Linux / macOS using the Makefile:
 make build</pre>
       </div>
     </section>
 
-    <!-- Step 2: Manifest -->
-    <section id="step-manifest">
-      <h2>2. Initialize &amp; Configure <code>rinstaller.toml</code></h2>
+    <!-- Step 2 -->
+    <section id="step-2">
+      <h2>Step 2: Prepare Your Application Output Folder</h2>
+      <p>
+        Compile your application in release mode and place everything you want installed into a staging directory (for
+        example <code>./dist</code>). Every file inside <code>source_dir</code> is archived preserving its relative
+        path:
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>dist/
+├── myapp(.exe)            # Main executable (set as [package].entrypoint)
+├── lib/                   # Optional shared libraries (.dll / .so / .dylib)
+│   └── myengine.dll
+└── assets/
+    └── icon.png           # Optional PNG/SVG app icon (used in GUI &amp; shortcuts)</pre>
+      </div>
+      <div class="callout tip">
+        <strong>Root-level libraries:</strong> If your <code>.dll</code>, <code>.so</code>, or <code>.dylib</code>
+        files sit in the root of <code>dist/</code> instead of a subfolder, set <code>lib_dirs = []</code>. They are
+        still automatically classified as <code>Library</code> by extension.
+      </div>
+    </section>
+
+    <!-- Step 3 -->
+    <section id="step-3">
+      <h2>Step 3: Initialize &amp; Configure <code>rinstaller.toml</code></h2>
+      <p>Run <code>rpack init</code> in your project root to generate a starter <code>rinstaller.toml</code>:</p>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         <pre>./target/release/rpack init</pre>
       </div>
-      <p>Edit the generated <code>rinstaller.toml</code> to point <code>source_dir</code> at your app's compiled output
-        folder:</p>
+      <p>
+        Edit <code>rinstaller.toml</code> with your app metadata, entrypoint, update repo, channels, and optional
+        highlights. See the <a href="pages/toml-reference.html">complete <code>rinstaller.toml</code> Reference</a> for
+        every field, or <a href="pages/examples.html">Examples &amp; Recipes</a> for language-specific setups.
+      </p>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         <pre>[app]
@@ -577,211 +226,107 @@ create_menu_shortcut = true
 [updater]
 provider = "github"
 repo = "owner/repo"
-channels = ["stable"]                # Only configured channels appear in the UI
+channels = ["stable"]
 # public_key = "&lt;hex-ed25519-public-key&gt;"
-# changelog_file = "CHANGELOG.md"
-
-[[highlights]]
-category = "Performance"
-badge = "Fast"
-title = "Byte-Range Delta Updates"
-description = "Unchanged libraries and assets are skipped automatically."
-meta_tag = "Updater"
-
-[uninstall_feedback]
-enabled = true
-reasons = ["Switching to another tool", "Performance or stability", "Temporary or test install"]
-# submit_url = "https://example.com/feedback"   # HTTPS-only webhook or Google Form</pre>
+# changelog_file = "CHANGELOG.md"</pre>
       </div>
     </section>
 
-    <!-- Step 3: Signing -->
-    <section id="step-sign">
-      <h2>3. Generate Ed25519 Signing Keys (Recommended)</h2>
+    <!-- Step 4 -->
+    <section id="step-4">
+      <h2>Step 4: Add Legal &amp; Changelog Markdown (Optional)</h2>
+      <p>
+        If you enable <code>[legal].require_acceptance = true</code> or <code>[updater].changelog_file</code>, use
+        <code>## Section Title</code> headings in <code>TERMS.md</code> / <code>PRIVACY.md</code> and Keep-a-Changelog
+        headings (<code>## [1.0.0]</code>) in <code>CHANGELOG.md</code>:
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># CHANGELOG.md
+## [1.0.0] - 2027-01-01
+### Added
+- Initial release packaged with rInstaller.</pre>
+      </div>
+      <p>See <a href="pages/examples.html#legal-changelog">Examples: Legal &amp; Changelog Markdown</a> for full templates.</p>
+    </section>
+
+    <!-- Step 5 -->
+    <section id="step-5">
+      <h2>Step 5: Generate Ed25519 Signing Keys (Recommended)</h2>
+      <p>
+        Signing ensures that the Control Utility verifies every <code>rinstaller-release.json</code> update manifest
+        before downloading chunks:
+      </p>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         <pre>./target/release/rpack keygen</pre>
       </div>
       <ul>
-        <li>Put the <strong>Public Key</strong> in <code>[updater].public_key</code> inside
+        <li>Copy the <strong>Public Key</strong> into <code>[updater].public_key</code> in
           <code>rinstaller.toml</code>.</li>
-        <li>Store the <strong>Private Key</strong> securely (e.g. GitHub Actions secret
-          <code>RINSTALLER_SIGNING_KEY</code>) — never commit it.</li>
+        <li>Store the <strong>Private Key</strong> securely (for example as GitHub Actions secret
+          <code>RINSTALLER_SIGNING_KEY</code>) — never commit it to Git.</li>
       </ul>
     </section>
 
-    <!-- Step 4: Package -->
-    <section id="step-package">
-      <h2>4. Package Your Application</h2>
+    <!-- Step 6 -->
+    <section id="step-6">
+      <h2>Step 6: Package the Installer Locally</h2>
+      <p>
+        Use the helper scripts (which auto-locate or build the binaries) or invoke <code>rpack build</code> directly:
+      </p>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
         <pre># Linux / macOS
 ./scripts/package.sh path/to/rinstaller.toml dist-rinstaller
 
 # Windows (bypasses PowerShell Restricted execution policy)
-.\scripts\package.cmd -Manifest path\to\rinstaller.toml -OutDir dist-rinstaller</pre>
+.\scripts\package.cmd -Manifest path\to\rinstaller.toml -OutDir dist-rinstaller
+
+# Or invoke rpack directly:
+RINSTALLER_SIGNING_KEY="&lt;hex-private-key&gt;" \
+  ./target/release/rpack build \
+    --manifest path/to/rinstaller.toml \
+    --stub target/release/rinstaller-stub \
+    --control target/release/rinstaller-control \
+    --out-dir dist-rinstaller</pre>
       </div>
+      <p>This outputs three release artifacts in <code>dist-rinstaller/</code>:</p>
+      <ul>
+        <li><code>&lt;App&gt;-&lt;ver&gt;-&lt;target&gt;-setup(.exe)</code> — Self-extracting Installer</li>
+        <li><code>&lt;App&gt;-&lt;ver&gt;-&lt;target&gt;.rpkg</code> — Zstd-chunked archive for byte-range updates</li>
+        <li><code>rinstaller-release.json</code> — Signed release manifest</li>
+      </ul>
     </section>
 
-    <!-- Multi-Language Examples -->
-    <section id="languages">
-      <h2>Multi-Language Packaging Examples</h2>
-      <p>Select your language or framework to see how to prepare <code>source_dir</code> before running
-        <code>rpack build</code>:</p>
-
-      <div class="tabs">
-        <button class="tab-btn active" onclick="showTab('rust', this)">Rust</button>
-        <button class="tab-btn" onclick="showTab('cpp', this)">C++ / Qt6</button>
-        <button class="tab-btn" onclick="showTab('go', this)">Go</button>
-        <button class="tab-btn" onclick="showTab('python', this)">Python (Experimental)</button>
-        <button class="tab-btn" onclick="showTab('node', this)">Node.js (Experimental)</button>
-      </div>
-
-      <div id="tab-rust" class="tab-panel active">
-        <pre># 1. Build release binary
-cargo build --release
-mkdir -p dist
-cp target/release/myapp dist/
-
-# 2. Configure rinstaller.toml:
-# source_dir = "./dist", entrypoint = "myapp", lib_dirs = []</pre>
-      </div>
-
-      <div id="tab-cpp" class="tab-panel">
-        <pre># 1. Build CMake/Qt6 project and deploy shared libraries into ./dist
-cmake --build build --config Release
-# Windows: windeployqt.exe build/Release/myapp.exe --dir dist
-# Linux:   copy myapp + Qt .so libraries into dist/lib/
-
-# 2. Configure rinstaller.toml:
-# source_dir = "./dist", entrypoint = "myapp.exe" (or "myapp"), lib_dirs = ["lib"]</pre>
-      </div>
-
-      <div id="tab-go" class="tab-panel">
-        <pre># 1. Build Go binary
-go build -o dist/myapp ./cmd/myapp
-
-# 2. Configure rinstaller.toml:
-# source_dir = "./dist", entrypoint = "myapp", lib_dirs = []</pre>
-      </div>
-
-      <div id="tab-python" class="tab-panel">
-        <pre># Bundle a pinned standalone Python runtime + site-packages inside ./dist
-# so end users don't need Python pre-installed:
-dist/
-├── myapp              # Small launcher shim calling runtime/python app/main.py
-├── runtime/           # Pinned Python interpreter (classified as Library)
-├── site-packages/     # Dependencies (classified as Library, skipped on updates)
-└── app/
-    └── main.py        # Your Python code</pre>
-      </div>
-
-      <div id="tab-node" class="tab-panel">
-        <pre># Bundle portable node(.exe) + node_modules + src inside ./dist:
-dist/
-├── myapp              # Launcher calling runtime/node app/index.js
-├── runtime/           # Portable Node.js binary
-├── node_modules/      # Dependencies (skipped during delta updates if unchanged)
-└── app/
-    └── index.js</pre>
-      </div>
-    </section>
-
-    <!-- TOML Reference Summary -->
-    <section id="toml-ref">
-      <h2><code>rinstaller.toml</code> Section Summary</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Section</th>
-            <th>Purpose</th>
-            <th>Key Fields</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>[app]</code></td>
-            <td>Identity &amp; metadata</td>
-            <td><code>id</code>, <code>name</code>, <code>version</code>, <code>publisher</code>, <code>license</code>,
-              <code>homepage</code>, <code>release_channel</code></td>
-          </tr>
-          <tr>
-            <td><code>[package]</code></td>
-            <td>Files, entrypoint &amp; icons</td>
-            <td><code>source_dir</code>, <code>entrypoint</code>, <code>icon</code>, <code>setup_icon</code>,
-              <code>lib_dirs</code>, <code>compression_level</code></td>
-          </tr>
-          <tr>
-            <td><code>[install]</code></td>
-            <td>Defaults &amp; OS integration</td>
-            <td><code>default_scope</code>, <code>add_to_path</code>, <code>create_desktop_shortcut</code>,
-              <code>create_menu_shortcut</code></td>
-          </tr>
-          <tr>
-            <td><code>[updater]</code></td>
-            <td>GitHub Releases &amp; Ed25519</td>
-            <td><code>provider</code>, <code>repo</code>, <code>channels</code>, <code>public_key</code>,
-              <code>changelog_file</code></td>
-          </tr>
-          <tr>
-            <td><code>[legal]</code></td>
-            <td>Terms &amp; Privacy gates</td>
-            <td><code>require_acceptance</code>, <code>terms_file</code>, <code>terms_effective_date</code>,
-              <code>privacy_file</code>, <code>privacy_contact</code></td>
-          </tr>
-          <tr>
-            <td><code>[[highlights]]</code></td>
-            <td>Feature Carousel cards</td>
-            <td><code>category</code>, <code>badge</code>, <code>title</code>, <code>description</code>,
-              <code>meta_tag</code></td>
-          </tr>
-          <tr>
-            <td><code>[uninstall_feedback]</code></td>
-            <td>Optional exit survey</td>
-            <td><code>enabled</code>, <code>reasons</code>, <code>submit_url</code> (HTTPS-only webhook / Google Form)
-            </td>
-          </tr>
-        </tbody>
-      </table>
-      <p>See <a href="TOML_REFERENCE.md" style="color: var(--accent-yellow);">TOML_REFERENCE.md</a> for every field's
-        type, default, and validation rule.</p>
-    </section>
-
-    <!-- CI/CD -->
-    <section id="ci-cd">
-      <h2>Automated GitHub Releases (Any Repository)</h2>
-      <p>Any repo can package and publish <code>.rpkg</code>, <code>-setup(.exe)</code>, and
-        <code>rinstaller-release.json</code> on every <code>v*</code> tag using the composite GitHub Action:</p>
+    <!-- Step 7 -->
+    <section id="step-7">
+      <h2>Step 7: Test Locally &amp; Publish to GitHub Releases</h2>
+      <p>Before tagging a release, test the generated installer and Control Utility locally:</p>
       <div class="code-wrap">
         <button class="copy-btn" onclick="copyCode(this)">Copy</button>
-        <pre>name: Release
-on:
-  push:
-    tags: ['v*']
-permissions:
-  contents: write
-jobs:
-  package:
-    strategy:
-      matrix:
-        os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build my app
-        run: ./build-my-app.sh
-      - uses: joshuavarughese/rInstaller@main
-        with:
-          manifest: rinstaller.toml
-          signing-key: ${{ secrets.RINSTALLER_SIGNING_KEY }}
-          upload-release: true</pre>
+        <pre># 1. Launch the GUI installer (or run silent CLI install)
+./dist-rinstaller/MyApp-1.0.0-x86_64-unknown-linux-gnu-setup --silent --accept-terms install
+
+# 2. Verify installed files via Control Utility
+~/.local/share/rinstaller/com.example.myapp/rinstaller-agent verify
+
+# 3. Cleanly uninstall
+~/.local/share/rinstaller/com.example.myapp/rinstaller-agent uninstall</pre>
       </div>
+      <p>
+        For automated releases on every <code>v*</code> Git tag, add the
+        <a href="pages/examples.html#ci-cd"><code>joshuavarughese/rInstaller@main</code> GitHub Action</a> to your
+        repository's workflow.
+      </p>
     </section>
 
     <!-- Runtime Layout & CLI -->
     <section id="runtime-layout">
       <h2>Installed Layout &amp; CLI Commands</h2>
-      <pre>&lt;install_dir&gt;/
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>&lt;install_dir&gt;/
 ├── myapp(.exe)
 ├── rinstaller-agent(.exe)           # Standalone Control Utility
 ├── .rinstaller/
@@ -789,6 +334,7 @@ jobs:
 │   ├── app-manifest.json            # Embedded manifest from .rpkg
 │   └── icon.png                     # Fallback icon if package.icon omitted
 └── .rinstaller-rollback/            # Created automatically on incremental updates</pre>
+      </div>
 
       <table>
         <thead>
@@ -801,7 +347,7 @@ jobs:
         <tbody>
           <tr>
             <td><code>-setup(.exe)</code></td>
-            <td><code>--silent --accept-terms install [--system]</code></td>
+            <td><code>--silent --accept-terms install [--system] [--dir &lt;path&gt;]</code></td>
             <td>Unattended installation (User or Machine scope)</td>
           </tr>
           <tr>
@@ -828,33 +374,17 @@ jobs:
           <code>\</code>, drive prefixes (<code>C:</code>), and NUL bytes in all manifests and <code>.rpkg</code>
           entries.</li>
         <li><span class="badge badge-mint">SAFE UNINSTALL</span> Deletes only files recorded in
-          <code>install-receipt.rdat</code> and removes directories only when empty — never wipes user data.</li>
+          <code>install-receipt.rdat</code> and removes directories only when empty — never wipes user data. Cancelling
+          mid-install also cleans up only files copied during that run.</li>
         <li><span class="badge badge-blue">ED25519 + SHA-256</span> Verifies <code>rinstaller-release.json</code>
-          signatures (when <code>public_key</code> is set) and checks every file chunk's SHA-256 before staged swap.
-        </li>
+          signatures (when <code>public_key</code> is set) and checks every file chunk's SHA-256 before staged swap.</li>
         <li><span class="badge badge-coral">CORRUPTION CHECK</span> <code>install-receipt.rdat</code> uses Zstd +
           SHA-256 checksums for corruption detection.</li>
       </ul>
     </section>
   </main>
 
-  <script>
-    function showTab(lang, btn) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-      document.getElementById('tab-' + lang).classList.add('active');
-      btn.classList.add('active');
-    }
-
-    function copyCode(btn) {
-      const pre = btn.nextElementSibling;
-      navigator.clipboard.writeText(pre.textContent).then(() => {
-        const orig = btn.textContent;
-        btn.textContent = 'Copied';
-        setTimeout(() => { btn.textContent = orig; }, 1400);
-      });
-    }
-  </script>
+  <script src="assets/docs.js"></script>
 
 </body>
 

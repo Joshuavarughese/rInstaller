@@ -12,7 +12,7 @@
 [![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](Cargo.toml)
 [![Platforms: Windows & Linux](https://img.shields.io/badge/platforms-Windows%20%7C%20Linux-informational.svg)](docs/PACKAGING.md)
 
-[Documentation Site](https://joshuavarughese.github.io/rInstaller/) • [Screenshots Gallery](https://joshuavarughese.github.io/rInstaller/screenshots.html) • [Packaging Guide](docs/PACKAGING.md) • [`rinstaller.toml` Reference](docs/TOML_REFERENCE.md) • [AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)
+[Documentation Site](https://joshuavarughese.github.io/rInstaller/) • [Screenshots Gallery](https://joshuavarughese.github.io/rInstaller/pages/screenshots.html) • [Packaging Guide](docs/PACKAGING.md) • [`rinstaller.toml` Reference](docs/TOML_REFERENCE.md) • [AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)
 
 </div>
 
@@ -31,7 +31,7 @@
 <div align="center">
   <img src="docs/screenshots/01.%20welcome-screen.png" alt="rInstaller Welcome Screen on Windows 11" width="820" />
   <br />
-  <sub>Live Windows 11 run — <a href="https://joshuavarughese.github.io/rInstaller/screenshots.html">View all Installer &amp; Control Utility screenshots →</a></sub>
+  <sub>Live Windows 11 run — <a href="https://joshuavarughese.github.io/rInstaller/pages/screenshots.html">View all Installer &amp; Control Utility screenshots →</a></sub>
 </div>
 
 ---
@@ -122,7 +122,7 @@ Any repository can automatically package and publish `.rpkg`, `-setup(.exe)`, an
 
 ## Documentation
 
-- **[Documentation Site](https://joshuavarughese.github.io/rInstaller/)** — Interactive HTML documentation & [Screenshots Gallery](https://joshuavarughese.github.io/rInstaller/screenshots.html).
+- **[Documentation Site](https://joshuavarughese.github.io/rInstaller/)** — Interactive HTML documentation & [Screenshots Gallery](https://joshuavarughese.github.io/rInstaller/pages/screenshots.html).
 - **[Packaging Guide](docs/PACKAGING.md)** — Full walkthrough for local packaging, multi-channel releases, Windows/Linux integration, and CI/CD.
 - **[`rinstaller.toml` Reference](docs/TOML_REFERENCE.md)** — Line-by-line documentation of every manifest section (`[app]`, `[package]`, `[install]`, `[updater]`, `[legal]`, `[[highlights]]`, `[uninstall_feedback]`, `[ui]`).
 - **[AI Packaging Skill](skills/rinstaller-packaging/SKILL.md)** — Agent skill for integrating rInstaller into existing repositories.

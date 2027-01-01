@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>rinstaller.toml Reference — rInstaller Documentation</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+
+<body>
+
+  <aside>
+    <a class="brand" href="../index.html">
+      <img src="../assets/logo.png" alt="rInstaller Logo" />
+      <div>
+        <div class="brand-title">rInstaller</div>
+        <div class="brand-sub">Framework Docs v0.1</div>
+      </div>
+    </a>
+
+    <div class="nav-group">
+      <div class="nav-label">Documentation Pages</div>
+      <a class="nav-link" href="../index.html">Overview &amp; Guide</a>
+      <a class="nav-link active" href="toml-reference.html">rinstaller.toml Reference</a>
+      <a class="nav-link" href="examples.html">Examples &amp; Recipes</a>
+      <a class="nav-link" href="screenshots.html">Screenshots Gallery ↗</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Manifest Sections</div>
+      <a class="nav-link" href="#sec-app">1. [app]</a>
+      <a class="nav-link" href="#sec-package">2. [package]</a>
+      <a class="nav-link" href="#sec-install">3. [install]</a>
+      <a class="nav-link" href="#sec-updater">4. [updater]</a>
+      <a class="nav-link" href="#sec-legal">5. [legal]</a>
+      <a class="nav-link" href="#sec-highlights">6. [[highlights]]</a>
+      <a class="nav-link" href="#sec-feedback">7. [uninstall_feedback]</a>
+      <a class="nav-link" href="#sec-ui">8. [ui]</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <span class="pill">Schema Reference • AppManifest</span>
+      <h1><code>rinstaller.toml</code> Reference</h1>
+      <p>
+        Complete, line-by-line reference for every section and field in <code>rinstaller.toml</code>, matching
+        <code>AppManifest</code> in <code>crates/rinstaller-core/src/manifest.rs</code>.
+      </p>
+      <div class="hero-actions">
+        <a class="hero-btn" href="examples.html">View Complete Examples →</a>
+        <a class="hero-btn secondary" href="../index.html">← Back to Step-by-Step Guide</a>
+      </div>
+    </div>
+
+    <!-- 1. [app] -->
+    <section id="sec-app">
+      <h2>1. <code>[app]</code> — Application Identity &amp; Metadata</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[app]
+id = "com.example.myapp"
+name = "MyApp"
+version = "1.0.0"
+publisher = "Example Dev"
+description = "Cross-language application packaged with rInstaller"
+license = "MIT"
+homepage = "https://github.com/owner/repo"
+release_channel = "stable"
+support_url = "https://github.com/owner/repo/issues"</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>id</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Unique reverse-DNS identifier (e.g. <code>com.example.myapp</code>). Used for Linux install folders
+              (<code>~/.local/share/rinstaller/&lt;id&gt;</code> or <code>/opt/&lt;id&gt;</code>), <code>.desktop</code>
+              filenames, and Windows Uninstall Registry key (<code>HKCU\...\Uninstall\&lt;id&gt;</code>).</td>
+          </tr>
+          <tr>
+            <td><code>name</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Human-readable application name shown across Installer &amp; Control Utility headers, Windows
+              <code>DisplayName</code>, shortcuts, and Windows install folder
+              (<code>%LOCALAPPDATA%\Programs\&lt;name&gt;</code>).</td>
+          </tr>
+          <tr>
+            <td><code>version</code></td>
+            <td><code>string</code> (SemVer)</td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Semantic version (<code>MAJOR.MINOR.PATCH</code>, e.g. <code>1.0.0</code> or <code>1.2.0-rc.1</code>).
+              Used by the updater to detect newer GitHub releases and match <code>CHANGELOG.md</code> headings.</td>
+          </tr>
+          <tr>
+            <td><code>publisher</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Author or organization name displayed in Welcome, Package Details, Current Installation, and Windows
+              Add/Remove Programs (<code>Publisher</code>).</td>
+          </tr>
+          <tr>
+            <td><code>description</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Short summary of your application shown in metadata cards.</td>
+          </tr>
+          <tr>
+            <td><code>license</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>SPDX or license name (e.g. <code>MIT</code>, <code>Apache-2.0</code>, <code>Proprietary</code>).</td>
+          </tr>
+          <tr>
+            <td><code>homepage</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Project or product URL displayed on the Install Success footer if <code>[updater].repo</code> is not set,
+              and persisted in the install receipt.</td>
+          </tr>
+          <tr>
+            <td><code>release_channel</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>"stable"</code></td>
+            <td>Default release channel for this build (e.g. <code>"stable"</code>, <code>"beta"</code>,
+              <code>"nightly"</code>). Persisted to <code>install-receipt.rdat</code>.</td>
+          </tr>
+          <tr>
+            <td><code>support_url</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional fallback support/issues URL used if <code>homepage</code> is omitted.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 2. [package] -->
+    <section id="sec-package">
+      <h2>2. <code>[package]</code> — Payload, Entrypoint, Icons &amp; Libraries</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[package]
+source_dir = "./dist"
+entrypoint = "myapp"
+icon = "assets/icon.png"
+setup_icon = "assets/setup.ico"
+lib_dirs = ["lib"]
+compression_level = 6
+build_type = "release"
+min_os_version = "Windows 10 / Linux x86_64"
+process_names = ["myapp", "myapp-worker"]</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>source_dir</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Directory containing compiled binaries, shared libraries, and assets to pack (resolved relative to
+              <code>rinstaller.toml</code>). Every file inside <code>source_dir</code> is archived preserving its
+              relative path.</td>
+          </tr>
+          <tr>
+            <td><code>entrypoint</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Main executable path <strong>relative to <code>source_dir</code></strong> (e.g. <code>"myapp"</code> or
+              <code>"bin/myapp.exe"</code>). Launched by shortcuts, <code>PATH</code> symlinks, and <strong>Launch
+                App</strong>.</td>
+          </tr>
+          <tr>
+            <td><code>icon</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Path to a PNG or SVG icon <strong>relative to <code>source_dir</code></strong>. Rendered in the GUI,
+              Linux <code>.desktop</code> (<code>Icon=</code>), Windows <code>.lnk</code> shortcuts, and Windows
+              <code>DisplayIcon</code>. Defaults to <code>assets/rInstaller_Logo.png</code>.</td>
+          </tr>
+          <tr>
+            <td><code>setup_icon</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Path to a Windows <code>.ico</code> file <strong>relative to <code>rinstaller.toml</code></strong>.
+              Injected by <code>rpack build</code> as the Windows Explorer PE icon on
+              <code>&lt;App&gt;-&lt;ver&gt;-&lt;target&gt;-setup.exe</code>. Defaults to
+              <code>assets/rInstaller_Logo.ico</code>.</td>
+          </tr>
+          <tr>
+            <td><code>lib_dirs</code></td>
+            <td><code>string[]</code></td>
+            <td>No</td>
+            <td><code>[]</code></td>
+            <td>Subdirectories inside <code>source_dir</code> containing shared libraries (e.g. <code>["lib"]</code>).
+              Note: <code>.dll</code>, <code>.so</code>, and <code>.dylib</code> files in the root are automatically
+              classified as <code>Library</code> even when <code>lib_dirs = []</code>. Do <strong>not</strong> set
+              <code>lib_dirs = [""]</code>.</td>
+          </tr>
+          <tr>
+            <td><code>compression_level</code></td>
+            <td><code>i32</code></td>
+            <td>No</td>
+            <td><code>6</code></td>
+            <td>Zstd compression level (<code>1</code> = fastest, <code>22</code> = maximum compression). Each file is
+              compressed as an independent chunk to support HTTP <code>Range</code> delta downloads.</td>
+          </tr>
+          <tr>
+            <td><code>build_type</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>"release"</code></td>
+            <td>Informational build flavor label (e.g. <code>"release"</code>, <code>"debug"</code>).</td>
+          </tr>
+          <tr>
+            <td><code>min_os_version</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional minimum OS requirement string displayed in System Requirements.</td>
+          </tr>
+          <tr>
+            <td><code>process_names</code></td>
+            <td><code>string[]</code></td>
+            <td>No</td>
+            <td><code>[]</code></td>
+            <td>Executable/process names associated with the application.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 3. [install] -->
+    <section id="sec-install">
+      <h2>3. <code>[install]</code> — Scope, Shortcuts, PATH &amp; Rollback</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[install]
+default_scope = "user"
+add_to_path = true
+create_desktop_shortcut = true
+create_menu_shortcut = true
+preserve_user_data_on_uninstall = true
+keep_rollback_snapshot = true</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>default_scope</code></td>
+            <td><code>"user"</code> | <code>"machine"</code></td>
+            <td>No</td>
+            <td><code>"user"</code></td>
+            <td>Default scope in <strong>Install Setup</strong>: <code>"user"</code> (no elevation required) or
+              <code>"machine"</code> (system-wide: <code>C:\Program Files\&lt;name&gt;</code> on Windows,
+              <code>/opt/&lt;id&gt;</code> on Linux; triggers UAC/<code>pkexec</code>).</td>
+          </tr>
+          <tr>
+            <td><code>add_to_path</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>true</code></td>
+            <td>Default checkbox state for adding the executable folder to user/system <code>PATH</code> (Windows) or
+              symlinking into <code>~/.local/bin</code> / <code>/usr/local/bin</code> (Linux).</td>
+          </tr>
+          <tr>
+            <td><code>create_desktop_shortcut</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>true</code></td>
+            <td>Default checkbox state for creating a Desktop shortcut (<code>.lnk</code> on Windows,
+              <code>.desktop</code> on Linux).</td>
+          </tr>
+          <tr>
+            <td><code>create_menu_shortcut</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>true</code></td>
+            <td>Default checkbox state for creating Start Menu (<code>.lnk</code>) or XDG Application Menu
+              (<code>.desktop</code> + <code>-control.desktop</code>) entries.</td>
+          </tr>
+          <tr>
+            <td><code>preserve_user_data_on_uninstall</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>true</code></td>
+            <td>Whether user config/data directories outside the install root are preserved during uninstall.</td>
+          </tr>
+          <tr>
+            <td><code>keep_rollback_snapshot</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>false</code></td>
+            <td>Whether local rollback snapshots should be retained across incremental updates.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 4. [updater] -->
+    <section id="sec-updater">
+      <h2>4. <code>[updater]</code> — GitHub Releases, Channels &amp; Signing</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[updater]
+provider = "github"
+repo = "owner/repo"
+channels = ["stable", "beta"]
+include_prereleases = false
+public_key = "&lt;hex-ed25519-public-key&gt;"
+changelog_file = "CHANGELOG.md"</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>provider</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Update provider. Must be <code>"github"</code> in v1.</td>
+          </tr>
+          <tr>
+            <td><code>repo</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>GitHub repository in <code>"owner/repo"</code> format. Used to fetch
+              <code>rinstaller-release.json</code> and <code>.rpkg</code> byte ranges.</td>
+          </tr>
+          <tr>
+            <td><code>channels</code></td>
+            <td><code>string[]</code></td>
+            <td>No</td>
+            <td><code>["stable"]</code></td>
+            <td>Release channels exposed in the <strong>Control Utility → Updates</strong> page and sidebar channel
+              switcher. Only configured channels appear in the UI.</td>
+          </tr>
+          <tr>
+            <td><code>include_prereleases</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>false</code></td>
+            <td>Whether GitHub pre-release tags are considered when resolving updates.</td>
+          </tr>
+          <tr>
+            <td><code>public_key</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Hex-encoded Ed25519 verifying public key (from <code>rpack keygen</code>). When set, the updater refuses
+              any <code>rinstaller-release.json</code> without a valid signature, and displays its fingerprint
+              (<code>ed25519:xxxx…yyyy</code>).</td>
+          </tr>
+          <tr>
+            <td><code>changelog_file</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Path to a Keep-a-Changelog Markdown file <strong>relative to <code>rinstaller.toml</code></strong>.
+              <code>rpack build</code> parses the section matching <code>[app].version</code> into
+              <code>release_notes</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 5. [legal] -->
+    <section id="sec-legal">
+      <h2>5. <code>[legal]</code> — Terms &amp; Conditions and Privacy Policy</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[legal]
+require_acceptance = true
+terms_file = "TERMS.md"
+terms_effective_date = "Effective January 1, 2027"
+privacy_file = "PRIVACY.md"
+privacy_updated_date = "Last Updated January 1, 2027"
+privacy_contact = "privacy@example.com"</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>require_acceptance</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>false</code></td>
+            <td>When <code>true</code>, enforces <strong>Welcome → Terms &amp; Conditions → Privacy Policy → Install
+                Setup</strong> in the GUI (and requires <code>--accept-terms</code> in CLI mode).</td>
+          </tr>
+          <tr>
+            <td><code>terms_file</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Path to Terms Markdown <strong>relative to <code>rinstaller.toml</code></strong>. Split by
+              <code>## Section Title</code> headings and SHA-256 hashed into <code>install-receipt.rdat</code>.</td>
+          </tr>
+          <tr>
+            <td><code>terms_effective_date</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Subtitle pill shown on the Terms &amp; Conditions screen.</td>
+          </tr>
+          <tr>
+            <td><code>terms_sections</code></td>
+            <td><code>{ title, body }[]</code></td>
+            <td>No</td>
+            <td><code>[]</code></td>
+            <td>Optional inline array of section objects if you prefer writing sections directly in TOML.</td>
+          </tr>
+          <tr>
+            <td><code>privacy_file</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Path to Privacy Policy Markdown <strong>relative to <code>rinstaller.toml</code></strong>. Split by
+              <code>##</code> headings and SHA-256 hashed into <code>install-receipt.rdat</code>.</td>
+          </tr>
+          <tr>
+            <td><code>privacy_updated_date</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Subtitle pill shown on the Privacy Policy screen.</td>
+          </tr>
+          <tr>
+            <td><code>privacy_contact</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Contact email or URL displayed on the Privacy Policy screen.</td>
+          </tr>
+          <tr>
+            <td><code>privacy_sections</code></td>
+            <td><code>{ title, body }[]</code></td>
+            <td>No</td>
+            <td><code>[]</code></td>
+            <td>Optional inline array of section objects if you prefer not to use <code>privacy_file</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 6. [[highlights]] -->
+    <section id="sec-highlights">
+      <h2>6. <code>[[highlights]]</code> — Feature Carousel Cards</h2>
+      <p>
+        <code>[[highlights]]</code> is a TOML <strong>array of tables</strong> (repeat the block for each card). These
+        cards populate the interactive <strong>Feature Carousel</strong> on the Welcome, Install Progress, and Update
+        Progress screens.
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[[highlights]]
+category = "Performance"
+badge = "18% Faster"
+title = "Cold-Start Worker Launch"
+description = "Pre-indexed workspace cache cuts startup memory and opens projects immediately."
+meta_tag = "Core"
+
+[[highlights]]
+category = "Security"
+badge = "Verified"
+title = "Zero-Telemetry Local Storage"
+description = "All project receipts and checksums stay on your local machine."
+meta_tag = "Privacy"</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>category</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Top-left category label on the carousel card (e.g. <code>"Performance"</code>,
+              <code>"Security"</code>).</td>
+          </tr>
+          <tr>
+            <td><code>badge</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional pill badge in the top-right (e.g. <code>"New"</code>, <code>"18% Faster"</code>,
+              <code>"Verified"</code>).</td>
+          </tr>
+          <tr>
+            <td><code>title</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>Bold display heading of the highlight card.</td>
+          </tr>
+          <tr>
+            <td><code>description</code></td>
+            <td><code>string</code></td>
+            <td><strong>Yes</strong></td>
+            <td>—</td>
+            <td>1–2 sentence body copy explaining the feature.</td>
+          </tr>
+          <tr>
+            <td><code>meta_tag</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional footer tag on the card (e.g. <code>"Core"</code>, <code>"Updater"</code>).</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 7. [uninstall_feedback] -->
+    <section id="sec-feedback">
+      <h2>7. <code>[uninstall_feedback]</code> — Uninstall Survey Options</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[uninstall_feedback]
+enabled = true
+reasons = [
+  "Switching to another tool",
+  "Performance or stability",
+  "Disk or memory usage",
+  "Temporary or test install",
+]
+submit_url = "https://example.com/feedback"</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>enabled</code></td>
+            <td><code>bool</code></td>
+            <td>No</td>
+            <td><code>false</code></td>
+            <td>Enables feedback collection in the Uninstall modal and <code>submit_url</code> submission. Set to
+              <code>false</code> (or omit the section) to turn off feedback completely.</td>
+          </tr>
+          <tr>
+            <td><code>reasons</code></td>
+            <td><code>string[]</code></td>
+            <td>No</td>
+            <td><code>[]</code></td>
+            <td>Selectable reason chips shown in the Uninstall modal. If empty, 4 built-in default reasons are used.</td>
+          </tr>
+          <tr>
+            <td><code>submit_url</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional <strong>HTTPS-only</strong> webhook or Google Forms <code>/formResponse</code> endpoint (3s
+              timeout, no PII). Sends JSON (<code>app_id</code>, <code>app_name</code>, <code>version</code>,
+              <code>os</code>, <code>arch</code>, <code>reason</code>, <code>note</code>) or form-encoded
+              <code>POST</code> with <code>{reason}</code>, <code>{note}</code>, <code>{version}</code>,
+              <code>{os}</code> placeholders.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- 8. [ui] -->
+    <section id="sec-ui">
+      <h2>8. <code>[ui]</code> — UI Theme Metadata</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[ui]
+theme = "dark"
+# accent_color = "#F4C430"</pre>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Default</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>theme</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional theme hint (Bold Modular uses <code>"dark"</code>).</td>
+          </tr>
+          <tr>
+            <td><code>accent_color</code></td>
+            <td><code>string</code></td>
+            <td>No</td>
+            <td><code>None</code></td>
+            <td>Optional hex accent color metadata.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="../assets/docs.js"></script>
+
+</body>
+
+</html>

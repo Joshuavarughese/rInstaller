@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Examples &amp; Recipes — rInstaller Documentation</title>
+  <link rel="stylesheet" href="../assets/styles.css" />
+</head>
+
+<body>
+
+  <aside>
+    <a class="brand" href="../index.html">
+      <img src="../assets/logo.png" alt="rInstaller Logo" />
+      <div>
+        <div class="brand-title">rInstaller</div>
+        <div class="brand-sub">Framework Docs v0.1</div>
+      </div>
+    </a>
+
+    <div class="nav-group">
+      <div class="nav-label">Documentation Pages</div>
+      <a class="nav-link" href="../index.html">Overview &amp; Guide</a>
+      <a class="nav-link" href="toml-reference.html">rinstaller.toml Reference</a>
+      <a class="nav-link active" href="examples.html">Examples &amp; Recipes</a>
+      <a class="nav-link" href="screenshots.html">Screenshots Gallery ↗</a>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-label">Recipes</div>
+      <a class="nav-link" href="#compiled">Compiled Apps (Rust, C++, Go)</a>
+      <a class="nav-link" href="#icons">Custom App &amp; Setup Icons</a>
+      <a class="nav-link" href="#legal-changelog">Legal &amp; Changelog Markdown</a>
+      <a class="nav-link" href="#ci-cd">GitHub Releases CI/CD</a>
+      <a class="nav-link" href="#channels">Multi-Channel (stable / beta)</a>
+      <a class="nav-link" href="#feedback">Uninstall Feedback (Forms/Webhook)</a>
+      <a class="nav-link" href="#silent-cli">Silent CLI &amp; Agent Automation</a>
+      <a class="nav-link" href="#interpreted">Python / Node.js (Experimental)</a>
+    </div>
+  </aside>
+
+  <main>
+    <div class="hero">
+      <span class="pill">Copy-Paste Recipes</span>
+      <h1>Examples &amp; Packaging Recipes</h1>
+      <p>
+        Ready-to-use configurations for compiled binaries, custom icons, legal gates, signed GitHub Releases CI/CD,
+        and uninstall feedback.
+      </p>
+      <div class="hero-actions">
+        <a class="hero-btn" href="toml-reference.html">rinstaller.toml Reference</a>
+        <a class="hero-btn secondary" href="../index.html">← Back to Step-by-Step Guide</a>
+      </div>
+    </div>
+
+    <!-- Language Examples -->
+    <section id="compiled">
+      <h2>1. Compiled Applications (Rust, C++ / Qt6, Go)</h2>
+      <p>Select your language to see how to stage <code>./dist</code> and configure <code>rinstaller.toml</code>:</p>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('rust', this)">Rust</button>
+        <button class="tab-btn" onclick="showTab('cpp', this)">C++ / Qt6</button>
+        <button class="tab-btn" onclick="showTab('go', this)">Go</button>
+      </div>
+
+      <div id="tab-rust" class="tab-panel active">
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          <pre># 1. Build release binary and stage ./dist
+cargo build --release
+mkdir -p dist
+cp target/release/myapp dist/          # Use target/release/myapp.exe on Windows
+
+# 2. rinstaller.toml
+[app]
+id = "com.acme.myapp"
+name = "MyApp"
+version = "1.0.0"
+publisher = "Acme Corp"
+
+[package]
+source_dir = "./dist"
+entrypoint = "myapp"                   # "myapp.exe" on Windows
+lib_dirs = []
+
+[updater]
+provider = "github"
+repo = "acme/myapp"</pre>
+        </div>
+      </div>
+
+      <div id="tab-cpp" class="tab-panel">
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          <pre># 1. Build CMake/Qt6 project and deploy shared libraries into ./dist
+cmake --build build --config Release
+# Windows: windeployqt.exe build/Release/myapp.exe --dir dist
+# Linux:   copy myapp to dist/ and Qt .so libraries to dist/lib/
+
+# 2. rinstaller.toml
+[app]
+id = "com.acme.qtstudio"
+name = "QtStudio"
+version = "2.1.0"
+publisher = "Acme Corp"
+
+[package]
+source_dir = "./dist"
+entrypoint = "myapp.exe"               # "myapp" on Linux
+lib_dirs = ["lib"]                     # Root .dlls are auto-classified as Library too
+
+[updater]
+provider = "github"
+repo = "acme/qtstudio"</pre>
+        </div>
+      </div>
+
+      <div id="tab-go" class="tab-panel">
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          <pre># 1. Build static Go binary
+go build -o dist/myapp ./cmd/myapp
+
+# 2. rinstaller.toml
+[app]
+id = "com.acme.gocli"
+name = "GoCLI"
+version = "0.4.0"
+
+[package]
+source_dir = "./dist"
+entrypoint = "myapp"
+lib_dirs = []
+
+[install]
+default_scope = "user"
+add_to_path = true
+create_desktop_shortcut = false
+create_menu_shortcut = false
+
+[updater]
+provider = "github"
+repo = "acme/gocli"</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- Custom Icons -->
+    <section id="icons">
+      <h2>2. Custom App Icon &amp; Windows Setup Icon</h2>
+      <p>
+        <code>[package].icon</code> is relative to <code>source_dir</code> (used in the GUI, shortcuts, and Windows
+        Add/Remove Programs). <code>[package].setup_icon</code> is relative to <code>rinstaller.toml</code> (injected
+        into the Windows <code>-setup.exe</code> PE header).
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[package]
+source_dir = "./dist"
+entrypoint = "myapp.exe"
+icon = "assets/app_icon.png"           # Must exist at ./dist/assets/app_icon.png
+setup_icon = "branding/installer.ico"  # Relative to rinstaller.toml</pre>
+      </div>
+    </section>
+
+    <!-- Legal & Changelog -->
+    <section id="legal-changelog">
+      <h2>3. Legal Gates &amp; Changelog Markdown</h2>
+      <p>
+        Split <code>TERMS.md</code> and <code>PRIVACY.md</code> with <code>## Section Title</code> headings. In
+        <code>CHANGELOG.md</code>, use <code>## [version]</code> headings matching <code>[app].version</code>.
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># TERMS.md
+## 1. License Grant
+You may install and use this software on devices you own or control.
+
+## 2. Warranty Disclaimer
+This software is provided "as is" without warranty of any kind.</pre>
+      </div>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># PRIVACY.md
+## 1. Local Data
+Install receipts and checksums are stored locally in .rinstaller/install-receipt.rdat.
+
+## 2. Update Checks
+The Control Utility queries GitHub Releases over HTTPS to check for newer versions.</pre>
+      </div>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># CHANGELOG.md
+## [1.2.0] - 2027-01-01
+### Added
+- Incremental byte-range delta updates.
+### Fixed
+- Cancellation cleanup when stopping installation early.</pre>
+      </div>
+    </section>
+
+    <!-- CI/CD -->
+    <section id="ci-cd">
+      <h2>4. Ed25519-Signed GitHub Releases CI/CD</h2>
+      <p>
+        Add <code>.github/workflows/release.yml</code> to your app's repository and store your private key from
+        <code>rpack keygen</code> in GitHub Secrets as <code>RINSTALLER_SIGNING_KEY</code>:
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build application into ./dist
+        run: ./scripts/build-release.sh
+
+      - name: Package &amp; upload with rInstaller
+        uses: joshuavarughese/rInstaller@main
+        with:
+          manifest: rinstaller.toml
+          signing-key: ${{ secrets.RINSTALLER_SIGNING_KEY }}
+          upload-release: true</pre>
+      </div>
+    </section>
+
+    <!-- Multi-channel -->
+    <section id="channels">
+      <h2>5. Multi-Channel Releases (<code>stable</code> + <code>beta</code>)</h2>
+      <p>
+        List all channels you want users to be able to switch between in the Control Utility under
+        <code>[updater].channels</code>:
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre>[app]
+version = "1.3.0-beta.1"
+release_channel = "beta"
+
+[updater]
+provider = "github"
+repo = "owner/repo"
+channels = ["stable", "beta"]
+include_prereleases = true
+public_key = "&lt;hex-ed25519-public-key&gt;"</pre>
+      </div>
+    </section>
+
+    <!-- Uninstall Feedback -->
+    <section id="feedback">
+      <h2>6. Uninstall Feedback (Webhook or Google Forms)</h2>
+      <p>
+        Configure an HTTPS-only endpoint to collect optional, anonymous uninstall reasons, or set
+        <code>enabled = false</code> to disable the feedback prompt entirely:
+      </p>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># Option A: Custom HTTPS JSON webhook
+[uninstall_feedback]
+enabled = true
+reasons = [
+  "Switching to another tool",
+  "Missing a feature I need",
+  "Performance or stability issue",
+  "Temporary or test install",
+]
+submit_url = "https://api.example.com/rinstaller-feedback"
+
+# Option B: Google Forms (/formResponse with entry placeholders)
+[uninstall_feedback]
+enabled = true
+reasons = ["Too complex", "Bugs or crashes", "Just testing"]
+submit_url = "https://docs.google.com/forms/d/e/&lt;FORM_ID&gt;/formResponse?entry.111111={reason}&amp;entry.222222={note}&amp;entry.333333={version}&amp;entry.444444={os}"</pre>
+      </div>
+    </section>
+
+    <!-- Silent CLI -->
+    <section id="silent-cli">
+      <h2>7. Silent CLI &amp; Control Utility Automation</h2>
+      <div class="code-wrap">
+        <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+        <pre># Unattended user-scope install
+./MyApp-1.0.0-x86_64-pc-windows-msvc-setup.exe --silent --accept-terms install
+
+# Unattended machine-scope install to custom path
+./MyApp-1.0.0-x86_64-pc-windows-msvc-setup.exe --silent --accept-terms install --system --dir "C:\Apps\MyApp"
+
+# Verify integrity &amp; repair corrupted files
+rinstaller-agent verify
+rinstaller-agent repair
+
+# Check for updates as JSON, apply update, or roll back
+rinstaller-agent check-update --json
+rinstaller-agent update
+rinstaller-agent rollback</pre>
+      </div>
+    </section>
+
+    <!-- Interpreted -->
+    <section id="interpreted">
+      <h2>8. Python &amp; Node.js Bundled Runtimes (Experimental)</h2>
+      <div class="callout warn">
+        <strong>Experimental:</strong> Interpreted runtime bundles have not yet been end-to-end tested. Stage a
+        self-contained portable runtime inside <code>./dist</code> so end users do not need Python or Node.js
+        pre-installed.
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('python', this)">Python</button>
+        <button class="tab-btn" onclick="showTab('node', this)">Node.js</button>
+      </div>
+
+      <div id="tab-python" class="tab-panel active">
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          <pre>dist/
+├── myapp(.exe)            # Launcher shim calling runtime/python app/main.py
+├── runtime/               # Pinned standalone Python interpreter
+├── site-packages/         # Dependencies (add to lib_dirs to skip unchanged libs on updates)
+└── app/
+    └── main.py
+
+# rinstaller.toml
+# [package]
+# source_dir = "./dist"
+# entrypoint = "myapp"
+# lib_dirs = ["runtime", "site-packages"]</pre>
+        </div>
+      </div>
+
+      <div id="tab-node" class="tab-panel">
+        <div class="code-wrap">
+          <button class="copy-btn" onclick="copyCode(this)">Copy</button>
+          <pre>dist/
+├── myapp(.exe)            # Launcher calling runtime/node app/index.js
+├── runtime/               # Portable Node.js binary
+├── node_modules/          # Dependencies (add to lib_dirs)
+└── app/
+    └── index.js
+
+# rinstaller.toml
+# [package]
+# source_dir = "./dist"
+# entrypoint = "myapp"
+# lib_dirs = ["runtime", "node_modules"]</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="../assets/docs.js"></script>
+
+</body>
+
+</html>
